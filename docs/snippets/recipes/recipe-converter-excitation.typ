@@ -1,6 +1,7 @@
 #import "/src/lib.typ": *
 #set page(margin: 10pt, width: auto, height: auto)
 #set text(size: 8pt)
+#set par(leading: 0.45em)
 
 // Grid-connected converter with excitation in the control loop, after
 // Figure 1 of https://arxiv.org/abs/2510.12338. A VSC feeds the grid
@@ -10,7 +11,7 @@
 //
 // Only the converter has a position. The power path runs to the right
 // from it, the control chain below it.
-#diagram(length: 1cm, {
+#diagram(length: 0.67cm, {
   let blue = rgb("#1560bd")
   let green = rgb("#6aa52b")
   let red = rgb("#e00000")
@@ -19,6 +20,7 @@
   let gap = 0.8 // between them
 
   cetz.draw.set-style(cetz-power: (
+    stroke: 0.6pt,
     junction: (radius: 0.04),
     inductor: (bump-radius: 0.14),
     block: (radius: 0.12, fill: shade),
@@ -26,8 +28,9 @@
     ct: (radius: 0.09),
     wire: (label: (distance: 0.08)),
   ))
+  let mark = text.with(6.5pt) // in a transformation
   // The signals of this figure are solid, with small heads.
-  let arrow = signal.with(dashed: false, scale: 0.8)
+  let arrow = signal.with(dashed: false, scale: 0.6)
   let terminal = junction.with(radius: 0.06, open: true)
   // An input: a name and an arrow into a port.
   let input(pin, body, x: -0.6, ..style) = {
@@ -70,10 +73,10 @@
     shift(i-abc, x: 0.5),
     length: 0.35,
     angle: 90deg,
-    stroke: 0.8pt,
+    stroke: 0.6pt,
     label: [PCC],
   )
-  resistor("zg", right-of("pcc", 0.9), angle: -90deg)
+  resistor("zg", right-of("pcc", 1.1), angle: -90deg)
   link("vsc", "l1")
   link("l1", "l2")
   link("l2", "zg")
@@ -95,9 +98,9 @@
 
   // ── Control: PLL, current control, modulation ───────────────────
   block("pwm", below("vsc", 0.65), width: 1.5, height: 0.65, body: [PWM])
-  converter("park1", below("pwm", 0.95), kind: ([abc], [DQ]))
+  converter("park1", below("pwm", 0.95), kind: (mark[abc], mark[DQ]))
   block("pll", cross(v-pll, "park1"), width: w, height: h, body: [PLL])
-  converter("park2", left-of("pll", gap), kind: ([abc], [DQ]))
+  converter("park2", left-of("pll", gap), kind: (mark[abc], mark[DQ]))
   block(
     "ctl",
     below(("park2.south", 50%, "pll.south"), 0.65),
@@ -147,7 +150,7 @@
   converter(
     "park3",
     below((v-abc, 50%, i-abc), 1.8),
-    kind: (ink[abc], ink[dq]),
+    kind: (ink(mark[abc]), ink(mark[dq])),
     stroke: blue,
   )
   junction("n2", v-abc, stroke: blue)
@@ -184,15 +187,15 @@
       side: "south",
     ),
   )
-  let corner = shift("pcc", x: 0.45, y: 0.95)
+  let corner = shift("pcc", x: 0.62, y: 0.95)
   cetz.draw.on-layer(-1, {
     let head = shift(corner, x: 1.3)
     let paint = green.lighten(65%)
     cetz.draw.line(
-      shift("pcc", x: 0.45, y: -0.8),
+      shift("pcc", x: 0.62, y: -0.8),
       corner,
       head,
-      stroke: 7.5pt + paint,
+      stroke: 5pt + paint,
     )
     cetz.draw.line(
       shift(head, y: 0.38),

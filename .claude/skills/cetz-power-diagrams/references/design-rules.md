@@ -104,6 +104,9 @@ preference: move the label to another `side`, move it along the conductor with
 Lines too long means the gaps are too large. Reduce the pixel-map scale or the
 named spacing constants. Symbols keep their size, so check rules 11 and 12 again.
 
+Symbols **and** gaps too large for the text means the unit is too large: lower
+`diagram(length: …)`. Text, line thickness and arrow heads keep their size.
+
 ## 14. Line up the ends of parallel bars
 
 **`bus(fit: (…), over: (ref: h, gap: g))`**
