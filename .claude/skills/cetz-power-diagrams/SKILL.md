@@ -1,94 +1,122 @@
 ---
 name: cetz-power-diagrams
 description: >-
-  Author power-system single-line (one-line) diagrams as Typst/CeTZ code with the
-  cetz-power package — buses, transformers, machines, loads, switches/breakers, windings,
-  PV/wind/BESS blocks, feeders and DALI meters. Use whenever someone wants to draw, build,
-  author, or code a power one-line / SLD / substation or feeder schematic / network
-  diagram in Typst or cetz-power, replicate a published network figure (IEEE, CIGRE MV/LV)
-  as a cetz-power plot, add a recipe/example to the cetz-power package, or fix the layout
-  of an existing one (alignment, perpendicular joins, balanced taps, compression, overlaps).
-  Distinct from the oneline-diagram-annotator skill, which annotates a raster image — this
-  one writes the vector diagram.
+  Use when someone wants to draw, build, code or fix a power-system single-line
+  (one-line) diagram, SLD, substation or feeder schematic, or network diagram in
+  Typst/CeTZ with the cetz-power package; wants a published network figure (IEEE,
+  CIGRE MV/LV) redrawn as vector code; adds a recipe or example to cetz-power; or
+  reports layout problems in such a diagram (misaligned buses, slanted joins,
+  uneven taps, overlapping labels, lines too long). Not for annotating a raster
+  image: that is oneline-diagram-annotator.
 ---
 
-# Drawing power single-line diagrams with cetz-power
+# Drawing single-line diagrams with cetz-power
 
-`cetz-power` is a Typst package (a thin wrapper over CeTZ) for power-system single-line
-diagrams. This skill is the distilled know-how for authoring clean ones: the symbol API,
-the composition patterns the package's own recipes use, and — most importantly — the
-**design rules** that make a diagram look professional rather than rough.
+**Place the buses. Derive everything else from them by name.** A diagram that
+computes connection coordinates by hand drifts out of alignment at the first
+edit. One that taps buses with `link`, `bus-at` and `on:` stays correct.
 
-## When to use it
-
-Any request to **draw / build / author / code** a power one-line diagram, SLD, substation
-or feeder schematic, or network figure in Typst; to **replicate** a benchmark network
-(IEEE 9-bus, CIGRE MV/LV, …) as a cetz-power plot; to **add a recipe** to the package; or
-to **clean up** an existing diagram's geometry. (To annotate a *raster image* of a diagram
-instead, use the `oneline-diagram-annotator` skill.)
-
-## Orientation: the absolute minimum
+## Setup
 
 ```typst
-#import "@preview/cetz-power:0.1.1": *      // or "/src/lib.typ" inside the repo
+#import "/src/lib.typ": *
 #set page(margin: 10pt, width: auto, height: auto)
 #set text(size: 8pt)
 
-#diagram(length: 1cm, {                      // diagram{} is REQUIRED (seeds the styles)
-  bus("hv", (0, 0), length: 2, label: [HV])
-  transformer("t", "hv.mid", (0, -1.5))      // 2-node: spans, orients, draws leads
-  bus("lv", (-1, -1.5), (1, -1.5), taps: 3)  // 2-node bus with 3 tap anchors
-  wire("t.out", "lv.tap2")
-  load("l", "lv.tap1", label: [5 MW])        // 1-node load arrow
+#diagram(length: 1cm, {
+  bus("hv", (0, 2.5), length: 3, label: (content: [110 kV], side: "east"))
+  bus("mv", (0, 0), length: 5, label: (content: [20 kV], side: "east"))
+
+  external-grid("grid", "hv")
+  series("hv", "mv", breaker.with("cb"), transformer.with("t1", radius: 0.3))
+
+  let (a, b, c) = bus-taps("mv", 3)
+  load("l1", a, on: "mv", label: [4 MW])
+  pv-panel("pv", c, on: "mv", label: [2 MW])
 })
 ```
 
-Compile and **look at the result** (zoom the dense parts):
-```bash
-typst compile --root . file.typ out.png --ppi 200   # snap typst can't write /tmp — use repo
-```
+`#diagram` is required: a plain `cetz.canvas` has none of the styles.
 
-## Read these references (in `references/`)
+Which import to use:
 
-- **`design-rules.md`** — START HERE. The 15 hard-won rules: tap bus interiors/centres,
-  perpendicular joins (stub→diagonal→stub), collinear shared verticals, balanced/equidistant
-  taps, mirror symmetry, small correctly-aimed loads, use built-in symbols not hand-drawing,
-  connect device boxes, keep symbols clear of area boxes, no overlaps, compress by scaling
-  the layout, symmetric overshoot. **Plus the authoring loop.** Every diagram should satisfy
-  these; most review feedback maps directly to one.
-- **`symbol-catalog.md`** — every exported symbol/helper: signature, defaults, anchors,
-  1-node vs 2-node, and gotchas. Consult before using a symbol you don't have memorized.
-- **`composition-patterns.md`** — how the package's recipes are structured: constants-first,
-  helper closures (`nl`, `dl`, `ticks`, `link`, `bbar`, `lvfeed`), anchors + relative
-  placement, parametric tap grids, `multi-wire`/`feeder`/`dali`, semantic colour, the
-  three-layer style cascade.
-- **`replicating-figures.md`** — the pixel-map workflow (`P(x,y) = (x*s, (H-y)*s)`) for
-  reproducing a published figure exactly; pairs with the `oneline-diagram-annotator` skill
-  for measuring coordinates.
+- **Inside the cetz-power repository:** `/src/lib.typ`, compiled with
+  `typst compile --root . file.typ out.png --ppi 200`.
+- **Anywhere else:** the package is not on Typst Universe yet. Link a clone into
+  the local package directory once, then import `@local/cetz-power:<version>`
+  (version in `typst.toml`):
 
-## Worked example
+  ```bash
+  mkdir -p ~/.local/share/typst/packages/local/cetz-power   # Linux
+  ln -s /path/to/cetz-power ~/.local/share/typst/packages/local/cetz-power/0.1.1
+  ```
 
-`assets/recipe-ieee9-dvpp.typ` is a complete, reviewed diagram (modified IEEE 9-bus +
-MV/DVPP grid) that exercises essentially every rule: a pixel map, perpendicular
-mirror-symmetric funnels, collinear shared verticals, three-equidistant-tap buses,
-`voltagesource(kind:"sin")` machines, connected wind/BESS/PV blocks, a dashed area box the
-leads cross but the symbols clear, and a compressed scale. Read it next to `design-rules.md`
-— it is the canonical template for a from-scratch network diagram.
+  macOS: `~/Library/Application Support/typst/packages/local/…`.
 
-## Where the package lives
+## Which function?
 
-The package source (with ~12 recipes and ~120 symbol snippets under `docs/snippets/`) is a
-separate repo — when working inside it, import `/src/lib.typ` and add new diagrams under
-`docs/snippets/recipes/`. Its `CLAUDE.md` documents the architecture (the `symbol()`
-primitive, style resolution, bus/wire specifics, the docs build). The example snippets are
-the best source of idioms beyond what's captured here; grep them for a symbol to see real
-usage.
+| You want to… | Use |
+|---|---|
+| connect bus to bus, or bus to a point | `link("a", "b")` |
+| put switches, breakers, transformers in one run | `series(a, b, switch.with("q"), transformer.with("t"))` |
+| tap a bar exactly opposite something | `bus-at("b", "t1.out")` |
+| tap a bar at evenly spaced points | `bus-taps("b", n)` |
+| tap a bar at a chosen fraction | `bus-frac("b", 0.2)` |
+| hang a load / PV / charger / factory on a bar | `load("l", tap, on: "b")` |
+| size a bar to what it connects | `bus("b", fit: (c1, c2), over: 0.2)` |
+| a bundle of parallel cables, or departing feeders | `multi-wire("a", "b", count: n, inset: 0.25)` |
+| a row of buses spaced by cable length | `bus-run("a", start, stations)` |
+| a row of taps with transformer and load each | `feeder("f", start, stations)` |
+| a point next to another point | `shift(p, x:, y:)` |
+| the corner between two points | `cross(x-of, y-of)` |
+| n equally spaced points | `spread(start, n, step)` |
+| the other half of a symmetric figure | `mirror(p, x: axis)` |
+| a sideways run with perpendicular ends | `elbow(a, b, corner: "v", stub: 0.2)` |
+| text on a conductor | `label:` on the `wire` / `link` |
+| text anywhere else | `note(pos, [text], side: "east")` |
+| phase marks (`///`) | `ticks: 3` on the `wire` / `link` |
+| power-flow arrow, control signal, trip command | `flow-arrow(a, b, dashed: true)` |
+| a dashed box around part of the network | `area("x", a, b, label: [Station])` |
 
-## Workflow summary
+## Labels
 
-1. **Plan** the skeleton: buses (orientation + rough place), then conductors, then
-   transformers/machines/loads. 2. **Lay out** coordinates — clean cm values, or a pixel map
-   when replicating. 3. **Draw** back-to-front: area boxes → buses → transformers → machines
-   + stubs → conductors → loads → captions. 4. **Compile and zoom.** 5. **Iterate
-   rule-by-rule** against `design-rules.md` until every join is perpendicular and interior,
-   taps are balanced, devices are connected, and nothing overlaps.
+One form everywhere: `label: [text]`, or a dictionary with any of `content`,
+`side`, `distance`, `size`, `align`, `upright`, `at`. The side is a compass
+direction on the page, also for rotated symbols. Leave it out first: the default
+is the side without conductors. Buses default to north, where a feed from above
+arrives, so give those `side: "west"` or `"east"`.
+
+## Workflow
+
+1. List the buses with orientation and rough position, then what connects them.
+2. Set family styles once (`cetz.draw.set-style(cetz-power: (load: (size: 0.2)))`)
+   and bind repeated distances to names.
+3. Draw in this order: `area` → buses (one table, one loop) → infeed and
+   transformers → `link` / `wire` → loads → `note`. Anchors only exist after
+   their symbol is drawn.
+4. Wire to a rotated symbol with the anchor table in `symbol-catalog.md`: in a
+   downward bay, a breaker's left side is `"cb.south"`.
+5. Compile, **open the image**, and zoom the dense parts at `--ppi 300`.
+   Compiling proves nothing about the layout.
+6. Check against `references/design-rules.md`, one kind of problem at a time.
+
+## Error messages
+
+| Message | Cause |
+|---|---|
+| `unknown argument "…". Accepted: …` | misspelled argument or label key |
+| `bus-at(): … misses bus` | the point is not opposite the bar: lengthen or move the bar, or use `link` |
+| `Unknown element 'x' in elements …` | the symbol is drawn later, or its name is misspelled |
+| `expected function, found …`, pointing into CeTZ or `coords.typ` | a closure draws **and** returns a coordinate; split it in two |
+
+## References
+
+- `references/design-rules.md`: the 16 layout rules, each with the function that
+  enforces it. Read before the first diagram.
+- `references/symbol-catalog.md`: every export with arguments, anchors and all
+  default values. Look a symbol up before using it.
+- `references/composition-patterns.md`: how a larger diagram is organised.
+- `references/replicating-figures.md`: redrawing a published figure from pixel
+  positions.
+- `assets/recipe-ieee9-dvpp.typ`: a complete network that uses all of this. In
+  the repository, `docs/snippets/recipes/` has twenty more.
