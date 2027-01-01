@@ -36,7 +36,7 @@
 /// the box on its centre — wire it up via the compass anchors.
 ///
 /// Anchors: `in`, `out` (the two endpoints), `center`, `north`,
-/// `south`, `east`, `west` (edge midpoints of the box).
+/// `south`, `east`, `west` (edge midpoints of the box), and the corners.
 ///
 /// - name (str): CeTZ group name.
 /// - pos-in, pos-out (coordinates): the two endpoints (or one point).
@@ -45,6 +45,7 @@
 ///   token is drawn in the upper-left triangle (the `in` side). Or two
 ///   contents for another transformation: `([dq0], [abc])`.
 /// - size (float): side length of the square box.
+/// - width, height (float): for a box that is not square.
 /// - stroke: box, diagonal and glyph stroke.
 /// - fill: box fill (default `none`).
 /// - label: standard label dict (default side `"south"`).
@@ -55,7 +56,9 @@
   ..args,
   draw: (ctx, positions, style) => {
     let (sz, s) = (style.size, style.stroke)
-    let h = sz / 2
+    let hw = (if style.width == none { sz } else { style.width }) / 2
+    let hh = (if style.height == none { sz } else { style.height }) / 2
+    let sz = 2 * calc.min(hw, hh) // for the marks
     let ports = if type(style.kind) == str {
       style.kind.split("-")
     } else {
@@ -70,17 +73,17 @@
         + "([dq0], [abc]), got "
         + repr(style.kind),
     )
-    inline-leads(ctx, positions, h)
-    cetz.draw.rect((-h, -h), (h, h), stroke: s, fill: style.fill)
-    cetz.draw.line((-h, -h), (h, h), stroke: s)
+    inline-leads(ctx, positions, hw)
+    cetz.draw.rect((-hw, -hh), (hw, hh), stroke: s, fill: style.fill)
+    cetz.draw.line((-hw, -hh), (hw, hh), stroke: s)
     // The marks stay upright when the symbol is turned.
     let mark(port, c) = if type(port) == content {
       cetz.draw.content(c, text(size: 8pt, port))
     } else {
       _port-glyph(port, c, sz, s, -ctx.rotation)
     }
-    mark(ports.at(0), (-sz * 0.22, sz * 0.22))
-    mark(ports.at(1), (sz * 0.22, -sz * 0.22))
-    compass-anchors(h, h)
+    mark(ports.at(0), (-hw * 0.44, hh * 0.44))
+    mark(ports.at(1), (hw * 0.44, -hh * 0.44))
+    compass-anchors(hw, hh, corners: true)
   },
 )

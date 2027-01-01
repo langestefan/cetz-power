@@ -55,7 +55,7 @@
         + str(calc.round(last, digits: 2))
         + " from the arrow head, which needs "
         + str(calc.round(need, digits: 2))
-        + ". Turn or branch off earlier",
+        + ". Turn or branch off earlier, or move the elements apart",
     )
     let style = resolve-style(ctx, "wire", (stroke: stroke))
     let s = style.stroke

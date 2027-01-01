@@ -58,6 +58,7 @@
 #import "symbols/electrical/voltagesource.typ": voltagesource
 #import "symbols/electrical/currentsource.typ": currentsource
 #import "symbols/electrical/converter.typ": converter
+#import "symbols/electrical/igbt.typ": igbt
 #import "symbols/electrical/ground.typ": ground
 #import "symbols/electrical/bolt.typ": bolt
 
