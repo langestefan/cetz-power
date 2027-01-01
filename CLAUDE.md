@@ -23,7 +23,7 @@ npm run build                            # diagrams, then the site
 
 Lint, all checked in CI: `typstyle -i src tests docs/snippets`, `npm run format` in `docs/`, `ruff check` (the Python in `.claude/skills/` and `tests/skills/`).
 
-**A passing test only means "it compiles"**, except in the `coords` suite, which asserts the resulting positions. After any change in `src/`, run `tests/visual-diff.sh main`, look at the images it lists, and be able to explain each. Set `OUT=<dir>` to keep the renders of the base between runs.
+**A passing test only means "it compiles"**, except in the `coords` and `link` suites, which assert positions. After any change in `src/`, run `tests/visual-diff.sh main`, look at the images it lists, and be able to explain each. Set `OUT=<dir>` to keep the renders of the base between runs.
 
 ## Architecture
 
