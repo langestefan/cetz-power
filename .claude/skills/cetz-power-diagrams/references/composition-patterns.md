@@ -68,11 +68,38 @@ A closure either draws or returns a coordinate. If it needs both, compute the
 coordinate outside and pass it in.
 
 For a symbol with a different default, use `.with`:
-`let signal = flow-arrow.with(dashed: true, stroke: 0.7pt)`.
+`let trip = signal.with(stroke: red)`.
+
+## Chains and control schemes
+
+Place the first block, then walk along the chain:
+
+```typst
+#import "/src/lib.typ": *
+#set page(margin: 10pt, width: auto, height: auto)
+
+#diagram({
+  converter("conv", (0, 0), kind: "dc-ac")
+  block("lcl", right-of("conv", 0.6), width: 1.2, body: [LCL])
+  bus("pcc", right-of("lcl", 0.8), length: 2, angle: 90deg, label: [PCC])
+  block("pi", left-of("conv", 0.5), width: 0.7, body: [PI])
+  adder("sum", left-of("pi", 0.4))
+  block("pll", below("lcl", 0.8), width: 1, body: [PLL])
+
+  link("conv", "lcl")
+  link("lcl", "pcc")
+  signal("sum", "pi")
+  signal("pi", "conv")
+  signal("pcc", port("pll", "east"), from: 0.15)
+  signal("pll", "sum", label: $theta$)
+  signal(shift("sum", x: -1), "sum", label: $i^*$)
+  area("ctl", fit: ("sum", "pi"), pad: 0.25)
+})
+```
 
 ## Routing
 
-`link` decides the route from the geometry:
+`link` and `signal` decide the route from the geometry. Between two buses:
 
 | Bars | Route | Steer with |
 |---|---|---|
@@ -81,7 +108,8 @@ For a symbol with a different default, use `.with`:
 | parallel, offset | Z | `jog:` (where it turns; vary it to keep neighbours apart) |
 | on one line | U | `side:`, `clearance:` |
 
-Giving `side:` always makes it a U around both bars. For anything else, `wire`
+Giving `side:` always makes it a U around both. Blocks and circles are left from the
+middle of a side; `port("a", "north")` chooses which. For anything else, `wire`
 through corners made with `cross` and `shift`:
 
 ```typc

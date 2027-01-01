@@ -23,13 +23,12 @@ paint and thickness, so "return flow" arrows come out clean:
 
 ## Routed arrows
 
-Pass more points for a control signal or trip command with corners:
+Between elements, [`signal`](/helpers/link/#signals) finds the route. To set the corners
+yourself, pass more points:
 
 ```typst
 flow-arrow("ct1.east", cross("ppc", "ct1"), "ppc.north", dashed: true)
 ```
-
-See the [hybrid park recipe](/recipes/hybrid-park/).
 
 ## Parameters
 

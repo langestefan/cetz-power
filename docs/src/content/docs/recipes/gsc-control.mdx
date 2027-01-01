@@ -16,11 +16,13 @@ reference generator tracks the P/Q setpoints and the DC-link voltage;
 the inner PI loop drives the converter; a PLL synchronises the
 abc → dq0 measurement frame at the filter capacitor.
 
-Techniques worth reusing: every dashed signal is one
-[`flow-arrow`](/helpers/flow-arrow/) through all its corners; the filter passives are the one-node
-`inductor` / `capacitor` symbols laid sideways with `angle:` inside
-plain `block` boxes; the multiplication point is a `mixer` (the
-control-notation circled ×); and the inactive power sources are just
-grey-stroked blocks with grey body text.
+Only the converter has a coordinate. The rest of the figure follows from it:
+
+- every block is [`right-of`, `left-of`, `above` or `below`](/getting-started/relative-placement/)
+  another;
+- conductors are [`link`](/helpers/link/)s and dashed lines [`signal`](/helpers/link/#signals)s
+  between names, with a `port` where several meet on one side;
+- the filter passives span their box, from one `port` to the opposite one;
+- the abc/dq0 transformation is a `converter` with two contents as its `kind:`.
 
 <Snippet name="recipe-gsc-control" />

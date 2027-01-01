@@ -30,11 +30,9 @@ directly from the figure.
 | Colour | Used for                                                                                                            |
 | ------ | ------------------------------------------------------------------------------------------------------------------- |
 | Red    | The three winding inductors `La`/`Lb`/`Lc`, the per-phase fault-current arrows, the lightning bolt and `Ikt` label. |
-| Black  | The phase wires `a` / `b` / `c`, the source-transformer enclosure, and the capacitor plates.                        |
+| Black  | The phase wires `a` / `b` / `c`, the delta connection of the source, and the capacitor plates.                      |
 | Blue   | The vertical leads from each phase down to its phase-to-ground capacitor.                                           |
 | Green  | The ground rail at the bottom of the figure (the earth-conductor reference).                                        |
 
-The lightning-bolt symbol is hand-drawn from a six-point polyline
-with `mark: (end: ">", fill: red)` for the arrowhead — there's no
-built-in `lightning-bolt` symbol, but a custom polyline is short
-enough to inline in the snippet.
+The three phases are [buses](/symbols/grid/bus/) drawn in a loop, so `bus-frac` finds the
+places for arrows and capacitors. The fault is a [`bolt`](/symbols/electrical/).

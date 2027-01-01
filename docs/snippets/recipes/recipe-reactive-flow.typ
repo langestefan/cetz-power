@@ -7,100 +7,57 @@
 // three MV/LV transformers step down to the LV feeders, and DALI sensors
 // meter the LV interface. Q1 (solid →) flows TSO→DSO, Q2 (dashed ⇠) DSO→TSO.
 #diagram(length: 1cm, {
-  // ── Layout ──────────────────────────────────────────────────────
-  let yt = 1.7 // top / middle / bottom row heights
-  let ym = 0
-  let yb = -1.7
-  let x-grid = 0 // HV-network connection point
-  let x-sg = 1.7 // SG tap
-  let x-td = 3.4 // HV busbar
-  let hv-out = 4.8 // HV/MV transformer output
-  let x-tdi = (x-td + hv-out) / 2 // T-D interface = HV/MV bank (HV→MV)
-  let x-mv = 6.6 // MV busbar
-  let lv-in = 8.0 // MV/LV output = LV-feeder start
-  let x-end = 12.6 // LV feeder end
-  let tr-r = 0.23 // transformer circle radius / spacing
-  let tr-d = 0.28
-  let tso = luma(236) // TSO-area / DSO-area backdrops
-  let dso = rgb("#dce9f2")
+  let row = 1.7 // between the three parallel paths
+  let bank = 1.4 // length of a transformer with its leads
+  let (tso, dso) = (luma(236), rgb("#dce9f2"))
 
-  // Q-flow arrow pair: solid → above, dashed ⇠ below, clear of the circles.
-  let dashed-black = (paint: black, thickness: 0.8pt, dash: "dashed")
-  let qpair(cx, y) = {
-    flow-arrow((cx - 0.5, y + 0.62), (cx + 0.5, y + 0.62))
-    flow-arrow((cx + 0.5, y - 0.62), (cx - 0.5, y - 0.62), stroke: dashed-black)
-  }
+  cetz.draw.set-style(cetz-power: (
+    bus: (length: 2 * row + 0.6),
+    transformer: (radius: 0.23, distance: 0.28),
+    load: (size: 0.3, lead: 0.22),
+  ))
 
-  // ── Area backdrops; the TSO–DSO boundary runs through the HV/MV bank,
-  // i.e. the T-D interface where HV becomes MV ────────────────────
-  cetz.draw.rect((x-grid - 1.4, -2.5), (x-tdi, 2.9), fill: tso, stroke: none)
-  cetz.draw.rect((x-tdi, -2.5), (x-end + 1.0, 2.9), fill: dso, stroke: none)
-  cetz.draw.content((0.4, 2.5), text(size: 9pt)[TSO area])
-  cetz.draw.content((9.7, 2.5), text(size: 9pt)[DSO area])
-
-  // ── Two vertical busbars: HV bus (left) and MV bus (right) ──────
-  bus("td", (x-td, yb - 0.3), (x-td, yt + 0.3))
-  bus("mv", (x-mv, yb - 0.3), (x-mv, yt + 0.3))
-
-  // ── HV network + synchronous generator feeding the T-D bus ──────
-  external-grid(
-    "hv",
-    (x-grid, ym),
-    angle: 90deg,
-    size: 0.8,
-    background: luma(190),
-  )
-  cetz.draw.content((x-grid - 0.6, ym + 0.7), [HV Network])
-  wire("hv.in", (x-td, ym))
-  voltagesource("sg", (x-sg, ym - 0.75), kind: "ac", radius: 0.28)
-  wire((x-sg, ym), "sg.north")
+  // ── Main path: HV network, two buses, LV feeder ─────────────────
+  external-grid("hv", (0, 0), angle: 90deg, size: 0.8, background: luma(190))
+  bus("td", right-of("hv", 3.2), angle: 90deg)
+  bus("mv", right-of("td", 3.2), angle: 90deg)
+  note("hv.center", [HV Network], distance: 0.5)
+  link("hv", "td")
+  let sg = ("hv.in", 50%, "td.mid")
+  voltagesource("sg", below(sg, 0.47), kind: "ac", radius: 0.28)
   note("sg.east", [SG], side: "east")
+  wire(sg, "sg.north")
 
-  // ── HV/MV transformers (T-D bus → MV bus) ───────────────────────
-  for (y, k) in ((yt, "t"), (ym, "m"), (yb, "b")) {
+  // ── Transformer banks: one on each row, both in series ──────────
+  for (i, tap) in bus-taps("td", 3, inset: 0.3).enumerate() {
+    let id = str(i)
+    let in-row = i == 1
+    transformer("a" + id, tap, shift(tap, x: bank))
+    wire("a" + id + ".out", bus-at("mv", tap))
     transformer(
-      "hvmv-" + k,
-      (x-td, y),
-      (hv-out, y),
-      radius: tr-r,
-      distance: tr-d,
+      "b" + id,
+      bus-at("mv", tap),
+      shift(bus-at("mv", tap), x: bank),
     )
-    wire((hv-out, y), (x-mv, y))
+    for (bank, name) in (("a", [HV/MV]), ("b", [MV/LV])) {
+      note(bank + id, name, distance: if in-row { 0.8 } else { 0.4 })
+      // Reactive power: Q1 above and Q2 below the middle row.
+      if in-row {
+        let (west, east) = (-0.5, 0.5).map(x => shift(bank + id, x: x))
+        flow-arrow(shift(west, y: 0.62), shift(east, y: 0.62))
+        flow-arrow(shift(east, y: -0.62), shift(west, y: -0.62), dashed: true)
+      }
+    }
   }
-  for y in (yt, yb) {
-    cetz.draw.content(((x-td + hv-out) / 2, y + 0.55), [HV/MV])
-  }
-  cetz.draw.content(((x-td + hv-out) / 2, ym + 0.95), [HV/MV])
-  qpair((x-td + hv-out) / 2, ym)
-  // The T-D interface is the (middle) HV/MV transformer — where HV becomes MV.
-  cetz.draw.content((2.1, 0.9), [T-D interface])
-  flow-arrow((2.85, 0.85), "hvmv-t", stroke: 0.7pt + black)
+  note(shift("a2", x: -1.3, y: -0.85), [T-D interface], side: "west")
+  flow-arrow(shift("a2", x: -1.25, y: -0.85), "a2", stroke: 0.7pt)
 
-  // ── MV/LV transformers (MV bus → LV feeders) ────────────────────
-  for (y, k) in ((yt, "t"), (ym, "m"), (yb, "b")) {
-    transformer(
-      "mvlv-" + k,
-      (x-mv, y),
-      (lv-in, y),
-      radius: tr-r,
-      distance: tr-d,
-    )
-  }
-  for y in (yt, yb) {
-    cetz.draw.content(((x-mv + lv-in) / 2, y + 0.55), [MV/LV])
-  }
-  cetz.draw.content(((x-mv + lv-in) / 2, ym + 0.95), [MV/LV])
-  qpair((x-mv + lv-in) / 2, ym)
-
-  // ── LV feeder: 400/230 V line with DALI metering and loads ──────
-  wire((lv-in, ym), (x-end, ym))
-  cetz.draw.content((10.3, ym + 0.4), [400/230 V])
-
-  // DALI metering unit: a CT clamp around the LV line (I) + a voltage
-  // transformer (V) feeding the box.
+  // ── LV feeder with metering and loads ───────────────────────────
+  let end = shift("b1.out", x: 4.6)
+  wire("b1.out", end, label: [400/230 V])
   dali(
     "dali",
-    (9.1, ym),
+    ("b1.out", 25%, end),
     width: 0.55,
     lead: 0.12,
     tail: 0.26,
@@ -109,17 +66,32 @@
     clamp-radius: 0.09,
     tx: (radius: 0.1, distance: 0.1),
   )
-
-  // LV loads (filled down-arrows).
-  for lx in (10.9, 11.5, 12.1) {
-    load("ld-" + str(int(lx * 10)), (lx, ym), lead: 0.22, size: 0.3)
-  }
+  for i in range(3) { load("l" + str(i), shift(end, x: -0.5 - 0.6 * i)) }
 
   // ── Legend ──────────────────────────────────────────────────────
-  let lx = 9.4
-  let ly = -1.85
-  flow-arrow((lx, ly), (lx + 0.8, ly))
-  cetz.draw.content((lx + 0.95, ly), anchor: "west", [$Q_1$ TSO to DSO])
-  flow-arrow((lx + 0.8, ly - 0.42), (lx, ly - 0.42), stroke: dashed-black)
-  cetz.draw.content((lx + 0.95, ly - 0.42), anchor: "west", [$Q_2$ DSO to TSO])
+  let key = shift("b0.out", x: 1.4)
+  flow-arrow(key, shift(key, x: 0.8))
+  note(shift(key, x: 0.8), [$Q_1$ TSO to DSO], side: "east")
+  let key = shift(key, y: -0.42)
+  flow-arrow(shift(key, x: 0.8), key, dashed: true)
+  note(shift(key, x: 0.8), [$Q_2$ DSO to TSO], side: "east")
+
+  // ── The two areas meet in the HV/MV transformers ────────────────
+  let (top, bottom) = (shift("td.end", y: 0.9), shift("td.start", y: -0.5))
+  area(
+    "tso",
+    fit: (shift("hv.north", x: -0.6), cross("a1", top), cross("a1", bottom)),
+    pad: 0,
+    stroke: none,
+    fill: tso,
+    label: (content: [TSO area], side: "north", size: 9pt),
+  )
+  area(
+    "dso",
+    fit: (cross("a1", top), cross(shift(end, x: 0.6), bottom)),
+    pad: 0,
+    stroke: none,
+    fill: dso,
+    label: (content: [DSO area], side: "north", size: 9pt),
+  )
 })

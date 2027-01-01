@@ -7,14 +7,24 @@ import Snippet from '../../../components/Snippet.astro';
 
 `area` draws the boundary rectangle that groups part of a network — a
 station envelope, a feeder boundary, a plant or TSO/DSO area — with an
-optional title at any compass side or corner. Draw areas **first**:
-they are backdrops, and everything drawn later sits on top.
+optional title at any compass side or corner. It is a backdrop: give two corners and draw
+it **first**, or let it find its own size.
 
 Design rule: the border may be crossed by _leads_, but should not
 slice through a symbol body — size the box so its edge falls in the
 gap between the boundary symbols and the first inside element.
 
 <Snippet name="area-example" />
+
+## Around elements: `fit:`
+
+With `fit:` the box goes around elements that are already drawn, and behind them. `pad:`
+is the margin:
+
+<Snippet name="area-fit" />
+
+`pad:` is a number, or a dictionary with `left`, `right`, `top`, `bottom`, `x`, `y` or
+`rest`. The box measures symbols and points, not labels.
 
 ## Backdrop styles
 
@@ -38,6 +48,8 @@ boundary or hanging annotations off it:
 | -------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | `name`   | —            | Element name, for the anchors of the rectangle.                                                                                            |
 | `a`, `b` | —            | Two opposite corners.                                                                                                                      |
+| `fit`    | `none`       | Elements or points to enclose, instead of two corners.                                                                                     |
+| `pad`    | `0.3`        | Margin around `fit`: a number, or one per side.                                                                                            |
 | `label`  | `none`       | Title: content, or a [label](/getting-started/labels/) dictionary. Its `side` is the edge or corner it sits at, `"north-west"` by default. |
 | `inside` | `true`       | Title inside the border (`true`) or outside it (`false`).                                                                                  |
 | `stroke` | thin, dashed | Border. `none` for a backdrop without one.                                                                                                 |

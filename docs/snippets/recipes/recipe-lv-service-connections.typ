@@ -8,187 +8,199 @@
 // the auxiliary cores (hulpaders) of an LS-combikabel, and (A.1c) an
 // OV public-lighting cable with a branch drop and a loop-through
 // (rijgsysteem). Each variant shows its cable cross-section on the
-// right: phase conductors as coloured circles, the neutral as a
-// yellow/blue striped one (a Typst `tiling` fill), and the combikabel
-// adds four small auxiliary cores between the main ones. The squares
-// are `breaker` boxes (switchgear, transfer points); the dots are
-// closed `junction`s (joints, service boxes).
+// right. Squares are `breaker` boxes (switchgear, transfer points);
+// dots are closed `junction`s (joints, service boxes).
+//
+// The variants share four functions: a station, a drop, a cable section
+// and a caption. Only the three stations have a position.
 #diagram(length: 1cm, {
-  let s = 0.016 // image-pixel → cm (compression knob)
-  let H = 773
-  let P = pixel-map(s, height: H)
-
-  let cred = rgb("#e2001a") // the book's conductor palette
-  let cyel = rgb("#ffde00")
-  let cblu = rgb("#29abe2")
-  let cbrn = rgb("#a97c50")
-  let nul-fill = tiling(size: (6pt, 6pt))[
+  let (cred, cyel) = (rgb("#e2001a"), rgb("#ffde00")) // the book's palette
+  let (cblu, cbrn) = (rgb("#29abe2"), rgb("#a97c50"))
+  let neutral = tiling(size: (6pt, 6pt))[
     #place(rect(width: 6pt, height: 6pt, fill: cyel))
-    #place(line(start: (0pt, 6pt), end: (6pt, 0pt), stroke: 2.4pt + cblu))
-    #place(line(start: (-3pt, 3pt), end: (3pt, -3pt), stroke: 2.4pt + cblu))
-    #place(line(start: (3pt, 9pt), end: (9pt, 3pt), stroke: 2.4pt + cblu))
+    #for (a, b) in ((0pt, 6pt), (-3pt, 3pt), (3pt, 9pt)) {
+      place(line(start: (a, b), end: (b, a), stroke: 2.4pt + cblu))
+    }
   ]
+  let dashed = (dash: "dashed", thickness: 0.8pt)
 
-  // ── helpers ─────────────────────────────────────────────────────
-  let lbl(x, y, c, red: false, anchor: "west") = cetz.draw.content(
-    P(x, y),
-    anchor: anchor,
-    text(size: 7pt, fill: if red { cred } else { black })[#c],
-  )
-  let sq(n, x, y) = breaker(n, P(x, y), size: 0.2, fill: white)
-  let dot(n, x, y) = junction(n, P(x, y), radius: 0.13)
-  // MS bus → breaker → transformer → breaker → LS bus, line height y
-  let station(tag, y) = {
-    wire(P(35, y - 16), P(67, y - 16))
-    wire(P(35, y + 16), P(67, y + 16))
-    wire(P(67, y), P(105, y))
-    wire(P(180, y), P(224, y))
-    bus("ms-" + tag, P(67, y - 34), P(67, y + 34))
-    bus("ls-" + tag, P(224, y - 33), P(224, y + 33))
-    transformer("tx-" + tag, P(105, y), P(180, y), radius: 0.3, distance: 0.36)
-    sq("q1-" + tag, 95, y)
-    sq("q2-" + tag, 194, y)
-    cetz.draw.content(P(72, y - 47), [MS])
-    cetz.draw.content(P(226, y - 47), [LS])
-  }
-  // the service-drop ladder: cut + joint + service cable + transfer
-  // point (square) + service box (dot), labels beside it
-  let drop(tag, x, ytop, ysq, ybot) = {
-    wire(P(x, ytop), P(x, ybot))
-    sq("op-" + tag, x, ysq)
-    dot("ak-" + tag, x, ybot)
-  }
-  // cable cross-section: sheath + four cores (+ combikabel hulpaders)
-  let xsec(tag, cx, cy, cores, aux: false) = {
-    cetz.draw.circle(
-      P(cx, cy),
-      radius: 70 * s,
-      stroke: 1.1pt + black,
-      fill: white,
+  cetz.draw.set-style(cetz-power: (
+    breaker: (size: 0.2, fill: white),
+    junction: (radius: 0.13),
+    transformer: (radius: 0.3, distance: 0.36),
+    wire: (label: (size: 7pt, distance: 0.08)),
+    note: (label: (size: 7pt)),
+  ))
+
+  // ── Shared parts ────────────────────────────────────────────────
+  // MS bus with two cables, transformer between breakers, LS bus.
+  let station(id, y) = {
+    let vbus = bus.with(length: 1.1, angle: 90deg)
+    vbus("ms" + id, (0, y), label: [MS])
+    vbus("ls" + id, right-of("ms" + id, 2.5), label: [LS])
+    for at in (0.25, 0.75) {
+      let tap = bus-frac("ms" + id, at)
+      wire(tap, shift(tap, x: -0.5))
+    }
+    series(
+      "ms" + id,
+      "ls" + id,
+      breaker.with("q1" + id),
+      transformer.with("t" + id),
+      breaker.with("q2" + id),
+      spans: (1, 1.6, 1),
     )
-    let off = ((-27, -26), (28, -26), (-27, 26), (28, 26))
-    for (i, core) in cores.enumerate() {
-      let (dx, dy) = off.at(i)
-      cetz.draw.circle(
-        P(cx + dx, cy + dy),
-        radius: 21 * s,
-        stroke: 0.9pt + black,
-        fill: core.at(0),
+    note("ms" + id + ".start", emph[A.1#id], size: 10pt, side: "south-east")
+  }
+  // Names below each other to the right of a joint, from row `first` on.
+  // Red ones are part of the connection.
+  let row = 0.28
+  let names(joint, first: 0, ..rows) = {
+    for (i, name) in rows.pos().enumerate(start: first) {
+      let red = name in ([Knip], [Verbinding], [Overdrachtspunt])
+      note(
+        shift(joint, x: 0.1, y: -row * (i + 0.95)),
+        text(fill: if red { cred } else { black }, name),
+        side: "east",
       )
-      if core.len() > 1 {
-        cetz.draw.content(P(cx + dx, cy + dy), text(
-          size: 7pt,
-          style: "italic",
-          fill: core.at(2),
-        )[#core.at(1)])
-      }
-    }
-    if aux {
-      let hulp = (
-        ((0, -55), cred),
-        ((53, 0), cyel),
-        ((0, 55), cblu),
-        ((-53, 0), nul-fill),
-      )
-      for (i, h) in hulp.enumerate() {
-        cetz.draw.circle(
-          P(cx + h.at(0).at(0), cy + h.at(0).at(1)),
-          radius: 7 * s,
-          stroke: 0.7pt + black,
-          fill: h.at(1),
-        )
-      }
     }
   }
-  let fases = (
-    (cred, [fase], white),
-    (cyel, [fase], black),
-    (nul-fill, [nul], blue.darken(35%)),
-    (cblu, [fase], white),
+  // A service drop of a number of rows: joint, transfer point on the row
+  // before the last, service box below the last.
+  let drop(id, joint, rows: 5) = {
+    let box = shift(joint, y: -row * (rows + 0.9))
+    wire(joint, box)
+    breaker("op" + id, shift(joint, y: -row * (rows - 1.05)))
+    junction("mof" + id, joint)
+    junction("kast" + id, box)
+  }
+  // Cross-section at the end of the cable: four cores, each with a colour
+  // and a name, and four auxiliary cores between them.
+  let section(id, cores, aux: ()) = {
+    let centre = shift("ls" + id + ".mid", x: 6.7)
+    cetz.draw.circle(centre, radius: 1.12, stroke: 1.1pt, fill: white)
+    for (i, (fill, ..name)) in cores.enumerate() {
+      let (x, y) = ((-1, 1), (1, 1), (-1, -1), (1, -1)).at(i)
+      let at = shift(centre, x: 0.44 * x, y: 0.42 * y)
+      cetz.draw.circle(at, radius: 0.34, stroke: 0.9pt, fill: fill)
+      for (body, paint) in name {
+        cetz.draw.content(at, text(7pt, paint, emph(body)))
+      }
+    }
+    for (i, fill) in aux.enumerate() {
+      let at = (rel: (i * 90deg, 0.87), to: centre)
+      cetz.draw.circle(at, radius: 0.11, stroke: 0.7pt, fill: fill)
+    }
+  }
+  let caption(id, body, y: -2.35) = note(
+    shift("ls" + id + ".mid", x: 2.25, y: y),
+    strong(body),
+    size: 8pt,
+    distance: 0,
   )
-  let caption(y, c) = cetz.draw.content(P(365, y), text(weight: "bold")[#c])
-  let subfig(y, c) = cetz.draw.content(P(82, y), text(
-    size: 10pt,
-    style: "italic",
-  )[#c])
+  let phases = (
+    (cred, ([fase], white)),
+    (cyel, ([fase], black)),
+    (neutral, ([nul], blue.darken(35%))),
+    (cblu, ([fase], white)),
+  )
+  // A point `x` along the cable that leaves the LS bus at height `y`.
+  let along(id, x, y: 0) = shift("ls" + id + ".mid", x: x, y: y)
+  let (switch-at, end-at) = (0.4, 6)
 
   // ── A.1a — branch joint on an LS-hoofdkabel (fig. 2.26) ─────────
-  station("a", 89)
-  wire(P(224, 89), P(580, 89)) // LS-hoofdkabel into the sheath
-  sq("qa", 249, 89)
-  drop("a", 390, 89, 160, 192)
-  dot("mof-a", 390, 89) // aftakmof
-  xsec("a", 642, 89, fases)
-  lbl(295, 68, [LS-hoofdkabel], anchor: "center")
-  lbl(392, 68, [Aftakmof], anchor: "center")
-  lbl(492, 68, [LS-hoofdkabel], anchor: "center")
-  lbl(402, 105, [Knip], red: true)
-  lbl(402, 124, [Verbinding], red: true)
-  lbl(402, 141, [LS-aansluitkabel])
-  lbl(402, 160, [Overdrachtspunt], red: true)
-  lbl(402, 178, [Aansluitkast])
-  subfig(146, [A.1a])
-  caption(232, [Figuur 2.26 Aansluiting op een LS-hoofdkabel])
+  station("a", 0)
+  wire(along("a", 0), along("a", end-at))
+  breaker("qa", along("a", switch-at))
+  drop("a", along("a", 2.65))
+  section("a", phases)
+  names(
+    "mofa.center",
+    [Knip],
+    [Verbinding],
+    [LS-aansluitkabel],
+    [Overdrachtspunt],
+    [Aansluitkast],
+  )
+  for (x, name) in (
+    (1.2, [LS-hoofdkabel]),
+    (2.65, [Aftakmof]),
+    (4.1, [LS-hoofdkabel]),
+  ) {
+    note(along("a", x), name, distance: 0.22)
+  }
+  caption("a", [Figuur 2.26 Aansluiting op een LS-hoofdkabel])
 
   // ── A.1b — hulpaders of an LS-combikabel (fig. 2.27) ────────────
-  station("b", 338)
-  wire(P(224, 331), P(590, 331)) // hoofdaders, into the sheath
-  wire(P(224, 346), P(590, 346)) // hulpaders, into the sheath
-  sq("qb1", 248, 331)
-  sq("qb2", 248, 346)
-  // cable outline: dashed, open on the right — top and bottom edges run
-  // straight into the cross-section sheath (which masks the overshoot)
-  let dashed = (dash: "dashed", thickness: 0.8pt, paint: black)
-  cetz.draw.line(P(272, 296), P(272, 375), stroke: dashed)
-  cetz.draw.line(P(272, 296), P(590, 296), stroke: dashed)
-  cetz.draw.line(P(272, 375), P(590, 375), stroke: dashed)
-  drop("b", 390, 346, 425, 457)
-  dot("mof-b", 390, 346)
-  xsec("b", 642, 337, fases, aux: true)
-  lbl(387, 281, [LS-kabel], anchor: "center")
-  lbl(317, 315, [Hoofdaders], anchor: "center")
-  lbl(315, 361, [Hulpaders], anchor: "center")
-  lbl(492, 361, [Hulpaders], anchor: "center")
-  lbl(405, 361, [Knip], red: true)
-  lbl(402, 389, [Verbinding], red: true)
-  lbl(402, 407, [LS-aansluitkabel])
-  lbl(402, 425, [Overdrachtspunt], red: true)
-  lbl(402, 443, [Aansluitkast])
-  subfig(395, [A.1b])
-  caption(497, [Figuur 2.27 Aansluiting op de hulpaders van een LS-combikabel])
+  station("b", -4)
+  for y in (0.12, -0.12) {
+    wire(along("b", 0, y: y), along("b", end-at, y: y))
+    breaker("qb" + str(int(y > 0)), along("b", switch-at, y: y))
+  }
+  // The cable around both pairs, open where the cross-section covers it.
+  cetz.draw.line(
+    along("b", end-at, y: 0.66),
+    along("b", 0.75, y: 0.66),
+    along("b", 0.75, y: -0.66),
+    along("b", end-at, y: -0.66),
+    stroke: dashed,
+  )
+  drop("b", along("b", 2.65, y: -0.12), rows: 6)
+  section("b", phases, aux: (cyel, cred, neutral, cblu))
+  names("mofb.center", [Knip])
+  names(
+    "mofb.center",
+    first: 2,
+    [Verbinding],
+    [LS-aansluitkabel],
+    [Overdrachtspunt],
+    [Aansluitkast],
+  )
+  note(along("b", 2.65, y: 0.66), [LS-kabel])
+  note(along("b", 1.45, y: 0.12), [Hoofdaders])
+  for x in (1.45, 4.3) {
+    note(along("b", x, y: -0.12), [Hulpaders], side: "south")
+  }
+  caption(
+    "b",
+    y: -2.7,
+    [Figuur 2.27 Aansluiting op de hulpaders van een LS-combikabel],
+  )
 
   // ── A.1c — OV cable, branch drop + loop-through (fig. 2.28) ─────
-  station("c", 597)
-  wire(P(224, 589), P(370, 589)) // LS-hoofdkabel, continues dashed
-  cetz.draw.line(P(378, 589), P(448, 589), stroke: (
-    dash: "dashed",
-    thickness: 0.8pt,
-    paint: black,
-  ))
-  wire(P(224, 605), P(580, 605)) // OV-kabel into the sheath
-  sq("qc1", 249, 589)
-  sq("qc2", 249, 605)
-  drop("c1", 315, 605, 674, 706) // aftaksysteem
-  dot("mof-c", 315, 605)
-  wire(P(441, 605), P(441, 659), P(475, 659), P(475, 605)) // rijgsysteem loop
-  drop("c2", 458, 659, 689, 706)
-  dot("rij1", 441, 605)
-  dot("rij2", 475, 605)
-  xsec("c", 642, 605, ((cbrn,), (black,), (cblu,), (white,)))
-  lbl(287, 568, [LS-hoofdkabel], anchor: "center")
-  lbl(270, 620, [OV-kabel], anchor: "center")
-  lbl(326, 621, [Knip], red: true)
-  lbl(326, 638, [Verbinding], red: true)
-  lbl(326, 653, [LS-aansluitkabel])
-  lbl(326, 674, [Overdrachtspunt], red: true)
-  lbl(326, 690, [Aansluitkast])
-  lbl(486, 621, [Knip], red: true)
-  lbl(486, 638, [Verbinding], red: true)
-  lbl(486, 653, [Rijgsysteem])
-  lbl(486, 689, [Overdrachtspunt], red: true)
-  subfig(660, [A.1c])
+  station("c", -8.2)
+  wire(along("c", 0, y: 0.12), along("c", 2.3, y: 0.12))
+  wire(along("c", 2.4, y: 0.12), along("c", 3.6, y: 0.12), stroke: dashed)
+  wire(along("c", 0, y: -0.12), along("c", end-at, y: -0.12))
+  for y in (0.12, -0.12) {
+    breaker("qc" + str(int(y > 0)), along("c", switch-at, y: y))
+  }
+  drop("c", along("c", 1.45, y: -0.12))
+  names(
+    "mofc.center",
+    [Knip],
+    [Verbinding],
+    [LS-aansluitkabel],
+    [Overdrachtspunt],
+    [Aansluitkast],
+  )
+  // The loop-through: the cable goes down to the service box and back up.
+  let (left, right) = (along("c", 3.45, y: -0.12), along("c", 4, y: -0.12))
+  link(left, right, side: "south", clearance: row * 3)
+  junction("in", left)
+  junction("uit", right)
+  let loop = shift((left, 50%, right), y: -row * 3)
+  let box = shift(loop, y: -row * 2.9)
+  wire(loop, box)
+  breaker("opl", (loop, 50%, box))
+  junction("kastl", box)
+  names("uit.center", [Knip], [Verbinding], [Rijgsysteem])
+  names("uit.center", first: 4, [Overdrachtspunt])
+  section("c", ((cbrn,), (black,), (cblu,), (white,)))
+  note(along("c", 1.1, y: 0.12), [LS-hoofdkabel], distance: 0.2)
+  note(along("c", 0.7, y: -0.12), [OV-kabel], side: "south", distance: 0.15)
   caption(
-    755,
+    "c",
     [Figuur 2.28 Aansluiting op een OV-hoofdkabel met aftaksysteem en met rijgsysteem],
   )
 })

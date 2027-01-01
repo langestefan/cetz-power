@@ -90,6 +90,10 @@ export default defineConfig({
             { label: 'Styling', slug: 'getting-started/styling' },
             { label: 'Labels', slug: 'getting-started/labels' },
             { label: 'Wires and elbows', slug: 'getting-started/wires' },
+            {
+              label: 'Relative placement',
+              slug: 'getting-started/relative-placement',
+            },
             { label: 'Coordinates', slug: 'getting-started/coordinates' },
             {
               label: 'Automatic placement',
@@ -200,7 +204,7 @@ export default defineConfig({
         {
           label: 'Composition helpers',
           items: [
-            { label: 'Link', slug: 'helpers/link' },
+            { label: 'Link and signal', slug: 'helpers/link' },
             { label: 'Series', slug: 'helpers/series' },
             { label: 'Multi-wire', slug: 'helpers/multi-wire' },
             { label: 'Note', slug: 'helpers/note' },

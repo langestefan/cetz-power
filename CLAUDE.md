@@ -23,7 +23,7 @@ npm run build                            # diagrams, then the site
 
 Lint, all checked in CI: `typstyle -i src tests docs/snippets`, `npm run format` in `docs/`, `ruff check` (the Python in `.claude/skills/` and `tests/skills/`).
 
-**A passing test only means "it compiles"**, except in the `coords` and `link` suites, which assert positions. After any change in `src/`, run `tests/visual-diff.sh main`, look at the images it lists, and be able to explain each. Set `OUT=<dir>` to keep the renders of the base between runs.
+**A passing test only means "it compiles"**, except in the `coords`, `link` and `place` suites, which assert positions. After any change in `src/`, run `tests/visual-diff.sh main`, look at the images it lists, and be able to explain each. Set `OUT=<dir>` to keep the renders of the base between runs.
 
 ## Architecture
 
@@ -32,13 +32,15 @@ Lint, all checked in CI: `typstyle -i src tests docs/snippets`, `npm run format`
 - `utils.typ`: style and stroke merging, argument checks. `label.typ`: the label form. `layout.typ`: compass and perpendicular directions.
 - `shapes.typ`: shared anchors and leads. `drop.typ`: symbols that hang from a bus (`load`, `factory`, `ev-charger`, `pv-panel`), with `on:`, `towards:`, `elbow:`. `symbols/electrical/axial.typ`: two-pole components. `symbols/winding/terminals.typ`: the windings.
 - `coords.typ`: functions that return coordinates (`shift`, `cross`, `bus-at`, …).
+- `place.typ`: `right-of` and its siblings, and `port`. They return dictionaries, which a CeTZ coordinate resolver registered in `canvas.typ` turns into points. `symbol()` also aligns the facing edges, by a trial draw.
+- `route.typ`: the way between two elements, for `link`, `signal`, `series` and symbols between two names.
 - `helpers/`: combinations of existing symbols, such as `link`, `series`, `feeder`. Anything that draws its own geometry is a symbol.
 - `symbols/<category>/`: one file per symbol. The categories match the docs sidebar.
 
 ### Things to know
 
 - **Local frame.** `draw(ctx, positions, style)` draws around `(0, 0)` with +x from `in` to `out`. `ctx.rotation` is there for marks that must stay upright.
-- **Anchors rotate with the symbol; label sides are directions on the page.** In a downward run `"cb.south"` is on the left. `core.typ` converts a side to the local anchor.
+- **Anchors rotate with the symbol; label sides are directions on the page.** In a downward run `"cb.south"` is on the left. `core.typ` converts a side to the local anchor. The sides of `port` and `right-of` are also directions on the page.
 - **Styles merge in this order:** package defaults and global `cetz-power.*`, then the family, then the call. Strokes fold (`stroke: red` keeps the thickness) and `label` merges per key.
 - **Default label side** is `auto`: the perpendicular for two positions, `label-dir` for one.
 - `bus`, `wire`, `elbow` and the helpers are not built like the other symbols: a bus is defined by its length, and wires have no group or anchors of their own.

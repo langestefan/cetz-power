@@ -14,10 +14,10 @@ through their own step-up transformers, all drawn with
 PV + battery (`pv-bess`) behind XFM-1 at 634, a PV park (`pv3`) at 680
 and a battery (`bess2`) at 675.
 
-Buses along the horizontal runs are drawn as _vertical_ bars so each
-run taps their interiors perpendicularly — no conductor ever lands on a
-bus end. The junction buses (632, 671) stay horizontal and the laterals
-reach them with a single `elbow` onto an interior tap (`bus-frac`);
-loads leave the vertical bars with elbowed leads.
+Node 650 is at the origin. The trunk nodes are placed
+[`below`](/getting-started/relative-placement/) each other and the laterals `left-of` and
+`right-of` the trunk, from one table. Every line is a [`link`](/helpers/link/), or a
+symbol between two node names. The lateral nodes are _vertical_ bars, so that each run
+taps their interior at a right angle.
 
 <Snippet name="recipe-ieee13-der" />

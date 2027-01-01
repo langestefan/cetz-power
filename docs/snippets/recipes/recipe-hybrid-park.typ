@@ -8,73 +8,71 @@
 // normally open tie. The park controller (PPC) closes a dashed signal loop:
 // CT measurement in, battery dispatch out.
 #diagram(length: 1cm, {
-  area("park", (0.8, 0.7), (6.25, 3.95), label: (
-    content: [Hybrid park],
-    side: "south-west",
-  ))
+  let tx(name) = transformer.with(name, radius: 0.16, distance: 0.15)
 
-  bus("mv", (1.0, 4.1), (8.0, 4.1), label: (
-    content: [10 kV],
-    side: "west",
-    distance: 0.1,
-  ))
+  // The collector bus has five bays; everything hangs from their taps.
+  bus("mv", (0, 0), length: 8, label: (content: [10 kV], side: "west"))
+  let (wind, pv, bess, bank, aux) = bus-taps("mv", 5, inset: 0.7)
 
-  // ── Grid infeed with metering ───────────────────────────────────
-  external-grid("grid", (3.5, 5.8), size: 0.8)
+  // ── Grid infeed with metering, above the PV bay ─────────────────
+  let (meter, infeed) = (shift(pv, y: 0.35), shift(pv, y: 0.65))
+  external-grid("grid", above(pv, 1.7), size: 0.8)
   transformer(
-    "tmain",
+    "main",
     "grid",
-    (3.5, 4.75),
+    infeed,
     radius: 0.26,
     distance: 0.24,
     oltc: true,
     vector: ("delta", "wye"),
   )
-  wire("tmain.out", bus-at("mv", "grid"))
-  ct("ct1", (3.5, 4.45))
-  flow-arrow((2.7, 4.6), (2.7, 5.4), label: (content: [$P , Q$], side: "west"))
+  wire(infeed, pv)
+  ct("ct", meter)
+  flow-arrow(
+    shift("main", x: -0.8, y: -0.4),
+    shift("main", x: -0.8, y: 0.4),
+    label: (content: [$P , Q$], side: "west"),
+  )
 
   // ── Plant bays: breaker, transformer or converter, plant ────────
-  let tx(name) = transformer.with(name, radius: 0.16, distance: 0.15)
-  for (x, kind, caption, device) in (
-    (1.6, "wind3", [Wind 12 MW], tx("t-wind")),
-    (3.5, "pv3", [PV 8 MW], tx("t-pv")),
-    (5.4, "bess2", [BESS 4 MWh], converter.with("cnv", size: 0.6)),
+  for (name, tap, kind, caption, device) in (
+    ("wind", wind, "wind3", [Wind 12 MW], tx("t-wind")),
+    ("pv", pv, "pv3", [PV 8 MW], tx("t-pv")),
+    ("bess", bess, "bess2", [BESS 4 MWh], converter.with("cnv", size: 0.6)),
   ) {
-    plant("p-" + kind, (x, 1.9), kind: kind, label: caption)
-    series(
-      bus-at("mv", "p-" + kind),
-      "p-" + kind + ".north",
-      breaker.with("cb-" + kind),
-      device,
-    )
+    plant(name, below(tap, 1.8), kind: kind, label: caption)
+    series(tap, port(name, "north"), breaker.with("cb-" + name), device)
   }
+  area(
+    "park",
+    fit: ("wind", "bess", "cb-wind"),
+    label: (
+      content: [Hybrid park],
+      side: "south-west",
+    ),
+    pad: (left: 0.5, right: 0.6, top: 0.05, bottom: 0.85),
+  )
 
-  // ── Fused capacitor bank ────────────────────────────────────────
-  fuse("fu", (6.6, 4.1), (6.6, 3.2))
-  capacitor("cbk", "fu.out", angle: 180deg, lead: 0.12)
-  ground("gcb", "cbk.out", lead: 0.05)
-  note("cbk.west", [2 Mvar], side: "east", size: 6pt)
-
-  // ── Auxiliaries and the normally open tie ───────────────────────
-  load("aux", (7.4, 4.1), size: 0.22, lead: 0.2, label: [aux])
-  elbow((2.4, 4.1), (0.6, 4.75), corner: "v")
-  junction("nop", (1.4, 4.75), open: true)
-  note((0.6, 4.75), [NOP], side: "west", size: 6pt, distance: 0.05)
+  // ── Fused capacitor bank, auxiliaries, normally open tie ────────
+  fuse("fu", bank, shift(bank, y: -0.9))
+  capacitor("cap", "fu.out", angle: 180deg, lead: 0.12)
+  ground("gnd", "cap.out", lead: 0.05)
+  note(port("cap", "east"), [2 Mvar], side: "east", size: 6pt)
+  load("aux", aux, size: 0.22, lead: 0.2, label: [aux])
+  let tie = shift(wind, x: -0.8, y: 0.65)
+  elbow((wind, 50%, pv), tie, corner: "v")
+  junction("nop", shift(tie, x: 0.8), open: true)
+  note(tie, [NOP], side: "west", size: 6pt, distance: 0.05)
 
   // ── Park controller ─────────────────────────────────────────────
   block(
     "ppc",
-    (8.55, 1.9),
-    width: 1.0,
+    right-of("bess", 2.9),
+    width: 1,
     height: 0.6,
     fill: luma(238),
     body: [PPC],
   )
-  flow-arrow("ct1.east", cross("ppc", "ct1"), "ppc.north", dashed: true)
-  flow-arrow("ppc.west", "p-bess2.east", dashed: true, label: (
-    content: [$P^*$],
-    at: 60%,
-    size: 6pt,
-  ))
+  signal(port("ct", "east"), "ppc")
+  signal("ppc", "bess", label: (content: $P^*$, at: 60%, size: 6pt))
 })

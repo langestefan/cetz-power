@@ -22,6 +22,9 @@ Two-node symbols (`transformer`) always expose `in` and `out` — they
 alias the two endpoints. One-node symbols set `in` to the placement
 point so it doubles as the connection point.
 
+Anchors turn with the symbol: in a downward run, `"cb.south"` is on the left. For a side
+as it appears on the page, use [`port("cb", "west")`](/getting-started/relative-placement/#a-point-on-a-side-port).
+
 ## Tap anchors on a bus
 
 Pass `taps: N` to declare `N` evenly-spaced anchors named `tap1`..`tapN`.

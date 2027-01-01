@@ -10,14 +10,16 @@ substation below no call has an `angle:`, a label side, or a hand-routed corner:
 
 <Snippet name="auto-showcase" />
 
-| What                     | How                                                   | Give instead, to override       |
-| ------------------------ | ----------------------------------------------------- | ------------------------------- |
-| Side of a label          | `side: auto`, the side without conductors             | `label: (side: "south", …)`     |
-| Direction of a load      | `on: "bus"` or `towards: point`                       | `angle:`                        |
-| Connection between buses | [`link("a", "b")`](/helpers/link/)                    | `from:`, `to:`, `jog:`, `side:` |
-| Devices in one run       | [`series(a, b, …)`](/helpers/series/)                 | `spans:`                        |
-| Length of a bar          | `bus("b", fit: (…))`                                  | `length:`, or two positions     |
-| Points on a bar          | [`bus-at`, `bus-taps`](/getting-started/coordinates/) | `bus-frac`                      |
+| What                        | How                                                     | Give instead, to override       |
+| --------------------------- | ------------------------------------------------------- | ------------------------------- |
+| Side of a label             | `side: auto`, the side without conductors               | `label: (side: "south", …)`     |
+| Direction of a load         | `on: "bus"` or `towards: point`                         | `angle:`                        |
+| Gap between two symbols     | [`right-of("a")`](/getting-started/relative-placement/) | `right-of("a", 1, offset: 0.2)` |
+| Connection between elements | [`link("a", "b")`](/helpers/link/)                      | `port`, `jog:`, `side:`         |
+| Devices in one run          | [`series(a, b, …)`](/helpers/series/)                   | `spans:`                        |
+| Length of a bar             | `bus("b", fit: (…))`                                    | `length:`, or two positions     |
+| Box around a group          | [`area("x", fit: ("a", "b"))`](/helpers/area/)          | two corners                     |
+| Points on a bar             | [`bus-at`, `bus-taps`](/getting-started/coordinates/)   | `bus-frac`                      |
 
 ## Label sides
 
