@@ -1,8 +1,6 @@
 // Generation plant — wind / PV / BESS pictograms, alone or side by side
 // in one enclosure. `kind:` names the technology mix ("wind", "pv-bess",
-// "wind-pv-bess", …; concatenated forms like "windpvbess" also parse) and
-// `variant:` numbers the enclosure, so the catalog reads wind-1, pv-2,
-// windpvbess-1, … :
+// "wind-pv-bess", …) and `variant:` numbers the enclosure:
 //
 //   1 — enclosure with one compartment per technology (default)
 //   2 — plain enclosure, icons in a row
@@ -267,7 +265,7 @@
 /// - pos-in, pos-out (coordinates): one position (centred) or two
 ///   (inline with leads, oriented along in→out).
 /// - kind (str): technology mix, e.g. `"wind"`, `"pv-bess"`,
-///   `"wind-pv-bess"` (or concatenated: `"windpvbess"`). Icon order
+///   `"wind-pv-bess"`. Icon order
 ///   follows the token order. A token may carry an icon-style number:
 ///   `wind2` / `wind3` (park, two / three turbines), `pv2` (filled
 ///   panel), `pv3` (panel park), `bess2` (charged-battery outline).
@@ -279,7 +277,7 @@
 /// - stroke: enclosure outline. icon-stroke / icon-fill (default `auto`)
 ///   follow it unless overridden.
 /// - fill: enclosure fill.
-/// - label: standard label dict (default anchor `"south"`).
+/// - label: standard label dict (default side `"south"`).
 /// -> content
 #let plant(name, ..args) = symbol(
   "plant",

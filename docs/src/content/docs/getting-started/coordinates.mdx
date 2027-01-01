@@ -1,0 +1,49 @@
+---
+title: Coordinates
+description: Functions for the small calculations between symbols.
+---
+
+import Snippet from '../../../components/Snippet.astro';
+
+A diagram stays correct when its positions follow from each other. These functions
+replace the arithmetic. Each returns an ordinary CeTZ coordinate, so it works wherever
+a coordinate does, and accepts anchors, `(x, y)` tuples, or the result of another.
+
+| Function                         | Result                                                    |
+| -------------------------------- | --------------------------------------------------------- |
+| `shift(p, x: 0, y: 0)`           | `p`, moved.                                               |
+| `cross(x-of, y-of)`              | The x of the first and the y of the second.               |
+| `spread(start, n, step, angle:)` | `n` points, equally spaced.                               |
+| `mirror(p, x:)`, `mirror(p, y:)` | `p`, mirrored in a vertical or horizontal line.           |
+| `bus-frac(bus, f)`               | The point at fraction `f` of a [bus](/symbols/grid/bus/). |
+| `bus-at(bus, near)`              | The point of a bus opposite another point.                |
+| `bus-taps(bus, n, inset:)`       | `n` evenly spaced points on a bus.                        |
+
+An anchor only exists after its symbol has been drawn.
+
+## Beside and between: `shift` and `cross`
+
+`cross` gives the corner between two points: where the vertical line through the first
+meets the horizontal line through the second. Either may be a plain number.
+
+<Snippet name="coords-shift-cross" />
+
+## On a bus: `bus-at` and `bus-taps`
+
+A conductor should meet a bar at a right angle. `bus-at` finds the point that makes it
+so, and fails with a clear message when that point is not on the bar. `bus-taps`
+divides a bar evenly.
+
+<Snippet name="coords-bus" />
+
+With `inset:`, `bus-taps` puts the outer points at that distance from the ends instead.
+
+## Repetition and symmetry: `spread` and `mirror`
+
+`spread` returns an array to loop over. For the other half of a symmetric figure, run
+the same code through `mirror`:
+
+<Snippet name="coords-spread-mirror" />
+
+For positions measured in an image, see
+[`pixel-map`](/getting-started/auto-placement/#replicating-figures-pixel-map).

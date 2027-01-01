@@ -19,32 +19,26 @@ off their buses as chevron boxes.
 
 ## How it's built
 
-The drawing is **data-driven**: each feeder is a table of stations
-`(segment length [m], bus nr, device)`, and `place()` turns cable
-lengths into bus positions at a fixed pitch `k` (cm per metre) — no
-hand-placed coordinates per bus:
+Each feeder is a table of bus number, device, and cable length in metres:
 
 ```typst
-let A = place(x2 + 0.4, (
-  (none, 3, "l"), (20, 4, "f"), (30, 5, "pv"),
-  (25, 10, "f"), (30, 11, "l"), (25, 12, "pv"),
+run("m", bus-at("2", "1"), ..(
+  (13, pv, 40),
+  (14, firm, 30),
+  (15, flex, 25),
+  // …
 ))
-run(ya, x2 + 0.4, A)
 ```
 
-- `run()` draws a whole feeder: labelled wire hops, then the devices
-  (`"l"` firm load, `"f"` blue flexible load, `"pv"` panel), then the
-  numbered [`bus`](/symbols/grid/bus/) ticks — devices first so the bars
-  paint over the lead roots.
-- Branches reference computed positions via `xof(run, bus)`: the
-  `riser()` helper leaves a tick's body sideways by one shared `dbr`
-  offset and climbs to the sub-feeder's row; the `tie()` helper hangs
-  each normally-open [`switch`](/symbols/protection/switch/) S1–S5 off a
-  run's end and lands it in the destination tick's interior.
-- Feeders cross every tick's **interior**, devices tap the lower body
-  with an L-bend (`elbow:`), and all spacing comes from ~15 named
-  constants (`lead`, `dbr`, `dj`, `tail`, row heights, …), so the whole
-  figure compresses or stretches by editing one number.
+- [`bus-run`](/helpers/bus-run/) turns the lengths into distances, draws the cables with
+  their labels, and the buses. Bus 16 of run `m` is then available as `"m-16"`.
+- The devices are functions: `firm`, `flex` and `pv` draw a load, a blue load, or a
+  panel at the position they receive.
+- `branch` runs sideways from a bus and then up or down to the row of a sub-feeder.
+  `tie` connects two feeder ends through an open [`switch`](/symbols/protection/switch/).
+  Both only take bus names, found with
+  [`shift` and `cross`](/getting-started/coordinates/).
+- The heights of all rows are in one dictionary, `row`.
 
 :::note[Credit]
 This reproduces _Figure 4.9 — Urban grid_ from A.H. Javed, _Reactive Power

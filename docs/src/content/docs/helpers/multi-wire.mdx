@@ -1,0 +1,27 @@
+---
+title: Multi-wire
+description: A bundle of parallel conductors between two buses, or leaving one.
+---
+
+import Snippet from '../../../components/Snippet.astro';
+
+`multi-wire` draws several evenly spaced wires from a bus. With a second bus it is a
+bundle of cables; with an offset `(dx, dy)` the wires end in open space, for departing
+feeders.
+
+<Snippet name="multi-wire-example" />
+
+`inset:` is the distance of the outer wires from the ends of the source bar. All wires
+then run straight across. To fan out or skew the bundle, give the band it covers on each
+bar with `from:` and `to:`, as fractions.
+
+## Parameters
+
+| Name                               | Default  | Description                                                     |
+| ---------------------------------- | -------- | --------------------------------------------------------------- |
+| `source`                           | —        | Name of the bus the wires leave.                                |
+| `target`                           | —        | Name of a bus, or an offset `(dx, dy)`.                         |
+| `count`                            | `3`      | Number of wires.                                                |
+| `inset`                            | `auto`   | Distance from the bar's ends. `auto` uses `from` and `to`.      |
+| `from`, `to`                       | `(0, 1)` | Band `(start, end)` on the source and target bar, as fractions. |
+| `kind`, `stroke`, `label`, `ticks` |          | As on [`wire`](/symbols/grid/wire/).                            |

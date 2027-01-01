@@ -7,8 +7,11 @@ import Snippet from '../../../components/Snippet.astro';
 
 `phase-ticks` draws the small slanted slashes across a conductor that
 mark its phase/conductor count — the `-///-` three-phase notation.
-Position it with any CeTZ coordinate (a lerp between two anchors is
-the usual choice) and pass the conductor's direction as `angle:`.
+Give the two ends of the conductor, and `at:` for the position between them. With
+a single point, pass the direction as `angle:`.
+
+On a [`wire`](/symbols/grid/wire/) or [`link`](/helpers/link/), `ticks: 3` does the
+same.
 
 <Snippet name="phase-ticks-example" />
 
@@ -18,12 +21,13 @@ the usual choice) and pass the conductor's direction as `angle:`.
 
 ## Parameters
 
-| Name      | Default         | Description                                                     |
-| --------- | --------------- | --------------------------------------------------------------- |
-| `pos`     | —               | Where the tick group sits — any CeTZ coord (anchor/tuple/lerp). |
-| `angle`   | `0deg`          | Conductor direction (`-90deg` for a vertical run).              |
-| `count`   | `3`             | Number of ticks.                                                |
-| `spacing` | `0.07`          | Distance between tick centres along the conductor.              |
-| `length`  | `0.21`          | Length of each tick stroke.                                     |
-| `slant`   | `55deg`         | Tick angle relative to the conductor.                           |
-| `stroke`  | `0.7pt + black` | Tick stroke.                                                    |
+| Name       | Default | Description                                              |
+| ---------- | ------- | -------------------------------------------------------- |
+| positional | —       | `a, b` for a conductor between two points, or one point. |
+| `at`       | `50%`   | Position between `a` and `b`.                            |
+| `angle`    | `0deg`  | Direction of the conductor, with one point.              |
+| `count`    | `3`     | Number of ticks.                                         |
+| `spacing`  | `0.07`  | Distance between ticks.                                  |
+| `length`   | `0.21`  | Length of a tick.                                        |
+| `slant`    | `55deg` | Angle between tick and conductor.                        |
+| `stroke`   | `0.7pt` | Tick stroke.                                             |

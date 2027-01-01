@@ -34,8 +34,7 @@
 /// (HV at 180°, LV at 60°, TV at −60°). Control where the connection
 /// points land with the per-terminal `hv-angle` / `lv-angle` / `tv-angle`
 /// exit directions, and push them further out (with a drawn lead stub)
-/// via `lead`. Both are backward-compatible: the defaults reproduce the
-/// flush-on-the-circle terminals.
+/// via `lead`. By default the terminals sit on the circles.
 ///
 /// Each winding can be styled independently — `primary-stroke` /
 /// `primary-fill`, `secondary-stroke` / `secondary-fill`, and

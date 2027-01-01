@@ -14,11 +14,9 @@ a fused capacitor bank, the park auxiliaries and a normally-open ring
 tie (`junction(open: true)`), and a park controller closes a dashed
 signal loop — CT measurement in, battery dispatch out.
 
-The layout choices that keep it compact: the plant bays sit on
-_equidistant interior taps_ and share one reusable `bay()` closure
-(only the middle element — transformer or converter — differs), the
-figure stays mirror-symmetric around the grid infeed, the bus is drawn
-_last_ so the bar covers the lead roots, and the signal path hugs the
-right edge so it crosses no conductors.
+Each plant bay is a [`series`](/helpers/series/) of a breaker and a device, in a loop:
+only the device differs, a transformer or a converter. The bays sit at equal distances
+around the grid infeed. The signals are [`flow-arrow`](/helpers/flow-arrow/)s with
+`dashed: true`, routed along the right edge so that they cross no conductors.
 
 <Snippet name="recipe-hybrid-park" />

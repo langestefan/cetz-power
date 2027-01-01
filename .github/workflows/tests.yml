@@ -28,6 +28,56 @@ jobs:
       - name: Run test suite
         run: bash ./tests/run.sh
 
+  skills:
+    name: Skill tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Typst
+        uses: typst-community/setup-typst@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+
+      - name: Run skill tests
+        run: bash ./tests/skills/run.sh
+
+  # Lists the diagrams a pull request changes and attaches old/new/diff images.
+  # A change may be intended, so this informs and does not block.
+  visual-diff:
+    name: Visual diff (report only)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install Typst
+        uses: typst-community/setup-typst@v4
+
+      - name: Install ImageMagick
+        run: sudo apt-get update && sudo apt-get install -y imagemagick
+
+      - name: Compare with the base branch
+        env:
+          OUT: ${{ runner.temp }}/visual-diff
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          mkdir -p "$OUT"
+          bash ./tests/visual-diff.sh "$BASE" > "$OUT/report.txt" 2>&1 || true
+          { echo '```'; cat "$OUT/report.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: visual-diff
+          path: |
+            ${{ runner.temp }}/visual-diff/report.txt
+            ${{ runner.temp }}/visual-diff/old
+            ${{ runner.temp }}/visual-diff/new
+            ${{ runner.temp }}/visual-diff/diff
+
   docs:
     name: Docs build
     runs-on: ubuntu-latest

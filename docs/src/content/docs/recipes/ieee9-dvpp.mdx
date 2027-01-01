@@ -18,36 +18,21 @@ so the relative geometry matches the original.
 
 ## How it's built
 
-- **Digitised from a pixel map.** A single helper `P(x, y) = (x * s, (H - y) * s)`
-  maps source-image pixels to canvas coordinates — flipping the image's y-down
-  axis to CeTZ's y-up — so every [`bus`](/symbols/grid/bus/),
-  [`transformer`](/symbols/grid/transformer/) and conductor reads straight off
-  the measured pixel numbers (`bus("b7", P(281, 38), P(281, 83))`). The scale
-  `s` is the master **compression** knob: shrinking it shortens every line while
-  the fixed-size symbols stay put.
-- **Synchronous machines reuse a stock symbol.** SG1–SG3 are
-  [`voltagesource`](/symbols/electrical/voltagesource/) circles with
-  `kind: "sin"` (the circle-with-sine generator), wrapped in a small `sg(...)`
-  closure that adds the grey fill and a caption placed _outside_ the circle.
-- **Transformers double as conductors.** The transmission-line banks and the two
-  vertical **POC** transformers are stock two-node
-  [`transformer`](/symbols/grid/transformer/)s — their auto-drawn leads _are_ the
-  line into each bus, landing on bus centres. The three small device
-  transformers feed the wind/BESS/PV blocks.
-- **Every join is perpendicular.** The 4→5 and 4→6 funnels never meet a bar at an
-  angle: each leaves its bus with a short vertical stub, runs the diagonal in the
-  middle, then drops a matching stub into bus 4 — and the two legs are exact
-  **mirror images** about bus 4's centre (where the load arrow sits).
-- **Taps are placed deliberately.** Connections tap bus _interiors_ (often the
-  centre); where two conductors leave one bar on opposite sides they share a
-  single collinear vertical; and a bar's taps are spread evenly (d8 carries three
-  equidistant taps — transformer→left, the d7 link→centre, the load→right).
-- **The DVPP boundary.** A dashed background `rect` groups the distribution grid;
-  it is drawn first so it sits behind everything. Leads cross its edge, but the
-  POC transformer symbols are kept clear of it. The coloured **wind / BESS / PV**
-  blocks are plain `rect`s, each wired to its transformer so nothing floats.
-- **Loads** are small [`load`](/symbols/loads/load/) arrows aimed with `angle:`
-  (and `elbow:` for the up-then-right MV loads), anchored at the bus they tap.
+- **Positions are pixels of the original.**
+  [`pixel-map`](/getting-started/auto-placement/#replicating-figures-pixel-map) converts
+  them. Its scale `s` compresses the layout, while symbols keep their size.
+- **Two tables place all buses**, one for the vertical and one for the horizontal bars.
+  Nothing else has a position of its own, except the sources and the device blocks.
+- **[`link`](/helpers/link/) draws the lines between buses.** `from:` and `to:` spread
+  the taps where a bar has several.
+- **The two funnels into bus 4** are [`elbow`](/symbols/grid/wire/)s with a `stub:`, so
+  they meet the bars at a right angle. Their taps, at 0.13 and 0.87, mirror each other.
+- **The transformers are the conductors.** A two-point
+  [`transformer`](/symbols/grid/transformer/) draws its own leads to both buses.
+  `cross` gives the corner where the three small ones turn towards their device.
+- The sources are [`voltagesource`](/symbols/electrical/voltagesource/)s with
+  `kind: "sin"`, the devices [`block`](/symbols/generation/block/)s, and the grey
+  backdrop an [`area`](/helpers/area/), drawn first.
 
 :::note[Credit]
 This reproduces _Figure 3.15 — Case study III: Modified IEEE nine-bus system

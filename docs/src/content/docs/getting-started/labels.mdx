@@ -1,117 +1,67 @@
 ---
 title: Labels
-description: How label placement works — anchor, align, distance, the cascade.
+description: One form of label for symbols, wires, notes, arrows and areas.
 ---
 
 import Snippet from '../../../components/Snippet.astro';
 
-Every symbol accepts a `label:` argument. The simplest form is just
-content; the dict form lets you control where it sits.
+Everything that carries text takes the same `label:` argument: symbols,
+[wires](/symbols/grid/wire/), [`link`](/helpers/link/),
+[flow arrows](/helpers/flow-arrow/) and [areas](/helpers/area/). Pass content, or a
+dictionary to control its place:
 
 ```typst
-// Plain content uses the automatic position — the symbol's free side
-// (north beside this horizontal run).
 transformer("t1", (0, 0), (2, 0), label: [132/11 kV])
 
-// Dict form overrides any of: content, anchor, align, distance, size, upright.
 transformer("t2", (0, -1), (2, -1), label: (
   content: [T₁],
-  side: "south",    // world-space position relative to the symbol
-  align: auto,        // text-box anchor; `auto` = opposite of `anchor`
-  distance: 0.2,      // gap between symbol edge and text
-  size: 9pt,          // font size
-  upright: false,     // `true` turns an east/west label to read along a vertical run
+  side: "south",
+  distance: 0.2,
 ))
 ```
 
-`anchor:` defaults to `auto`, which picks the symbol's **free side**:
-the perpendicular of the in→out axis on a two-node symbol (north
-beside a horizontal run, east beside a vertical one), the symbol's own
-hint on a one-node symbol (e.g. beside a load's arrow tip, rotated
-along with `angle:`), else `"north"`. See
-[Automatic placement](/getting-started/auto-placement/) for the full
-rules and how to disable them.
+| Key        | Default | Meaning                                                                  |
+| ---------- | ------- | ------------------------------------------------------------------------ |
+| `content`  | `none`  | The text.                                                                |
+| `side`     | `auto`  | Compass direction: `"north"`, `"south-east"`, … `auto` is the free side. |
+| `distance` | `0.15`  | Gap between the symbol or conductor and the text.                        |
+| `size`     | `8pt`   | Font size (`7pt` on wires and notes).                                    |
+| `align`    | `auto`  | Alignment of several lines: `left`, `center` or `right`.                 |
+| `upright`  | `false` | Turn the text to read along a vertical run. `auto` on wires and notes.   |
+| `at`       | `50%`   | Position along a conductor. Not used by symbols.                         |
 
-The four transformers below show how `anchor:`, `distance:`, and a
-non-compass anchor name change where the text lands:
+A misspelled key is an error that lists the valid ones.
 
 <Snippet name="getting-started-labels-anchors" />
 
-## Anchor names are world-space
+## The side
 
-`anchor:` is interpreted in the **world** frame, not in the symbol's
-local frame. So `anchor: "north"` always means "above the symbol on the
-page", whether the symbol is rotated or not. `core.typ` rotates the
-world direction back through the symbol's `effective-angle` to find the
-matching local anchor — that's why `label: [132/11 kV]` on a vertical
-two-node transformer correctly lands above its top circle in world
-space rather than off to the side in some local frame.
+`side` is a direction **on the page**. `"north"` is above the symbol, also when the
+symbol is rotated.
 
-The eight compass anchors are:
+The default, `auto`, is the side without conductors:
 
-|              |         |              |
-| ------------ | ------- | ------------ |
-| `north-west` | `north` | `north-east` |
-| `west`       |         | `east`       |
-| `south-west` | `south` | `south-east` |
+- beside a symbol with two positions: above a horizontal run, right of a vertical one;
+- at the free end of a symbol that hangs from a bus, such as a load;
+- above a bus, as its connections leave at right angles.
 
-You can **also** pass a symbol-specific anchor name (`tap1`, `start`,
-`end`, `mid`, `tip`, `primary`, `secondary`, …); the label system
-attaches there directly without going through the rotation map.
+Some families have a fixed side, for example a converter with its label below. See
+[Automatic placement](/getting-started/auto-placement/) for the details.
 
-## Where the family defaults come from
+To caption a specific anchor, such as `tap1` or `primary`, use
+[`note`](/helpers/note/): `note("t1.primary", [HV], side: "north")`.
 
-Each symbol has its own default `label` sub-dict in `src/styles.typ`.
-Per-call values win, family defaults are next, and the base label style
-is the fallback. Here's the cascade for the `bus` family:
+## Defaults for a whole figure
 
-| Layer            | What it sets                                                 |
-| ---------------- | ------------------------------------------------------------ |
-| Base default     | `anchor: auto`, `align: auto`, `distance: 0.15`, `size: 8pt` |
-| Bus family       | `distance: 0.22` (overrides only the gap)                    |
-| Per-call         | Whatever you pass in `label: (...)`                          |
-| Runtime override | `cetz.draw.set-style(cetz-power: (bus: (label: (...))))`     |
-
-## Three increasingly local ways to set bus label position
+Label keys follow the same [three levels](/getting-started/styling/) as all styles,
+and merge key by key. Setting the side leaves the size alone:
 
 ```typst
-// 1. Per-call dict — the usual way.
-bus("b1", (0, 0), length: 4, label: (
-  content: [HV bus],
-  side: "south", distance: 0.4,
-))
-
-// 2. Set a family default for every bus in this canvas.
-cetz.draw.set-style(cetz-power: (bus: (
-  label: (side: "south", distance: 0.3),
-)))
-bus("b1", (0, 0), label: [HV bus])
-bus("b2", (0, -2), label: [LV bus])
-
-// 3. Bypass the label system and place content at any bus anchor.
-bus("b1", (0, 0), length: 1.4, angle: 90deg)
-cetz.draw.content("b1.end", [HV bus], anchor: "south", padding: 0.15)
+cetz.draw.set-style(cetz-power: (label: (size: 7pt)))                     // all
+cetz.draw.set-style(cetz-power: (bus: (label: (side: "south"))))          // buses
+bus("b1", (0, 0), label: (content: [HV], side: "north"))                  // one
 ```
-
-Use #1 most of the time, #2 when you have many buses styled the same
-way, and #3 when you need fine control or want to position multiple
-labels around one bus.
-
-Setting a family-level default and overriding it per call:
 
 <Snippet name="getting-started-labels-cascade" />
 
-`b1` and `b2` inherit the family default (`anchor: "south"`); `b3`
-passes its own `anchor: "north"`, which wins.
-
-## `align:` controls how the text sits at the anchor point
-
-`anchor:` picks the **position**; `align:` picks where on the text-box
-that position lands. `align: auto` (the default) sets it to the
-opposite of `anchor:` so the text reads cleanly _away from_ the symbol
-— e.g. `anchor: "north"` + `align: "south"` puts the south edge of the
-text box at the north of the symbol, so the text extends further north.
-
-Override `align:` only when `auto` doesn't pick the right thing — for
-example, when you've used a non-compass anchor name and there's no
-opposite to compute.
+`b1` and `b2` take the side set for the family; `b3` gives its own, which wins.

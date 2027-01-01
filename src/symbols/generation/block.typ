@@ -25,7 +25,7 @@
 /// - width, height (float): box dimensions.
 /// - stroke: box outline.
 /// - fill: box fill — the conventional way to colour-code devices.
-/// - label: standard label dict (default anchor `"south"`) for a
+/// - label: standard label dict (default side `"south"`) for a
 ///   caption *outside* the box.
 /// -> content
 #let block(name, ..args) = symbol(

@@ -12,6 +12,8 @@ labels, and a dashed continuation. It's a composition helper — it loops
 `wire`, `transformer`, `load`, and `note` over a data list, so you
 _describe_ the feeder instead of placing every element by hand.
 
+For a feeder with real buses, spaced by cable length, use [`bus-run`](/helpers/bus-run/).
+
 <Snippet name="feeder-example" />
 
 ```typst
@@ -30,15 +32,11 @@ feeder("f", (0, 0),
 
 - `label` (content | none) — caption beside the tap (station id, voltage,
   …), placed on the side opposite the drop.
-- `load` (content | none) — caption under the load arrow (the LV rating).
-  When present, a transformer + load drop is drawn; when omitted the
-  station is a **bare labelled tap**.
-- `tx` (bool) — per-station override of the feeder-wide `tx` flag; set
-  `false` to hang the load straight off the tap (no transformer).
-- `stroke` / `fill` — per-station load-arrow styling (thin / thick /
-  coloured), overriding the feeder-wide `load-stroke` / `load-fill`.
-- `tx-stroke` / `tx-fill` — per-station transformer styling, overriding the
-  feeder-wide `tx-stroke` / `tx-fill`.
+- `load` (content | dictionary): draws a drop. Either the caption of the load, or a
+  dictionary with its style and the caption under `content`:
+  `(content: [630 kVA], stroke: red)`. Without it the station is a **bare tap**.
+- `tx` (dictionary | bool): style of this station's transformer, or `false` to hang the
+  load straight off the tap. Overrides the feeder's `tx`.
 - `draw` (function) — a custom drop drawer for this station (a motor,
   capacitor, sub-feeder, …), overriding the feeder-wide `drop-draw`. See
   [Custom drops](#custom-drops).
@@ -50,34 +48,30 @@ labelled elsewhere, e.g. a step-down).
 
 ## Parameters
 
-| Name                        | Default                   | Description                                                                              |
-| --------------------------- | ------------------------- | ---------------------------------------------------------------------------------------- |
-| `start`                     | —                         | Where the run begins (any CeTZ coordinate, e.g. a bus anchor).                           |
-| `stations`                  | —                         | Per-tap data list (see above).                                                           |
-| `currents`                  | `()`                      | Segment labels, up to `N + 1`; `none` skips one.                                         |
-| `lead`                      | `1.7`                     | Distance from `start` to the first station.                                              |
-| `spacing`                   | `2.5`                     | Distance between consecutive stations.                                                   |
-| `tail`                      | `auto`                    | Last station → line end (`auto` = `lead`).                                               |
-| `extend`                    | `0.6`                     | Dashed continuation past the end (`0` = none).                                           |
-| `angle`                     | `0deg`                    | Angle of attack — the direction the run travels.                                         |
-| `drop-angle`                | `auto`                    | Direction the drops travel (`auto` = perpendicular to the run).                          |
-| `drop-draw`                 | `auto`                    | What hangs at each tap (`auto` = transformer + load). See [Custom drops](#custom-drops). |
-| `line-stroke`               | `auto`                    | Stroke of the run (`auto` = the active `cetz-power.wire.stroke`).                        |
-| `extend-stroke`             | `auto`                    | Stroke of the dashed tail (`auto` = the run's stroke + dash).                            |
-| `extend-stroke`             | `(dash: "dashed")`        | Stroke of the dashed continuation.                                                       |
-| `drop`                      | `0.95`                    | Length of the transformer + load drop.                                                   |
-| `up`                        | `false`                   | Hang drops above the run instead of below.                                               |
-| `dot`                       | `0.06`                    | Tap-dot radius (`0` = no dot).                                                           |
-| `label-gap`                 | `0.5`                     | Tap → station-caption distance.                                                          |
-| `load-gap`                  | `0.35`                    | Gap from the load arrow tip to its caption (tracks `drop`).                              |
-| `tx`                        | `true`                    | Draw a transformer in each drop (`false` = load only).                                   |
-| `tx-radius` / `tx-distance` | `0.2` / `0.22`            | Drop transformer geometry.                                                               |
-| `tx-stroke` / `tx-fill`     | `0.8pt + black` / `none`  | Default transformer styling (per-station `tx-stroke` / `tx-fill` override).              |
-| `load-size` / `load-lead`   | `0.26` / `0.12`           | Drop load-arrow geometry.                                                                |
-| `load-stroke` / `load-fill` | `0.8pt + black` / `black` | Default load-arrow styling (per-station `stroke` / `fill` override).                     |
+| Name            | Default | Description                                                                                               |
+| --------------- | ------- | --------------------------------------------------------------------------------------------------------- |
+| `start`         | —       | Start of the run.                                                                                         |
+| `stations`      | —       | Array of dictionaries, see above.                                                                         |
+| `currents`      | `()`    | Segment labels, up to one more than there are stations; `none` skips one.                                 |
+| `lead`          | `1.7`   | Distance to the first station.                                                                            |
+| `spacing`       | `2.5`   | Distance between stations.                                                                                |
+| `tail`          | `auto`  | Run past the last station; `auto` is `lead`.                                                              |
+| `extend`        | `0.6`   | Dashed continuation; `0` for none.                                                                        |
+| `angle`         | `0deg`  | Direction of the run. Text stays upright.                                                                 |
+| `stroke`        | `auto`  | Stroke of the run; `auto` is that of a wire.                                                              |
+| `extend-stroke` | dashed  | Stroke of the continuation.                                                                               |
+| `drop`          | `0.95`  | Length of a drop.                                                                                         |
+| `drop-angle`    | `auto`  | Direction of the drops; `auto` is perpendicular to the run.                                               |
+| `drop-draw`     | `auto`  | Function that draws a drop, see [Custom drops](#custom-drops).                                            |
+| `up`            | `false` | Drops above the run.                                                                                      |
+| `dot`           | `0.06`  | Radius of the tap dots; `0` for none.                                                                     |
+| `label-gap`     | `0.5`   | Distance from the run to the station captions.                                                            |
+| `load-gap`      | `0.35`  | Distance from the tip of a load to its caption.                                                           |
+| `tx`            | `(:)`   | Style of the [transformers](/symbols/grid/transformer/), such as `(radius: 0.2)`. `false` for loads only. |
+| `load`          | `(:)`   | Style of the [loads](/symbols/loads/load/), such as `(size: 0.2, stroke: blue)`.                          |
 
-The i-th station's transformer and load get `<name>-t<i>` / `<name>-l<i>`
-group names, so you can still anchor to them afterwards.
+Station `i`, counted from 0, draws the transformer `<name>-<i>-t` and the load
+`<name>-<i>-l`, so you can refer to them afterwards.
 
 ## Examples
 
@@ -127,33 +121,25 @@ station to mix transformer and direct-load taps:
 
 <Snippet name="feeder-notx" />
 
-### Styling the load arrows
+### Styling the drops
 
-Each station can carry its own `stroke` / `fill`, so loads can be
-hollow-thin, thick, or coloured — independently along the feeder (set
-`load-stroke` / `load-fill` instead to style the whole feeder at once):
+`tx:` and `load:` take any style of those symbols, for the whole feeder or for one
+station:
 
 <Snippet name="feeder-loads" />
 
-The transformers take the same treatment via `tx-stroke` / `tx-fill`
-(feeder-wide) or per-station, so a whole drop can be colour-coded:
-
 <Snippet name="feeder-tx-style" />
 
-### Styling the run line
-
-The line the drops branch off is a `wire`, so `line-stroke` restyles it —
-a heavier busbar, or a colour-coded voltage level. `extend-stroke` styles
-the dashed continuation to match:
-
-<Snippet name="feeder-line" />
-
-### Sizing the drop
-
-`drop`, `tx-radius` / `tx-distance`, and `load-size` / `load-gap` scale the
-hanging transformer and load:
+They also set the sizes, next to `drop` and `load-gap`:
 
 <Snippet name="feeder-geometry" />
+
+### Styling the run
+
+`stroke` sets the run, for a heavier line or the colour of a voltage level.
+`extend-stroke` sets the dashed continuation:
+
+<Snippet name="feeder-line" />
 
 ### Terminating the run
 

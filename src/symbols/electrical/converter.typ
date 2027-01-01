@@ -46,7 +46,7 @@
 /// - size (float): side length of the square box.
 /// - stroke: box, diagonal and glyph stroke.
 /// - fill: box fill (default `none`).
-/// - label: standard label dict (default anchor `"south"`).
+/// - label: standard label dict (default side `"south"`).
 /// -> content
 #let converter(name, ..args) = symbol(
   "converter",

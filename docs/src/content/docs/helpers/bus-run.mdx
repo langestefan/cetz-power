@@ -24,29 +24,31 @@ and tie switches attach by **anchor** instead of coordinates:
 
 ## Per-station overrides
 
-A station without a `length` sits at the fixed `lead` distance (the
-short hop off a riser corner) and gets no label. `label`, `caption` and
-`side` override the segment label, the bus caption, and which side the
-label sits on:
+A station without a `length` sits at the fixed `lead` distance and has no segment
+label. `label`, `caption` and `device` override what the run sets:
 
 <Snippet name="bus-run-overrides" />
 
 ## Parameters
 
-| Name                         | Default        | Description                                                             |
-| ---------------------------- | -------------- | ----------------------------------------------------------------------- |
-| `pitch`                      | `0.05`         | Spine distance per unit of `length`.                                    |
-| `lead`                       | `0.45`         | Station distance when `length` is `none`.                               |
-| `bus-length`                 | `1`            | Tick length, centred on the spine.                                      |
-| `angle`                      | `0deg`         | Spine direction; ticks sit perpendicular, text stays upright.           |
-| `tail`                       | `0`            | Bare spine drawn past the last station.                                 |
-| `label-side`, `caption-side` | `auto`         | Sides for segment labels / captions (`auto` = the run's perpendicular). |
-| `label-format`               | `auto`         | `length => content`; `auto` gives `[#length m]`.                        |
-| `label-size`, `caption-size` | `5.5pt`, `8pt` | Text sizes.                                                             |
-| `device`                     | `none`         | Default device drawer, called with `(name, at, angle, station)`.        |
+| Name         | Default       | Description                                                                                |
+| ------------ | ------------- | ------------------------------------------------------------------------------------------ |
+| `name`       | —             | Base name. Station `s` becomes the bus `<name>-<s>`.                                       |
+| `start`      | —             | Start of the run.                                                                          |
+| `stations`   | —             | Array of dictionaries, see below.                                                          |
+| `pitch`      | `0.05`        | Distance per unit of `length`.                                                             |
+| `lead`       | `0.45`        | Distance to a station without a `length`.                                                  |
+| `bus-length` | `1`           | Length of the bars.                                                                        |
+| `angle`      | `0deg`        | Direction of the run. Text stays upright.                                                  |
+| `tail`       | `0`           | Conductor past the last station.                                                           |
+| `label`      | `(:)`         | [label](/getting-started/labels/) keys for all segment labels.                             |
+| `caption`    | `(:)`         | [label](/getting-started/labels/) keys for all bus names.                                  |
+| `format`     | `l => [#l m]` | Turns a `length` into its label.                                                           |
+| `device`     | `none`        | Function that draws what hangs at a station, called with `(name:, at:, angle:, station:)`. |
 
-Station dict keys: `name` (required), `length`, `device`, `caption`,
-`label`, `side` — see the parameter list above for their semantics.
+Keys of a station: `name` (required), `length`, `device`, `label` for the segment and
+`caption` for the bus. The last two take content, `none`, or a dictionary with only the
+keys to change, such as `(side: "south")`.
 
 The [urban LV grid recipe](/recipes/urban-lv/) draws all seven of its
 feeders with `bus-run` and wires the risers and S1–S5 ties purely by

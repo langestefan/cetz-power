@@ -3,17 +3,18 @@
 
 // Two-node version: pass two coordinates and `symbol()` rotates the
 // draw closure so its local +x axis points from `in` to `out`. We
-// just draw an arrow-headed segment along that axis.
+// just draw an arrow-headed segment along that axis, which starts half the
+// distance before the centre.
 //
 // `length` is the world-space distance between in and out, available
 // to the closure as `cetz.vector.dist(positions.first(), positions.last())`.
 #let arrow-link(name, a, b, ..overrides) = {
   let draw(ctx, positions, style) = {
     let len = cetz.vector.dist(positions.first(), positions.last())
-    let s = style.at("stroke", default: 0.8pt + black)
+    let s = stroke(style.stroke)
     cetz.draw.line(
-      (0, 0),
-      (len, 0),
+      (-len / 2, 0),
+      (len / 2, 0),
       stroke: s,
       mark: (end: ">", fill: s.paint),
     )

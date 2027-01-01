@@ -1,12 +1,16 @@
 // Runs the snippet watcher and `astro dev` side by side so editing a
-// file under `snippets/` automatically rebuilds its SVG and triggers a
+// file under `snippets/` or the package source automatically rebuilds its SVG and triggers a
 // Vite page reload. `Ctrl+C` tears both children down together.
 
 import { spawn } from 'node:child_process';
 
 const opts = { stdio: 'inherit', shell: true };
 const children = [
-  spawn('node --watch-path=./snippets scripts/build-diagrams.mjs', [], opts),
+  spawn(
+    'node --watch-path=./snippets --watch-path=../src scripts/build-diagrams.mjs',
+    [],
+    opts,
+  ),
   spawn('astro dev', [], opts),
 ];
 

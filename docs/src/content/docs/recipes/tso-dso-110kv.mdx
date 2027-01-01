@@ -18,7 +18,7 @@ arrows.
 
 ## How it's built
 
-- **Digitised from a pixel map.** One helper `P(x, y) = (x * s, (H - y) * s)`
+- **Digitised from a pixel map.** One function `P(x, y) = (x * s, (H - y) * s)`
   maps source-figure pixels to canvas coordinates, so every
   [`bus`](/symbols/grid/bus/) and conductor reads straight off the measured
   pixel numbers, and the scale `s` compresses the whole layout in one place.

@@ -7,8 +7,7 @@ import Snippet from '../../../../components/Snippet.astro';
 
 A pictogram box for renewable generation: wind, PV and battery storage,
 alone or side by side in one enclosure. `kind:` names the technology
-mix and `variant:` numbers the enclosure, so a catalog entry like
-`windpvbess-1` maps directly onto a call:
+mix and `variant:` numbers the enclosure:
 
 ```typst
 plant("hpp", (0, 0), kind: "wind-pv-bess", variant: 1)
@@ -24,8 +23,7 @@ with no enclosure. Variants **4** and **5** are single-square
 _composites_: all technologies overlap inside one square — 4 puts a
 full-height turbine on the left with the panel at its foot and an
 upright battery behind it, 5 mirrors the arrangement (turbine right,
-panel top-left, battery bottom-left). Any `kind` (hyphenated or
-concatenated — `"windpvbess"` parses too) combines with any variant:
+panel top-left, battery bottom-left). Any `kind` combines with any variant:
 
 <Snippet name="plant-variants" />
 
@@ -67,7 +65,7 @@ extra leads:
 | `icon-stroke` | `auto`          | Icon stroke — `auto` follows `stroke`.                                                                |
 | `icon-fill`   | `auto`          | Paint for filled icon parts (hub dot, PV cells, battery bars) — `auto` follows the stroke paint.      |
 | `fill`        | `none`          | Enclosure fill.                                                                                       |
-| `label`       | `none`          | Standard label dict (default `anchor: "south"`, `distance: 0.15`).                                    |
+| `label`       | `none`          | Standard label dict (default `side: "south"`, `distance: 0.15`).                                      |
 | `angle`       | `0deg`          | Rotation (one-node placement only).                                                                   |
 
 ## Anchors
