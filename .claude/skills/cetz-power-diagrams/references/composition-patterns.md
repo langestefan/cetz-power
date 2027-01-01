@@ -1,122 +1,128 @@
-# Composition patterns (how the recipes are built)
+# Composition patterns
 
-Distilled from the package's `docs/snippets/recipes/*.typ`. Every recipe is built the
-same way: **constants first, helpers for repetition, anchors + relative positioning,
-semantic colour, orthogonal routing, parametric spacing.**
+How a diagram of more than a handful of symbols is put together. The recipes in
+`docs/snippets/recipes/` all follow this.
 
-## The shared skeleton
+## Skeleton
 
 ```typst
 #import "/src/lib.typ": *
-#set page(margin: 10pt, width: auto, height: auto)   // auto page shrinks to content
-#set text(size: 8pt)                                  // 6.5–9pt by density
+#set page(margin: 10pt, width: auto, height: auto)
+#set text(size: 8pt)
 
-#diagram(length: 1cm, {                               // length = cm-per-unit
-  // 1. palette + layout constants + helper closures
-  // 2. area boxes (drawn first → behind)
-  // 3. buses, transformers, machines, conductors, loads, captions
+#diagram(length: 1cm, {
+  // 1. Named distances and colours
+  let pitch = 2.2
+  let flex = rgb("#2b7bba")
+
+  // 2. Styles for the whole figure
+  cetz.draw.set-style(cetz-power: (
+    bus: (label: (side: "east", distance: 0.1)),
+    transformer: (radius: 0.2, distance: 0.2),
+  ))
+
+  // 3. Backdrops
+  area("st", (-0.8, 1.4), (2 * pitch + 1.3, 4.7), label: [Substation])
+
+  // 4. All buses, from one table
+  for (name, x, y, length) in (
+    ("hv", pitch, 4, 5.5),
+    ("m1", 0, 1.1, 1),
+    ("m2", pitch, 1.1, 1),
+    ("m3", 2 * pitch, 1.1, 1),
+  ) {
+    bus(name, (x, y), length: length, label: name)
+  }
+
+  // 5. Connections, by name
+  for n in ("1", "2", "3") {
+    series(
+      bus-at("hv", "m" + n),
+      "m" + n,
+      breaker.with("cb" + n, size: 0.24),
+      transformer.with("t" + n),
+    )
+  }
+  link("m1", "m2", from: 0.8, to: 0.2, side: "south", clearance: 0.8)
+
+  // 6. Loads
+  load("l3", "m3", on: "m3", stroke: flex, label: [flexible])
 })
 ```
 
-## Layout constants before drawing
+## Repetition: a table and a loop, or a closure
 
-Bind every position/dimension/spacing up front so the diagram is parametric:
+A `for` loop over a table for things that differ in data. A `let` closure for
+things that differ in where they go:
 
-```typst
-let x-ms = 4.0; let ytop = 0; let gap = 0.5
-let tapy(i) = ytop - i * gap        // indexed spacing — never hardcode each coord
-let n = 6; let ybot = ytop - (n - 1) * gap
-```
-
-## Helper closures for any repeated composition
-
-If a sequence appears more than once, make it a `let` closure. Canonical ones seen across
-recipes (define the ones you need; names are conventional):
-
-```typst
-// node label beside a point, on a chosen side
-let nl(p, c, s) = note(p, text(size: 6pt)[#c], side: s, distance: 0.16)
-// distance/length label on a segment — note's segment form picks the
-// perpendicular side itself and turns east/west labels upright
-let dl(a, b, c, s) = note(a, b, c, side: s, distance: 0.15, size: 5pt)
-// three diagonal phase-conductor ticks across a segment
-let ticks(p, ang) = cetz.draw.group({
-  cetz.draw.set-origin(p); cetz.draw.rotate(ang)
-  for o in (-0.07, 0, 0.07) { cetz.draw.line((o - 0.06, -0.085), (o + 0.06, 0.085), stroke: 0.7pt) }
-})
-// a phase-marked line + length label in one call
-let link(a, b, lbl, lside, ang) = { wire(a, b); ticks((a, 35%, b), ang); dl(a, b, lbl, lside) }
-// horizontal busbar centred at (x,y) with half-length hl
-let bbar(name, x, y, hl) = bus(name, (x - hl, y), (x + hl, y))
-// a blue LV transformer dropping off a bus point, with a load below
-let lvfeed(name, p) = {
-  let top = (rel: (0, -0.12), to: p); let bot = (rel: (0, -0.58), to: p)
-  cetz.draw.line(p, top, stroke: blue)
-  transformer(name, top, bot, radius: 0.13, distance: 0.16, stroke: blue)
-  load(name + "-l", bot, fill: blue, stroke: blue, size: 0.14, lead: 0.12)
+```typc
+let lv-drop(name, tap) = {
+  let foot = shift(tap, y: -0.6)
+  transformer(name, tap, foot, radius: 0.13, distance: 0.16)
+  load(name + "-l", foot, lead: 0.12)
 }
+lv-drop("s1", bus-frac("b6", 0.2))
 ```
 
-## Anchors + relative positioning (no bare absolute coords in the body)
+A closure either draws or returns a coordinate. If it needs both, compute the
+coordinate outside and pass it in.
 
-Name every bus/symbol, then address sub-parts by anchor and place downstream parts
-relative to them:
+For a symbol with a different default, use `.with`:
+`let signal = flow-arrow.with(dashed: true, stroke: 0.7pt)`.
 
-```typst
-transformer("t1", (0,0), (2.5,0))
-bus("hv", "t1.primary", length: 1.2, angle: 90deg, label: [HV])   // primary = in
-bus("lv", "t1.secondary", length: 1.2, angle: 90deg, label: [LV]) // secondary = out
-machine("M1", (rel: (2.5, 0), to: "b.tap6"), "M")                 // relative placement
-wire("b1.mid", "b2.mid")
+## Routing
+
+`link` decides the route from the geometry:
+
+| Bars | Route | Steer with |
+|---|---|---|
+| facing each other | straight | `from:`, `to:` |
+| perpendicular | L | `from:`, `to:` |
+| parallel, offset | Z | `jog:` (where it turns; vary it to keep neighbours apart) |
+| on one line | U | `side:`, `clearance:` |
+
+Giving `side:` always makes it a U around both bars. For anything else, `wire`
+through corners made with `cross` and `shift`:
+
+```typc
+let corner = shift("t9", x: 1)
+wire("t9", corner, cross(corner, "a12"), "a12")
 ```
 
-Bus anchors: `start`, `mid`, `end`, and `tap1..tapN` when called with `taps: N`.
-`bus-frac("b", f)` is an ad-hoc fractional point (the `f` is multiplied by `100%`
-internally — a plain float would be read as an absolute distance).
+Keep runs horizontal or vertical. The only diagonal is the one in `elbow(stub:)`.
 
-## Parametric grids: evenly-spaced taps and cable bundles
+## Feeders
 
-```typst
-// indexed tap positions
-let nodes(start, n, step, dir) = range(n).map(i => (rel: vector.scale(dir, i*step), to: start))
-// fan count wires off a bus, occupying a fractional band on both bars
-let band = (lo, 1 - lo)
-multi-wire("osms", "rsms", count: n, from: band, to: band)
-// free stubs (departing feeders, no facing bar): target is a (dx,dy) offset
-multi-wire("uit", (out-len, 0), count: n, from: band)
+- `bus-run`: real buses, spaced by cable length, each named `<run>-<station>`.
+  Branches and ties attach with `"a-5"` and `shift("a-5", y: 0.3)`.
+- `feeder`: taps without buses, evenly spaced, each with a transformer and load,
+  and currents per segment.
+
+A branch off a run turns after a fixed distance (rule 16), and then starts a run
+of its own:
+
+```typc
+let corner = shift("a-5", x: 0.45, y: 0.3)
+wire(shift("a-5", y: 0.3), corner, cross(corner, 12), label: [35 m])
+bus-run("t", cross(corner, 12), ((name: "6"), (name: "7", length: 20)))
 ```
 
-## Composite helpers the library already ships
+## Colour carries meaning
 
-- `feeder(name, start, stations, currents:, lead:, spacing:, tail:, drop:, drop-angle:)`
-  — a whole distribution run: spine + evenly-spaced taps + per-tap transformer/load drop
-  + per-segment current labels + dashed continuation.
-- `dali(name, pos, width:, lead:, tail:, box-width:, box-height:, ...)` — a CT-clamp +
-  voltage-transformer + labelled metering box hanging off a line.
-- `note`, `multi-wire` — see above.
+Voltage level, owner, or flexible versus firm; not decoration. Bind each colour
+once, and set it with `stroke:`, which keeps the line thickness. A transformer
+between two levels takes `primary-stroke:` and `secondary-stroke:`.
 
-Reach for these before composing by hand; see `recipe-feeder-compensation`,
-`recipe-reactive-flow`, `recipe-ms-transport`.
+## Styles
 
-## Semantic colour
+Three levels, the later wins:
 
-Colour encodes **role**, not decoration: HV green, MV/LV blue, faults red, firm load
-black, flexible/PV blue. Bind the palette once at the top (`let g = green.darken(20%)`)
-and pass via per-call `stroke:` / `fill:` overrides — or a family `set-style`.
-
-## Three layers of styling
-
-```typst
-cetz.draw.set-style(cetz-power: (stroke: 1.2pt))              // 1. global (all symbols)
-cetz.draw.set-style(cetz-power: (transformer: (radius: 0.5)))// 2. per-family
-transformer("t", a, b, radius: 0.5, stroke: red)             // 3. per-call (wins)
+```typc
+cetz.draw.set-style(cetz-power: (stroke: 1pt))                  // everything
+cetz.draw.set-style(cetz-power: (transformer: (radius: 0.3)))   // one family
+transformer("t", a, b, radius: 0.4, stroke: red)                // one symbol
 ```
 
-`resolve-style` only flattens *scalar* top-level keys; dict keys like `label:` are not
-auto-flattened. A family dict may carry its own `label:` sub-dict.
-
-## Routing: orthogonal only
-
-Keep runs horizontal/vertical with `elbow(a, b, corner: "h"|"v")` or multi-segment
-`wire` polylines. A link whose endpoints differ in both x and y renders as an unwanted
-diagonal — and a diagonal into a busbar is wrong (see `design-rules.md` rule 4).
+`set-style` affects what is drawn after it, so a later call can switch the style
+for the second half of a figure. The families are the rows of the defaults table
+in `symbol-catalog.md`.

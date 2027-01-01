@@ -1,129 +1,245 @@
-# Symbol & helper catalog
+# Symbol catalog
 
-Every export from `#import "@preview/cetz-power:<v>": *` (or the repo's `/src/lib.typ`).
-Defaults below are from `src/styles.typ`. **Placement:** *1-node* = one coordinate, orient
-with `angle:`; *2-node* = two coordinates, the symbol centres at the midpoint and orients
-in→out, and `angle:` is forbidden. 2-node symbols draw connecting leads from each endpoint
-to the body **only when the span is wider than the body** (else the body covers the joints).
+Every export of the package. Default values are in the table at the end; every
+key in that table is also an argument of the symbol.
 
-All symbols take `stroke`, `fill`, `label` (a dict: `content`, `anchor`, `align`,
-`distance`, `size`). The label `anchor:` is a **world-space** compass direction.
+## Shared by all symbols
 
-## Canvas & connectors
-- **`diagram(body, length: 1cm)`** — REQUIRED wrapper (seeds the style dict). `length` =
-  cm per unit (the master scale / compression knob). In HTML mode it wraps in `html.frame`.
-- **`wire(p1, p2, …)`** — straight segment / polyline. Reads only `cetz-power.wire.stroke`.
-  Coords: anchor `"b.mid"`, absolute `(1.5,-0.4)`, relative `(rel:(0.5,0))` or
-  `(rel:(0.5,0), to:"b.mid")`. **Not a symbol — no real label**; caption with `note`.
-- **`elbow(a, b, corner: "h"|"v")`** — two orthogonal segments with a right-angle knee.
-  `"h"` = horizontal then vertical. Also wire-styled, no label.
+- **Name first.** `load("l1", …)`: unique in the diagram, and the prefix of its
+  anchors: `"l1.tip"`.
+- **Placement.** *One point*: `sym(name, p, angle: …)`. *Two points*:
+  `sym(name, a, b)` centres the symbol between them, turns it from `a` to `b` and
+  draws the leads; `angle:` is then an error. If `a` and `b` are closer together
+  than the body, there is no room for leads.
+- **Arguments** of every symbol: `stroke`, `fill`, `scale`, `label`, and `angle`
+  with one point.
+- **Anchors** of every symbol: `in`, `out`. Unless noted also `center`, `north`,
+  `south`, `east`, `west`. The name alone is the centre or the connection point.
+- **Anchors turn with the symbol, label sides do not.** For a two-point symbol:
 
-## grid/
-- **`bus(name, p)`** or **`bus(name, p1, p2)`** — busbar. `length` (def 3), `taps` (def 1),
-  `angle`. Anchors: `start`, `mid`, `end`, `tap1..tapN`, compass. 1-node uses `length`+`angle`;
-  2-node spans the endpoints (length ignored). Stroke 1.8pt (thicker than wires).
-- **`bus-frac("b", f)`** — coordinate at fraction `f∈[0,1]` along a bus. Returns
-  `("b.start", f*100%, "b.end")` — the `%` matters (a plain float = absolute distance).
-- **`junction(name, p)`** — connection point on a conductor. `radius` (0.09), `open` (false =
-  filled dot / true = hollow open point, "netopening"), `fill` (`auto` → stroke paint when
-  closed, white when open — masks the wire beneath, so draw junctions AFTER wires). Anchors:
-  `center` (= in/out) + compass on the circle. 1-node.
-- **`external-grid(name, p)`** — infinite-bus hatched box. `size` (0.9), `width`/`height`
-  (`none`→`size`; set either for a rectangle — hatch stays true 45°), `lead`/`distance`
-  (0.2), `line-count` (2; 0=plain,1=bare X), `background`. Anchors: `in`/`default`, `center`,
-  compass (`east`/`west` = side mids). 1-node, box hangs below the origin.
-- **`transformer(name, in, out)`** — two-winding (two overlapping circles). `radius` (0.45),
-  `distance` (0.35, centre-to-centre), `primary-stroke`/`secondary-stroke` (+ fills) for
-  per-winding colour. Anchors: `in`/`primary`, `out`/`secondary`, `center`, compass.
-  **2-node only.** Leads drawn when span > `2*radius + distance`.
-- **`transformer3(name, p)`** — three-winding trefoil. `radius` (0.32), `distance` (0.42),
-  `lead` (0; stub to terminal), `hv-angle`/`lv-angle`/`tv-angle` (180/60/−60°). Anchors:
-  `hv`/`primary`, `lv`/`secondary`, `tv`/`tertiary`, `center`, compass. **1-node**; rotate
-  with `angle:`.
+  | Run from `a` to `b` | Anchor on the left of the page | on the right | on top | at the bottom |
+  |---|---|---|---|---|
+  | rightwards | `west` | `east` | `north` | `south` |
+  | **downwards** | **`south`** | **`north`** | `west` | `east` |
+  | leftwards | `east` | `west` | `south` | `north` |
+  | upwards | `north` | `south` | `east` | `west` |
 
-## generation/
-- **`machine(name, p[, letter])`** — circle with an optional centre letter/content
-  (`"G"`/`"M"`/`"V"`/`"A"` or math). `radius` (0.3), `letter-size` (10pt). Anchors: all 8
-  compass points **on the circle** (safe wire endpoints) + `center`. 1-node.
-- **`pv-panel(name, p)`** — panel box + chevron. `size` (0.35 width), `aspect` (1.6 h/w),
-  `lead` (0.25), `elbow` (L-route), `triangle-fill`/`triangle-height`. Anchors: `in`/`north`,
-  `south`, `center`, `east`/`west`. 1-node, hangs below.
+  So a trip signal from the left into a breaker in a downward bay ends at
+  `"cb.south"`.
+- `stroke: red` changes the colour and keeps the thickness. It colours the symbol; its
+  leads follow the wire style, except on transformers, whose leads take the colour
+  of their winding.
 
-## loads/
-- **`load(name, p)`** — filled down-arrow. `size` (0.28), `lead` (0.25), `elbow` (L-route:
-  across `elbow`, then down `lead`), `fill` (black; `none`=hollow). Aim with `angle:`
-  (down default · 180=up · 90=right · 270=left). Anchors: `in`/`north` (root), `tip`/`south`,
-  `east`/`west`, `label-east`/`label-west`. 1-node. **Anchor at the bus it taps (root).**
+## Canvas and definitions
 
-## electrical/  (all 1-node along +y; pass `lead-out: 0` for the single-pole/shunt form)
-- **`capacitor(name, p)`** — two plates. `plate-width` (0.5), `plate-gap` (0.12),
-  `lead-in`/`lead-out` (0.3), `plate-stroke`. Anchors `in`/`south`, `out`/`north`, `center`.
-- **`resistor(name, p)`** — IEC rectangle. `width` (0.3), `length` (0.7), leads (0.2).
-- **`inductor(name, p)`** — IEEE bumps. `bumps` (4), `bump-radius` (0.1), leads (0.2).
-- **`diode(name, p)`** — triangle + cathode bar (anode=`in`→cathode=`out`). `width`/`height`
-  (0.4), `fill` (none; black=filled), leads (0.15).
-- **`voltagesource(name, in[, out])`** — circle, `kind`: `"dc"` (+/−) · `"ac"`/`"sin"` ·
-  `"tri"` · `"saw"` · `"rect"`. `radius` (0.3). Anchors: compass **on circle**, `center`.
-  1- or 2-node (2-node draws leads). *A sine generator is `voltagesource(p, kind:"sin")`.*
-- **`currentsource(name, in[, out])`** — circle with in→out arrow; `kind:"ac"` adds a sine.
-  `radius` (0.3). Compass anchors sit slightly **off** the circle.
-- **`ground(name, p)`** — `kind`: `"earth"` (def) · `"chassis"` · `"signal"`. `lead` (0.18),
-  `width` (0.4). Anchors `in`/`north`, `south`, `center`. 1-node, hangs below.
-- **`bolt(name, in, out)`** — lightning zigzag for faults/surges. `segments` (4),
-  `amplitude` (0.12), `arrow` (true), `arrow-color`. Anchor `center`. **2-node only.**
+| Export | What it is |
+|---|---|
+| `diagram(length: 1cm, { … })` | The canvas. Required. |
+| `cetz` | The CeTZ module, for `cetz.draw.set-style`, `cetz.draw.content`, … |
+| `symbol(family, name, ..positions, draw: …)` | Base for your own symbol. |
+| `default-styles` | The dictionary behind the defaults table. |
 
-## protection/  (all **2-node**, sit inline on a wire)
-- **`switch(name, in, out)`** — disconnector. `closed` (false=open, tilted bar),
-  `switch-length` (0.45), `open-angle` (30°; negative flips the blade to the other side),
-  `pivot-radius` (0.045; pass 0 to omit the pin dots — bare netopening blade). Anchors
-  `center`,`north`,`south`. Open-blade lean is auto from context; SLD convention is OPEN.
-  Set switch-length = exact span to avoid leftover stub slivers at the endpoints.
-- **`breaker(name, in, out)`** — square on the wire. `size` (0.3). Compass anchors. `kind:
-  "cross"` draws the network-overview × instead (wire runs through, no gap); breaker also
-  accepts a SINGLE position (+ `angle:`) to drop the marker onto an existing run.
-- **`fuse(name, in, out)`** — rectangle with wire through it. `length` (0.6), `width` (0.22).
+## Coordinates
 
-## winding/  (vector-group primitives; **1-node**; rotate with `angle:` — `−clock*30deg` for IEC clock)
-- **`delta(name, p)`** / **`wye(name, p)`** / **`zigzag(name, p)`** — `size` (0.6, centre→terminal),
-  `terminals` (`("U","V","W")`; lowercase for secondary), `body` (true; `false` = anchors-only
-  scaffold, no geometry/labels). Anchors: `u`/`v`/`w`, side/arm midpoints (`mid-uv…` for delta,
-  `mid-u…` for wye/zigzag), `neutral` (wye/zigzag centre), compass, + each string terminal name.
-  zigzag adds `zigzag-kink` (0.5) and `zigzag-offset` (0.18).
+All return an ordinary coordinate. They accept anchors, tuples, and each other's
+results. What they refer to must already be drawn.
 
-## helpers/
-- **`note(pos, body, side: "north", distance: 0.15)`** — floating label; sits on `side` of
-  `pos` (picks the opposite text anchor). Works with any coord (anchor/absolute/lerp). Use it
-  to caption wires and tap points.
-- **`multi-wire(source, target, count:, from:, to:)`** — fan `count` wires off bus `source`.
-  `target` = **bus name** (str) → bus-to-bus bundle (`to` applies); = **`(dx,dy)`** (array)
-  → free stubs of that offset. `from`/`to` are `(start,end)` fraction pairs on each bar.
-  `count: 1` = single coupler at band midpoint. Land on a band-overshooting bar with
-  `from: (over/L, 1-over/L)`.
-- **`feeder(name, start, stations, …)`** — distribution run: spine + evenly-spaced taps +
-  per-tap transformer/load drop + per-segment `currents:` labels + dashed `extend:` tail.
-  `stations` = list of `(label:, load:)` dicts (omit `load` = bare tap). Key sizing:
-  `lead`, `spacing`, `tail`, `drop`, `drop-angle`, `up: true` (drop upward). Names parts
-  `<name>-t<i>` / `<name>-l<i>`.
-- **`dali(name, pos, …)`** — CT clamp (I) + voltage transformer (V) + labelled box below a
-  line. `width` (I↔V tap distance), `lead`/`tail`, `box-width`/`box-height`,
-  `tx-radius`/`tx-distance`/`tx-stroke`/`tx-fill`, `clamp-radius`. Names `<name>` (box),
-  `<name>-ct` (clamp), `<name>-vt` (transformer); draws no I/V captions — anchor your own
-  `note`s. The measured line is drawn by the caller and passes through the clamp.
+| Export | Result |
+|---|---|
+| `shift(p, x: 0, y: 0)` | `p` moved |
+| `cross(x-of, y-of)` | x of the first, y of the second; either may be a number |
+| `spread(start, n, step, angle: 0deg)` | array of `n` points |
+| `mirror(p, x:)` or `mirror(p, y:)` | `p` mirrored in the line at that x or y |
+| `bus-frac(bus, f)` | fraction `f` of the bar, 0 at `start`, 1 at `end` |
+| `bus-at(bus, near)` | point of the bar opposite `near`; error if there is none |
+| `bus-taps(bus, n, inset: auto)` | array of `n` evenly spaced points |
+| `pixel-map(scale, height: H)` | function `P(x, y)` from image pixels to canvas |
 
-## Custom symbols (when nothing fits)
-Wrap `symbol()` from `/src/core.typ`:
-```typst
-#import "/src/core.typ": symbol
-#let junction(name, pos, ..o) = {
-  let draw(ctx, positions, style) = {
-    let r = style.at("radius", default: 0.06)
-    cetz.draw.circle((0,0), radius: r, fill: black)
-    cetz.draw.anchor("north", (0, r)); cetz.draw.anchor("south", (0, -r))   // …etc
-  }
-  symbol("junction", name, pos, ..o, draw: draw)   // 1-node
-}
-// two-node: pass (a, b); `symbol` rotates the closure so local +x points in→out.
-// length = cetz.vector.dist(positions.first(), positions.last())
-```
-The wrapper auto-exposes `in`/`out`, resolves style, places labels in world frame, and
-moves the pen to the last position. Add a `styles.typ` family sub-dict for new style keys.
+`start` is the left end of a horizontal bar and the **bottom** of a vertical one,
+unless the bar was drawn with two points in another order.
+
+## Buses and conductors
+
+- **`bus(name, p, length:, angle:, taps:)`**, **`bus(name, a, b)`**, or
+  **`bus(name, fit: (p, …), over: 0.2)`**. `fit` spans the given points;
+  `over: (ref: h, gap: g)` lines up with another bar (rule 14). `angle: 90deg` is
+  vertical. Anchors: `start`, `mid`, `end`, `tap1`…`tapN` with `taps: N`. The name
+  alone is the centre.
+- **`wire(p, …, kind:, stroke:, label:, ticks:)`**: through any number of points.
+  `kind: "cable"` dashes it. `ticks: 3` or `(count: 3, at: 30%)`. `(rel: (dx, dy))`
+  steps from the previous point.
+- **`elbow(a, b, corner: "h", stub: 0)`**: one corner, leaving `a` horizontally
+  (`"h"`) or vertically (`"v"`). With `stub: d` a stub, a diagonal and a stub.
+  Also takes the arguments of `wire`.
+- **`link(a, b, from:, to:, jog:, side:, clearance: 0.5)`**: connects two buses, or
+  a bus and a point. A name without a dot is a bus. Also takes the arguments of
+  `wire`.
+- **`multi-wire(source, target, count: 3, inset:, from:, to:)`**: a bundle to
+  another bar, or free stubs when `target` is `(dx, dy)`. `inset` is the distance
+  from the bar's ends; `from`/`to` are bands `(0.2, 0.8)` instead. Also takes the
+  arguments of `wire`.
+- **`series(a, b, ..devices, spans: auto)`**: devices between two points. A device
+  is a two-point symbol with its name filled in (`switch.with("q1")`), or `wire`.
+  `spans: (1, 2, 1)` divides the length.
+- **`junction(name, p, open: false)`**: dot, or open point (netopening) with
+  `open: true`. Draw after the wires.
+
+## Grid
+
+- **`external-grid(name, p)`**: hatched box above `p`, connected at `in`.
+  `angle: 90deg` puts it left of `p`. `width`/`height` for a rectangle.
+- **`transformer(name, a, b)`**: two circles. Anchors `primary` (= `in`),
+  `secondary` (= `out`). `vector: ("delta", "wye")` marks the windings,
+  `oltc: true` adds the tap-changer arrow.
+- **`transformer3(name, p)`**: one point only. Anchors `hv`, `lv`, `tv`
+  (= `primary`, `secondary`, `tertiary`): left, upper right, lower right.
+- **`autotransformer(name, a, b)`**: one circle with a loop.
+- **`ct(name, p)`** or two points: circle on the conductor. The secondary leaves
+  from `south` or `north`.
+- **`vt(name, p)`**: one point only. Hangs below its tap; continue from `out`.
+
+## Generation
+
+- **`machine(name, p, "G")`**: circle with a letter or any content. One point;
+  wire it from `east`, `north`, ….
+- **`pv-panel(name, p)`**: hangs from `p`, see *Loads*.
+- **`block(name, p, body: [wind])`** or two points: labelled box. Also has corner
+  anchors.
+- **`plant(name, p, kind: "wind-pv")`** or two points: pictogram box. `kind` joins
+  one to three of `wind`, `wind2`, `wind3`, `pv`, `pv2`, `pv3`, `bess`, `bess2`
+  with hyphens. `variant`: 1 compartments, 2 plain box, 3 no box, 4 and 5 icons
+  overlapping in one square. Extra anchors on the south edge: `wind`, `pv`,
+  `bess`.
+
+## Loads
+
+`load`, `factory`, `ev-charger` and `pv-panel` hang from a point:
+
+- `on: "b1"` takes the direction from that bus (`side:` picks the other side);
+  `towards: p` aims at a point; or `angle:`. Use one of the three.
+- `lead`: length of the lead. `elbow`: sideways step before it turns down.
+- Extra anchor `tip`: the far end.
+
+One point only.
+
+- **`load(name, p)`**: arrow.
+- **`factory(name, p)`**: industrial load. `box: false` for the bare building,
+  `smoke: true`.
+- **`ev-charger(name, p, kind:)`**: `"ev-charger"`, `"charger"` or `"ev"`.
+  The default box is over 1.5 wide; `height: 0.4` suits a dense bar.
+
+## Electrical
+
+One point; `in` at the bottom and `out` at the top, so `angle: 180deg` hangs them
+from a bar. `lead: x` sets both leads, `lead-out: 0` removes the far one.
+
+- **`capacitor`**, **`resistor`**, **`inductor`**, **`diode`** (conducts from `in`
+  to `out`), **`battery`** (`cells: 2`; `in` is the negative pole).
+- **`ground(name, p, kind:)`**: hangs down. `"earth"`, `"chassis"`, `"signal"`.
+
+Two points or one:
+
+- **`voltagesource(name, a, b, kind:)`**: `"dc"`, `"ac"`, `"sin"`, `"tri"`, `"saw"`,
+  `"rect"`. With one point and `kind: "sin"`: a generator circle.
+- **`currentsource(name, a, b, kind:)`**: `"dc"` or `"ac"`; arrow from `a` to `b`.
+- **`converter(name, a, b, kind: "ac-dc")`**: either side `ac` or `dc`.
+- **`bolt(name, a, b)`**: lightning, two points only. Marks a fault.
+
+## Protection and switching
+
+Two points, or one point on an existing wire:
+
+- **`switch(name, a, b, closed: false)`**: disconnector. `earthing: true` ends in
+  earth.
+- **`breaker(name, a, b)`**: square. `kind: "cross"` is a small ×. `body: [R]`
+  puts a letter in the square.
+- **`fuse(name, a, b)`**.
+- **`arrester(name, a, b)`**: surge arrester, `b` is the earthed end; put a
+  `ground` there.
+- **`relay(name, p, [50/51])`**: function box, `kind: "circle"` for a circle. One
+  point. Trip command: `flow-arrow("r.south", "cb.north", dashed: true)`; mind the
+  anchor table above.
+
+## Control blocks
+
+**`adder(name, p)`** (+) and **`mixer(name, p)`** (×): circles, one point. Write
+input signs with `note`.
+
+## Windings
+
+**`delta(name, p)`**, **`wye(name, p)`**, **`zigzag(name, p)`**: large winding
+diagrams for vector groups, one point. Anchors `u`, `v`, `w`. `terminals:` sets
+their captions. For small marks inside a transformer use its `vector:`.
+
+## Composite helpers
+
+- **`bus-run(name, start, stations, …)`**: buses along a line. Station keys:
+  `name`, `length`, `device`, `label`, `caption`. Arguments: `pitch`, `lead`,
+  `bus-length`, `angle`, `tail`, `label`, `caption`, `format`, `device`. A device
+  is a function of `(name:, at:, angle:, station:)`.
+- **`feeder(name, start, stations, …)`**: taps along a line. Station keys: `label`,
+  `load`, `tx`, `draw`. Arguments: `currents`, `lead`, `spacing`, `tail`, `extend`,
+  `angle`, `stroke`, `extend-stroke`, `drop`, `drop-angle`, `drop-draw`, `up`,
+  `dot`, `label-gap`, `load-gap`, `tx`, `load`.
+- **`dali(name, p, body: [DALI], width:, tx: (…))`**: metering box with current
+  clamp and voltage transformer under a horizontal line. Anchors on `<name>`,
+  `<name>-ct`, `<name>-vt`.
+
+## Annotation
+
+- **`note(p, body)`**: text beside a point. **`note(a, b, body)`**: along the
+  segment between two. Named arguments are the label keys.
+- **`flow-arrow(p, …, label:, stroke:, dashed: false, scale: 1)`**: arrow with its
+  head at the last point.
+- **`phase-ticks(a, b, at: 50%)`** or **`phase-ticks(p, angle:)`**: marks on a
+  conductor. On a `wire` use `ticks:`.
+- **`area(name, a, b, label:, inside: true, stroke:, fill:, radius:)`**: box
+  between two opposite corners. Draw it first.
+
+## Defaults
+
+`set-style(cetz-power: (<family>: (<key>: …)))` changes one for the whole figure.
+Lengths without a unit are canvas units. `auto` follows another value, mostly the
+stroke.
+
+<!-- defaults:start (generated by tests/skills/sync.py) -->
+| Family | Defaults |
+|---|---|
+| *(all)* | `stroke: 0.8pt + luma(0%)`, `fill: none`, `scale: 1.0`, `label: (content: none, side: auto, distance: 0.15, size: 8pt, align: auto, upright: false, at: 50%)` |
+| `wire` | `cable-dash: "dashed"`, `label: (size: 7pt, upright: auto)` |
+| `note` | `label: (size: 7pt, upright: auto)` |
+| `area` | `stroke: (thickness: 0.6pt, dash: "dashed")`, `label: (side: "north-west", distance: 0.12, size: 7pt)` |
+| `bus` | `stroke: 1.8pt`, `length: 3`, `taps: 1`, `label: (side: "north", distance: 0.22)` |
+| `junction` | `radius: 0.09`, `open: false`, `fill: auto`, `label: (side: "north", distance: 0.15)` |
+| `transformer` | `radius: 0.45`, `distance: 0.35`, `vector: none`, `vector-size: 0.5`, `vector-stroke: auto`, `primary-stroke: auto`, `secondary-stroke: auto`, `primary-fill: auto`, `secondary-fill: auto`, `oltc: false`, `oltc-stroke: 0.7pt`, `label: (distance: 0.2)` |
+| `autotransformer` | `radius: 0.32`, `oltc: false`, `oltc-stroke: 0.7pt`, `label: (side: "south", distance: 0.15)` |
+| `transformer3` | `radius: 0.32`, `distance: 0.42`, `vector: none`, `vector-size: 0.5`, `vector-stroke: auto`, `primary-stroke: auto`, `secondary-stroke: auto`, `tertiary-stroke: auto`, `primary-fill: auto`, `secondary-fill: auto`, `tertiary-fill: auto`, `lead: 0`, `hv-angle: 180deg`, `lv-angle: 60deg`, `tv-angle: -60deg`, `label: (side: "north", distance: 0.2)` |
+| `ct` | `radius: 0.16`, `label: (distance: 0.2)` |
+| `vt` | `radius: 0.14`, `distance: 0.14`, `lead: 0.15`, `label: (side: "east", distance: 0.15)` |
+| `load` | `size: 0.18`, `fill: auto`, `lead: 0.15`, `elbow: 0.25`, `label: (distance: 0.1)` |
+| `factory` | `width: 0.8`, `height: 0.7`, `pipe-width: 0.15`, `teeth: 3`, `box: true`, `box-fill: none`, `windows: 3`, `window-fill: auto`, `smoke: false`, `lead: 0.15`, `elbow: 0.25`, `label: (distance: 0.1)` |
+| `ev-charger` | `kind: "ev-charger"`, `height: 0.7`, `box: true`, `box-fill: none`, `lead: 0.15`, `elbow: 0.25`, `label: (distance: 0.1)` |
+| `pv-panel` | `size: 0.35`, `aspect: 1.6`, `triangle-fill: none`, `triangle-height: 0.45`, `lead: 0.15`, `elbow: 0.25`, `label: (distance: 0.1)` |
+| `machine` | `radius: 0.3`, `letter-size: 10pt`, `label: (side: "north", distance: 0.3)` |
+| `block` | `width: 1.15`, `height: 0.55`, `body: none`, `body-size: 8pt`, `label: (side: "south", distance: 0.15)` |
+| `plant` | `kind: "wind"`, `variant: 1`, `cell: 0.7`, `height: 0.7`, `icon-scale: 0.85`, `icon-stroke: auto`, `icon-fill: auto`, `label: (side: "south", distance: 0.15)` |
+| `battery` | `cells: 1`, `long-width: 0.5`, `short-width: 0.22`, `gap: 0.12`, `cell-gap: 0.18`, `lead-in: 0.3`, `lead-out: 0.3`, `label: (distance: 0.15)` |
+| `capacitor` | `plate-width: 0.5`, `plate-gap: 0.12`, `plate-stroke: auto`, `lead-in: 0.3`, `lead-out: 0.3`, `label: (distance: 0.15)` |
+| `resistor` | `width: 0.3`, `length: 0.7`, `lead-in: 0.2`, `lead-out: 0.2`, `label: (distance: 0.15)` |
+| `inductor` | `bumps: 4`, `bump-radius: 0.1`, `lead-in: 0.2`, `lead-out: 0.2`, `label: (distance: 0.15)` |
+| `diode` | `width: 0.4`, `height: 0.4`, `bar-width: auto`, `lead-in: 0.15`, `lead-out: 0.15`, `label: (distance: 0.15)` |
+| `bolt` | `stroke: 1.2pt`, `segments: 4`, `amplitude: 0.12`, `arrow: true`, `arrow-color: auto`, `label: (side: "east", distance: 0.15)` |
+| `ground` | `lead: 0.18`, `width: 0.4`, `kind: "earth"`, `label: (distance: 0.1)` |
+| `switch` | `switch-length: 0.45`, `pivot-radius: 0.045`, `open-angle: 30deg`, `closed: false`, `earthing: false`, `earth-width: 0.3`, `earth-gap: 0.07`, `label: (distance: 0.18)` |
+| `breaker` | `size: 0.3`, `kind: "square"`, `body: none`, `body-size: 7pt`, `label: (distance: 0.15)` |
+| `arrester` | `length: 0.6`, `width: 0.26`, `head-length: 0.2`, `head-width: 0.15`, `head-fill: auto`, `label: (distance: 0.15)` |
+| `relay` | `kind: "box"`, `width: 0.52`, `height: 0.36`, `radius: 0.24`, `code-size: 7pt`, `label: (side: "north", distance: 0.15)` |
+| `fuse` | `length: 0.6`, `width: 0.22`, `label: (distance: 0.15)` |
+| `voltagesource` | `radius: 0.3`, `kind: "dc"`, `label: (distance: 0.2)` |
+| `currentsource` | `radius: 0.3`, `kind: "dc"`, `label: (distance: 0.2)` |
+| `converter` | `size: 0.7`, `kind: "ac-dc"`, `label: (side: "south", distance: 0.15)` |
+| `adder` | `radius: 0.16`, `label: (side: "north", distance: 0.15)` |
+| `mixer` | `radius: 0.16`, `label: (side: "north", distance: 0.15)` |
+| `external-grid` | `size: 0.9`, `width: none`, `height: none`, `lead: 0.2`, `line-count: 2`, `background: none`, `label: (side: "north", distance: 0.2)` |
+| `winding` | `size: 0.6`, `label-size: 8pt`, `label-distance: 0.18`, `terminals: ("U", "V", "W")`, `label: (side: "north", distance: 0.28)`, `zigzag-kink: 0.5`, `zigzag-offset: 0.18`, `body: true` |
+<!-- defaults:end -->

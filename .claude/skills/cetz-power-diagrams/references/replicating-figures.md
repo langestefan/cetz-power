@@ -1,82 +1,71 @@
-# Replicating an existing figure as a cetz-power diagram
+# Redrawing a published figure
 
-When the goal is to reproduce a specific published one-line (a thesis/paper figure, a
-benchmark network), digitise it rather than eyeball it. This is how the IEEE-9 + DVPP
-recipe was built.
+Measure the buses, then build the rest from them. Measuring every line and load
+as well copies the original's inaccuracies and gives coordinates nobody can edit.
 
-## 1. Measure the figure in pixel coordinates
+## 1. Measure
 
-You need, for every element, its position in the *source image's* pixel space. The
-sibling **`oneline-diagram-annotator`** skill is purpose-built for this — its detector and
-RANSAC bar/circle fitters give you exact bus extents, transformer-circle centres, and
-machine centres without estimates drifting into the gap between parallel bars. Use it to
-produce a table of:
+With the `oneline-diagram-annotator` skill, which fits buses and circles to the
+ink. Its `cetz` command writes a starting point for this step: pixel map, buses,
+lines, transformers and loads.
 
-- each **bus**: orientation (h/v), constant axis, and the two span ends — `x[a–b] y=c`;
-- each **transformer / machine**: fitted circle centre(s) and radius;
-- each **conductor**: the polyline corners;
-- each **load/device**: the tap point and arrow direction.
+By eye, overlay a grid on the image and read off for each bus its centre, length
+and orientation in pixels. Also note the image height.
 
-If you don't use that skill, crop the image and overlay a pixel grid (red verticals,
-blue horizontals every 10–20 px) to read coordinates by eye — but the fitters are far
-more reliable on dense figures.
+## 2. Map pixels to the canvas
 
-## 2. Map pixels → cetz coordinates with one helper
-
-Image coordinates are y-**down**; cetz is y-**up**. Define a single mapping and use it
-everywhere so the whole figure stays consistent and is trivially re-scalable:
+Image y points down, canvas y up. `pixel-map` converts, and its scale is the one
+number that compresses the whole figure (rule 13).
 
 ```typst
-let s = 0.017            // pixels → cm  (this is your compression knob, see rule 13)
-let H = 489              // source image height in px
-let P = pixel-map(s, height: H)      // the library's px → cm closure (flips y)
+#import "/src/lib.typ": *
+#set page(margin: 10pt, width: auto, height: auto)
+
+#diagram(length: 1cm, {
+  let s = 0.017 // cm per pixel
+  let P = pixel-map(s, height: 489) // height of the image
+
+  for (n, x, y, length) in (
+    ("5", 319.5, 104, 48),
+    ("6", 418, 104, 48),
+    ("4", 369.75, 159, 48),
+  ) {
+    bus("b" + n, P(x, y), length: length * s, label: (content: n, side: "east"))
+  }
+
+  // From here on: names, no pixels.
+  elbow(bus-frac("b5", 0.83), bus-frac("b4", 0.13), corner: "v", stub: 0.2)
+  elbow(bus-frac("b6", 0.17), bus-frac("b4", 0.87), corner: "v", stub: 0.2)
+  load("l5", "b5")
+})
 ```
 
-Then every element reads directly from the measured pixel numbers:
+Start at a scale that makes the shortest bus about 0.8 units long.
 
-```typst
-bus("b7", P(281, 38), P(281, 83))                 // vertical bus, px-exact
-transformer("t27", P(187, 60.5), P(281, 60.5))    // leads land on the two bus centres
-machine("sg2", P(141, 60.5), ...)                  // fitted circle centre
-wire(P(281, 84), P(281, 104))                      // measured conductor corner
-```
+## 3. Improve on the measurement
 
-## 3. Apply the design rules on top of the raw measurements
+The figure's topology is the specification; its exact geometry is not. Correct:
 
-The figure's own geometry is the *starting point*, not the spec. Improve on it:
+- buses a few pixels out of line: give them the same coordinate;
+- almost symmetric parts: make them symmetric (rule 7);
+- connections at a slant or on a tip: `link`, `bus-at` (rules 2 and 4);
+- uneven spacing in a row: one pitch (rule 16).
 
-- snap perpendicular drops onto bus **centres / interiors** (rules 2–3) even if the
-  original is a hair off;
-- give shared up/down stubs **one collinear x** (rule 5);
-- make funnels **perpendicular** with stubs + diagonal (rule 4) and **mirror-symmetric**
-  (rule 7) — compute the mirror x as `2*axis − x`;
-- balance each bus's taps and **resize the bar** for equal edge margins (rule 6);
-- keep loads small and correctly aimed (rule 8).
+## 4. Compare
 
-These often mean nudging a measured coordinate by a few px or recomputing a span — that's
-expected. Keep the pixel numbers in comments so the mapping stays auditable.
-
-## 4. Compress with `s`, then re-check
-
-`s` scales the whole layout. Shrinking it shortens every line while the absolute-sized
-symbols stay put (rule 13). After changing `s`, **re-verify**: fixed-size symbols grow
-relative to the shrunk layout, so a transformer that cleared an area-box edge before may
-now intersect it (rule 11) — shrink the largest symbols and reposition the box edge.
-
-## 5. Verify by rendering and zooming
+Render at the size of the original and look at the two side by side:
 
 ```bash
-typst compile --root . docs/snippets/recipes/<name>.typ /abs/out.png --ppi 200
+typst compile --root . figure.typ new.png --ppi 200
+magick original.png new.png -resize x900 +append compare.png
 ```
 
-Then crop and view the dense clusters (a funnel junction, a 3-tap bus, the device row,
-any area-box boundary). Compare against the source figure. Iterate rule-by-rule. A
-snap-confined `typst` (e.g. from a snap install) often **cannot write to `/tmp`** — write
-the PNG inside the repo (e.g. an ignored `out/` dir) instead.
+Count first, then judge the layout. Buses, lines, transformers, loads and open
+switches must match the original in number and in what they connect. A missing
+line is a worse mistake than a crooked one. Then go through the check at the end
+of `design-rules.md`.
 
-## Worked reference
+## Example
 
-`assets/recipe-ieee9-dvpp.typ` (copied into this skill) is a complete, reviewed example
-of this whole workflow: a `P(x,y)` pixel map, perpendicular mirror-symmetric funnels,
-collinear shared verticals, 3-equidistant-tap buses, connected device boxes, an area box
-the leads cross but symbols clear, and a compressed `s`. Read it alongside these rules.
+`assets/recipe-ieee9-dvpp.typ` was made this way: eighteen measured buses and
+three machines, and everything else derived from them.
