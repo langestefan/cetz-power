@@ -28,89 +28,38 @@
 
 #import "/src/deps.typ": cetz
 #import "/src/core.typ": symbol
+#import "/src/shapes.typ": compass-anchors, inline-leads, solid-paint
 
-#let _plant-kinds = ("wind", "pv", "bess")
-#let _plant-icon-styles = (wind: (1, 2, 3), pv: (1, 2, 3), bess: (1, 2))
-#let _digits = "0123456789"
+// Icon styles per technology: `wind2` is style 2 of `wind`.
+#let _icon-styles = (wind: 3, pv: 3, bess: 2)
 
-// "pv2" → (tech: "pv", style: 2); bare "pv" → style 1.
-#let _split-token(tok, kind) = {
-  let tech = none
-  for t in _plant-kinds {
-    if tok.starts-with(t) {
-      tech = t
-      break
-    }
-  }
-  assert(
-    tech != none,
-    message: "plant(): unknown technology "
-      + repr(tok)
-      + " in kind "
-      + repr(kind)
-      + " (expected wind, pv, bess, optionally numbered like \"pv2\")",
-  )
-  let rest = tok.slice(tech.len())
-  assert(
-    rest.clusters().all(c => c in _digits),
-    message: "plant(): cannot parse token "
-      + repr(tok)
-      + " in kind "
-      + repr(kind),
-  )
-  let style = if rest == "" { 1 } else { int(rest) }
-  assert(
-    style in _plant-icon-styles.at(tech),
-    message: "plant(): "
-      + tech
-      + " has icon styles "
-      + repr(_plant-icon-styles.at(tech))
-      + ", got "
-      + str(style),
-  )
-  (tech: tech, style: style)
-}
-
-// "wind-pv2-bess" → ((tech: "wind", style: 1), (tech: "pv", style: 2), …).
-// Accepts hyphenated or concatenated spellings; the icon order follows
-// the token order.
+/// Parse `"wind2-pv"` into `((tech: "wind", style: 2), (tech: "pv", style: 1))`.
 #let _parse-kind(kind) = {
-  let k = lower(kind).replace(" ", "").replace("_", "-")
-  let toks = ()
-  if k.contains("-") {
-    toks = k.split("-").map(t => _split-token(t, kind))
-  } else {
-    let rest = k
-    while rest.len() > 0 {
-      let hit = none
-      for t in _plant-kinds {
-        if rest.starts-with(t) {
-          hit = t
-          break
-        }
+  let fail(why) = assert(false, message: "plant(): kind " + repr(kind) + why)
+  let parts = kind
+    .split("-")
+    .map(part => {
+      let m = part.match(regex("^(wind|pv|bess)(\\d*)$"))
+      if m == none {
+        fail(
+          ": cannot read "
+            + repr(part)
+            + " (expected wind, pv or bess, optionally numbered, joined by \"-\")",
+        )
       }
-      assert(
-        hit != none,
-        message: "plant(): cannot parse kind " + repr(kind),
-      )
-      rest = rest.slice(hit.len())
-      let num = ""
-      while rest.len() > 0 and rest.slice(0, 1) in _digits {
-        num += rest.slice(0, 1)
-        rest = rest.slice(1)
+      let (tech, n) = m.captures
+      let style = if n == "" { 1 } else { int(n) }
+      if style not in range(1, _icon-styles.at(tech) + 1) {
+        fail(
+          ": " + tech + " has icon styles 1 to " + str(_icon-styles.at(tech)),
+        )
       }
-      toks.push(_split-token(hit + num, kind))
-    }
+      (tech: tech, style: style)
+    })
+  if parts.map(p => p.tech).dedup().len() != parts.len() {
+    fail(" repeats a technology")
   }
-  assert(
-    toks.len() in (1, 2, 3),
-    message: "plant(): kind must name 1 to 3 technologies",
-  )
-  assert(
-    toks.map(t => t.tech).dedup().len() == toks.len(),
-    message: "plant(): kind " + repr(kind) + " repeats a technology",
-  )
-  toks
+  parts
 }
 
 // ── Pictogram primitives ─────────────────────────────────────────────
@@ -331,63 +280,39 @@
 /// - fill: enclosure fill.
 /// - label: standard label dict (default anchor `"south"`).
 /// -> content
-#let plant(name, ..args) = {
-  let positions = args.pos()
-  let overrides = args.named()
-
-  let draw(ctx, positions, style) = {
-    let toks = _parse-kind(style.at("kind", default: "wind"))
-    let variant = style.at("variant", default: 1)
+#let plant(name, ..args) = symbol(
+  "plant",
+  name,
+  ..args,
+  draw: (ctx, positions, style) => {
+    let (cell, s, variant) = (style.cell, style.stroke, style.variant)
+    let techs = _parse-kind(style.kind)
+    let n = techs.len()
     assert(
-      variant in (1, 2, 3, 4, 5),
+      variant in range(1, 6),
       message: "plant(): variant must be 1..5, got " + repr(variant),
     )
-
-    let s = style.at("stroke", default: 0.8pt + black)
-    let f = style.at("fill", default: none)
-    let cell = style.at("cell", default: 0.7)
-    let h = style.at("height", default: 0.7)
-    let icon-scale = style.at("icon-scale", default: 0.85)
-
-    let icon-stroke = style.at("icon-stroke", default: auto)
-    if icon-stroke == auto { icon-stroke = s }
-    let icon-fill = style.at("icon-fill", default: auto)
-    if icon-fill == auto {
-      icon-fill = if type(s) == color { s } else { stroke(s).paint }
-      if icon-fill == auto { icon-fill = black }
-    }
-    // Paint used to mask pictograms drawn "in front" (PV-park front
-    // panel, composite panels): match the enclosure fill so the overlap
-    // reads as depth, not as a hole.
-    let mask-fill = if f != none { f } else { white }
-
+    // Variants 4 and 5 overlap all technologies in one square.
     let composite = variant >= 4
-    let n = toks.len()
-    let hw = if composite { cell / 2 } else { n * cell / 2 }
-    let hh = h / 2
+    let hw = (if composite { 1 } else { n }) * cell / 2
+    let hh = style.height / 2
 
-    if positions.len() > 2 {
-      assert(false, message: "plant() takes one or two positions")
+    let icon-stroke = if style.icon-stroke == auto {
+      s
+    } else {
+      style.icon-stroke
     }
-
-    // Two-node placement: leads from the endpoints to the body edges,
-    // drawn in wire style (same heuristic as block / breaker).
-    let span = if positions.len() == 2 {
-      cetz.vector.dist(positions.at(0), positions.at(1))
-    } else { 0 }
-    let half = span / 2
-    if half > hw {
-      let wire-stroke = ctx
-        .style
-        .at("cetz-power", default: (:))
-        .at("wire", default: (:))
-        .at("stroke", default: s)
-      cetz.draw.line((-half, 0), (-hw, 0), stroke: wire-stroke)
-      cetz.draw.line((hw, 0), (half, 0), stroke: wire-stroke)
+    let icon-fill = if style.icon-fill == auto {
+      solid-paint(s)
+    } else {
+      style.icon-fill
     }
+    // Overlapping icons hide what is behind them.
+    let mask = if style.fill == none { white } else { style.fill }
 
+    inline-leads(ctx, positions, hw)
     if variant != 3 {
-      cetz.draw.rect((-hw, -hh), (hw, hh), stroke: s, fill: f)
+      cetz.draw.rect((-hw, -hh), (hw, hh), stroke: s, fill: style.fill)
     }
     if variant == 1 {
       for i in range(1, n) {
@@ -396,55 +321,28 @@
       }
     }
 
+    let full = calc.min(cell, style.height)
     if composite {
-      _composite(
-        toks.map(t => t.tech),
-        variant,
-        calc.min(cell, h),
-        icon-stroke,
-        icon-fill,
-        mask-fill,
-      )
+      let names = techs.map(t => t.tech)
+      _composite(names, variant, full, icon-stroke, icon-fill, mask)
     } else {
-      let isize = calc.min(cell, h) * icon-scale
-      for (i, tok) in toks.enumerate() {
-        let cx = -hw + (i + 0.5) * cell
-        if tok.tech == "wind" {
-          _icon-wind(
-            cx,
-            isize,
-            calc.min(cell, h),
-            tok.style,
-            icon-stroke,
-            icon-fill,
-          )
-        }
-        if tok.tech == "pv" {
-          _icon-pv(cx, isize, tok.style, icon-stroke, icon-fill, mask-fill)
-        }
-        if tok.tech == "bess" {
-          _icon-bess(cx, isize, tok.style, icon-stroke, icon-fill)
+      let size = full * style.icon-scale
+      for (i, t) in techs.enumerate() {
+        let x = -hw + (i + 0.5) * cell
+        if t.tech == "wind" {
+          _icon-wind(x, size, full, t.style, icon-stroke, icon-fill)
+        } else if t.tech == "pv" {
+          _icon-pv(x, size, t.style, icon-stroke, icon-fill, mask)
+        } else {
+          _icon-bess(x, size, t.style, icon-stroke, icon-fill)
         }
       }
     }
 
-    // Per-technology anchors along the south edge (evenly spread for
-    // the composite square, one per cell otherwise).
-    for (i, tok) in toks.enumerate() {
-      let cx = -hw + (i + 0.5) * (2 * hw / n)
-      cetz.draw.anchor(tok.tech, (cx, -hh))
+    compass-anchors(hw, hh, corners: true)
+    // One south-edge anchor per technology.
+    for (i, t) in techs.enumerate() {
+      cetz.draw.anchor(t.tech, (-hw + (i + 0.5) * 2 * hw / n, -hh))
     }
-
-    cetz.draw.anchor("center", (0, 0))
-    cetz.draw.anchor("north", (0, hh))
-    cetz.draw.anchor("south", (0, -hh))
-    cetz.draw.anchor("east", (hw, 0))
-    cetz.draw.anchor("west", (-hw, 0))
-    cetz.draw.anchor("north-west", (-hw, hh))
-    cetz.draw.anchor("north-east", (hw, hh))
-    cetz.draw.anchor("south-west", (-hw, -hh))
-    cetz.draw.anchor("south-east", (hw, -hh))
-  }
-
-  symbol("plant", name, ..positions, ..overrides, draw: draw)
-}
+  },
+)

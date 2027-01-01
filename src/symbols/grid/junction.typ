@@ -8,6 +8,7 @@
 
 #import "/src/deps.typ": cetz
 #import "/src/core.typ": symbol
+#import "/src/shapes.typ": compass-anchors, solid-paint
 
 /// Connection point on a conductor. One-node: place it on a wire,
 /// bus or line corner.
@@ -25,30 +26,20 @@
 /// - stroke: standard style override.
 /// - label: standard label dict.
 /// -> content
-#let junction(name, ..args) = {
-  let positions = args.pos()
-  let overrides = args.named()
-
-  let draw(ctx, positions, style) = {
-    let r = style.at("radius", default: 0.09)
-    let s = style.at("stroke", default: 0.8pt + black)
-    let is-open = style.at("open", default: false)
-    let f = style.at("fill", default: auto)
-    if f == auto {
-      f = if is-open { white } else {
-        let paint = stroke(s).paint
-        if paint == auto { black } else { paint }
-      }
+#let junction(name, ..args) = symbol(
+  "junction",
+  name,
+  ..args,
+  draw: (ctx, positions, style) => {
+    let r = style.radius
+    let fill = if style.fill != auto {
+      style.fill
+    } else if style.open {
+      white
+    } else {
+      solid-paint(style.stroke)
     }
-
-    cetz.draw.circle((0, 0), radius: r, stroke: s, fill: f)
-
-    cetz.draw.anchor("center", (0, 0))
-    cetz.draw.anchor("north", (0, r))
-    cetz.draw.anchor("south", (0, -r))
-    cetz.draw.anchor("east", (r, 0))
-    cetz.draw.anchor("west", (-r, 0))
-  }
-
-  symbol("junction", name, ..positions, ..overrides, draw: draw)
-}
+    cetz.draw.circle((0, 0), radius: r, stroke: style.stroke, fill: fill)
+    compass-anchors(r, r)
+  },
+)

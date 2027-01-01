@@ -5,7 +5,7 @@
 // upper lead and the `out` anchor.
 
 #import "/src/deps.typ": cetz
-#import "/src/core.typ": symbol
+#import "/src/symbols/electrical/axial.typ": axial-symbol
 
 /// Diode — anode-to-cathode triangle with a cathode bar.
 ///
@@ -33,63 +33,24 @@
 /// - label: standard label dict.
 /// - angle (angle): rotation around the connection point.
 /// -> content
-#let diode(name, ..args) = {
-  let positions = args.pos()
-  let overrides = args.named()
-
-  // `lead:` shorthand — one value for both leads; an individually
-  // passed lead-in / lead-out still wins over it.
-  let lead = overrides.at("lead", default: none)
-  if lead != none {
-    let _ = overrides.remove("lead")
-    if "lead-in" not in overrides { overrides.insert("lead-in", lead) }
-    if "lead-out" not in overrides { overrides.insert("lead-out", lead) }
-  }
-
-  let draw(ctx, positions, style) = {
-    let s = style.at("stroke", default: 0.8pt + black)
-    let f = style.at("fill", default: none)
-    let w = style.at("width", default: 0.4)
-    let h = style.at("height", default: 0.4)
-    let bw = style.at("bar-width", default: w)
-    let li = style.at("lead-in", default: 0.15)
-    let lo = style.at("lead-out", default: 0.15)
-
-    let base-y = li // triangle base
-    let tip-y = base-y + h // triangle tip = cathode bar position
-    let mid-y = (base-y + tip-y) / 2
-    let out-y = tip-y + lo
-
-    if li > 0 { cetz.draw.line((0, 0), (0, base-y), stroke: s) }
-
-    // Triangle: base across (-w/2, base-y) — (w/2, base-y), tip at (0, tip-y).
+#let diode(name, ..args) = axial-symbol(
+  "diode",
+  name,
+  args,
+  length: style => style.height,
+  // East/west sit on the triangle's base corners.
+  sides: style => (east: style.width / 2, west: -style.width / 2, at: 0),
+  draw: (y, style) => {
+    let (hw, tip) = (style.width / 2, y + style.height)
+    let hb = style.at("bar-width", default: style.width) / 2
     cetz.draw.line(
-      (-w / 2, base-y),
-      (w / 2, base-y),
-      (0, tip-y),
+      (-hw, y),
+      (hw, y),
+      (0, tip),
       close: true,
-      stroke: s,
-      fill: f,
+      stroke: style.stroke,
+      fill: style.fill,
     )
-    // Cathode bar at the tip.
-    cetz.draw.line((-bw / 2, tip-y), (bw / 2, tip-y), stroke: s)
-
-    if lo > 0 { cetz.draw.line((0, tip-y), (0, out-y), stroke: s) }
-
-    cetz.draw.anchor("default", (0, 0))
-    cetz.draw.anchor("in", (0, 0))
-    cetz.draw.anchor("south", (0, 0))
-    cetz.draw.anchor("center", (0, mid-y))
-    cetz.draw.anchor("east", (w / 2, base-y))
-    cetz.draw.anchor("west", (-w / 2, base-y))
-    // `out` always points at the body's far end (the upper lead when
-    // lead-out > 0, otherwise the cathode bar at the triangle tip).
-    // Override the default `out` set by the symbol() wrapper so it
-    // doesn't silently collide with `in` in single-pole form.
-    let north-y = if lo > 0 { out-y } else { tip-y }
-    cetz.draw.anchor("out", (0, north-y))
-    cetz.draw.anchor("north", (0, north-y))
-  }
-
-  symbol("diode", name, ..positions, ..overrides, label-dir: 0deg, draw: draw)
-}
+    cetz.draw.line((-hb, tip), (hb, tip), stroke: style.stroke)
+  },
+)

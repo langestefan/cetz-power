@@ -26,6 +26,43 @@
 
 #import "/src/deps.typ": cetz
 #import "/src/core.typ": symbol
+#import "/src/utils.typ": take
+
+/// End points of a bar that spans the resolved points `pts` plus `over` at
+/// both ends. It passes through their mean perpendicular offset.
+#let _fit-ends(pts, over, angle) = {
+  let spread(k) = {
+    let v = pts.map(p => p.at(k))
+    calc.max(..v) - calc.min(..v)
+  }
+  // Axis of the larger spread; a single point defaults to vertical (the
+  // common "bar carrying stacked cables" case).
+  let angle = if angle != auto {
+    angle
+  } else if spread(1) >= spread(0) {
+    90deg
+  } else {
+    0deg
+  }
+  let u = (calc.cos(angle), calc.sin(angle), 0)
+  let v = (-calc.sin(angle), calc.cos(angle), 0)
+  let along = pts.map(p => cetz.vector.dot(p, u))
+  let offset = pts.map(p => cetz.vector.dot(p, v)).sum() / pts.len()
+  let over = if type(over) == dictionary {
+    (over.ref - over.at("gap", default: 0)) / 2
+  } else {
+    over
+  }
+
+  let ends = (calc.min(..along) - over, calc.max(..along) + over)
+  // start→end follows the order of the points, so `bus-frac` fractions keep
+  // the orientation the caller wrote down.
+  if along.last() < along.first() { ends = ends.rev() }
+  ends.map(t => cetz.vector.add(
+    cetz.vector.scale(u, t),
+    cetz.vector.scale(v, offset),
+  ))
+}
 
 /// Draw a busbar.
 ///
@@ -56,120 +93,56 @@
 ///   with `fit:` it forces the bar's axis).
 /// -> content
 #let bus(name, ..args) = {
-  let positions = args.pos()
-  let overrides = args.named()
-
-  let fit = overrides.at("fit", default: none)
-  if fit != none { let _ = overrides.remove("fit") }
-  let over = overrides.at("over", default: 0.2)
-  if "over" in overrides { let _ = overrides.remove("over") }
+  let (own, named) = take(args.named(), (fit: none, over: 0.2, angle: 0deg))
+  let (fit, over, angle) = own
   if fit != none {
     assert(
-      positions.len() == 0,
+      args.pos() == (),
       message: "bus(): `fit:` replaces the positional coordinates",
     )
     assert(
       type(fit) == array and fit.len() >= 1,
       message: "bus() fit must be an array of coordinates",
     )
-    let ang = overrides.at("angle", default: auto)
-    if "angle" in overrides { let _ = overrides.remove("angle") }
     return cetz.draw.get-ctx(ctx => {
-      let (_ctx, ..pts) = cetz.coordinate.resolve(ctx, ..fit)
-      let xs = pts.map(p => p.at(0))
-      let ys = pts.map(p => p.at(1))
-      let a = if ang == auto {
-        // Axis of the larger spread; a single point defaults vertical
-        // (the common "bar carrying stacked cables" case).
-        if calc.max(..ys) - calc.min(..ys) >= calc.max(..xs) - calc.min(..xs) {
-          90deg
-        } else { 0deg }
-      } else { ang }
-      let u = (calc.cos(a), calc.sin(a))
-      let pv = (-u.at(1), u.at(0))
-      let ts = pts.map(p => p.at(0) * u.at(0) + p.at(1) * u.at(1))
-      let os = pts.map(p => p.at(0) * pv.at(0) + p.at(1) * pv.at(1))
-      let o = os.sum() / os.len()
-      let ov = if type(over) == dictionary {
-        over.at("ref") / 2 - over.at("gap", default: 0) / 2
-      } else { over }
-      // The bar's start→end direction follows the ORDER of the fit
-      // points (first toward last), so `bus-frac` fractions and
-      // `start`/`end` anchors keep the orientation the caller wrote
-      // down — a fit list given top-to-bottom yields a top-down bar.
-      let t0 = calc.min(..ts) - ov
-      let t1 = calc.max(..ts) + ov
-      if ts.last() < ts.first() { (t0, t1) = (t1, t0) }
-      bus(
-        name,
-        (t0 * u.at(0) + o * pv.at(0), t0 * u.at(1) + o * pv.at(1)),
-        (t1 * u.at(0) + o * pv.at(0), t1 * u.at(1) + o * pv.at(1)),
-        ..overrides,
+      let (a, b) = _fit-ends(
+        cetz.coordinate.resolve(ctx, ..fit).slice(1),
+        over,
+        if "angle" in args.named() { angle } else { auto },
       )
+      bus(name, a, b, ..named)
     })
   }
 
-  assert(
-    positions.len() in (1, 2),
-    message: "bus() takes 1 or 2 positions, got " + str(positions.len()),
-  )
-  let taps = overrides.at("taps", default: none)
-  if taps != none {
-    let _ = overrides.remove("taps")
-  }
-  let length = overrides.at("length", default: none)
-  if length != none { let _ = overrides.remove("length") }
-
   let draw(ctx, positions, style) = {
-    let L = if length != none { length } else if positions.len() == 2 {
-      // local frame: in=(0,0), out at distance |b - a| on +x axis
-      cetz.vector.dist(positions.at(0), positions.at(1))
-    } else {
-      style.at("length", default: 3)
-    }
-    let n-taps = if taps != none { taps } else { style.at("taps", default: 1) }
+    let n = style.taps
     assert(
-      type(n-taps) == int and n-taps >= 1,
-      message: "bus taps must be a positive integer, got " + repr(n-taps),
+      type(n) == int and n >= 1,
+      message: "bus taps must be a positive integer, got " + repr(n),
     )
-
-    // The `symbol()` wrapper always puts the origin at the midpoint (either
-    // the single caller-supplied position, or the midpoint of the two), so
-    // we always draw from (-L/2, 0) to (L/2, 0) in local space.
-    let x0 = -L / 2
-    let x1 = L / 2
-
-    cetz.draw.line(
-      (x0, 0),
-      (x1, 0),
-      stroke: style.at("stroke", default: 1.8pt + black),
-    )
-
-    // Named anchors along the bar.
-    cetz.draw.anchor("start", (x0, 0))
-    cetz.draw.anchor("end", (x1, 0))
-    cetz.draw.anchor("mid", ((x0 + x1) / 2, 0))
-    cetz.draw.anchor("default", ((x0 + x1) / 2, 0))
-
-    // Evenly-spaced taps.
-    if n-taps == 1 {
-      cetz.draw.anchor("tap1", ((x0 + x1) / 2, 0))
+    // Two positions span the bar; otherwise its length does.
+    let half = if positions.len() == 2 and "length" not in named {
+      cetz.vector.dist(..positions) / 2
     } else {
-      for i in range(n-taps) {
-        let t = i / (n-taps - 1)
-        cetz.draw.anchor("tap" + str(i + 1), (x0 + t * (x1 - x0), 0))
-      }
+      style.length / 2
     }
+    cetz.draw.line((-half, 0), (half, 0), stroke: style.stroke)
 
-    // Bounding-box hints for the label's default attachment.
-    // "north" sits just above the bar, halfway along.
-    cetz.draw.anchor("north", ((x0 + x1) / 2, 0.15))
-    cetz.draw.anchor("south", ((x0 + x1) / 2, -0.15))
-    cetz.draw.anchor("east", (x1 + 0.05, 0))
-    cetz.draw.anchor("west", (x0 - 0.05, 0))
+    cetz.draw.anchor("start", (-half, 0))
+    cetz.draw.anchor("end", (half, 0))
+    for a in ("mid", "default") { cetz.draw.anchor(a, (0, 0)) }
+    for i in range(n) {
+      let t = if n == 1 { 0.5 } else { i / (n - 1) }
+      cetz.draw.anchor("tap" + str(i + 1), ((2 * t - 1) * half, 0))
+    }
+    // Label attachment points, just clear of the bar.
+    cetz.draw.anchor("north", (0, 0.15))
+    cetz.draw.anchor("south", (0, -0.15))
+    cetz.draw.anchor("east", (half + 0.05, 0))
+    cetz.draw.anchor("west", (-half - 0.05, 0))
   }
 
-  symbol("bus", name, ..positions, ..overrides, draw: draw)
+  symbol("bus", name, ..args.pos(), ..named, angle: angle, draw: draw)
 }
 
 /// Convenience: `bus-frac(name, fraction)` returns a coordinate a given

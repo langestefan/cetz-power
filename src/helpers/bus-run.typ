@@ -85,7 +85,9 @@
   let lside = if label-side == auto {
     // compass of the perpendicular: "north" on a horizontal run
     compass-of-angle(angle + 90deg)
-  } else { label-side }
+  } else {
+    label-side
+  }
   let cside = if caption-side == auto { lside } else { caption-side }
 
   // resolve station distances from the length data

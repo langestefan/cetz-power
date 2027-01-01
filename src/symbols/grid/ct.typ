@@ -5,6 +5,7 @@
 
 #import "/src/deps.typ": cetz
 #import "/src/core.typ": symbol
+#import "/src/shapes.typ": compass-anchors, inline-leads
 
 /// Current transformer. Two-node: pass `in` and `out` and the circle
 /// sits at the midpoint with the conductor drawn straight through it.
@@ -24,41 +25,16 @@
 /// - stroke / fill: standard style overrides.
 /// - label: standard label dict.
 /// -> content
-#let ct(name, ..args) = {
-  let positions = args.pos()
-  let overrides = args.named()
-
-  let draw(ctx, positions, style) = {
-    let s = style.at("stroke", default: 0.8pt + black)
-    let f = style.at("fill", default: none)
-    let r = style.at("radius", default: 0.16)
-
-    if positions.len() > 2 {
-      assert(false, message: "ct() takes one or two positions")
-    }
-
-    let span = if positions.len() == 2 {
-      cetz.vector.dist(positions.at(0), positions.at(1))
-    } else { 0 }
-    let half = span / 2
-
-    // The primary runs straight through the circle: no gap.
-    if half > 0 {
-      let wire-stroke = ctx
-        .style
-        .at("cetz-power", default: (:))
-        .at("wire", default: (:))
-        .at("stroke", default: s)
-      cetz.draw.line((-half, 0), (half, 0), stroke: wire-stroke)
-    }
-    cetz.draw.circle((0, 0), radius: r, stroke: s, fill: f)
-
-    cetz.draw.anchor("center", (0, 0))
-    cetz.draw.anchor("north", (0, r))
-    cetz.draw.anchor("south", (0, -r))
-    cetz.draw.anchor("east", (r, 0))
-    cetz.draw.anchor("west", (-r, 0))
-  }
-
-  symbol("ct", name, ..positions, ..overrides, label-dir: 90deg, draw: draw)
-}
+#let ct(name, ..args) = symbol(
+  "ct",
+  name,
+  ..args,
+  label-dir: 90deg,
+  draw: (ctx, positions, style) => {
+    let r = style.radius
+    // The primary runs straight through the circle.
+    inline-leads(ctx, positions, 0)
+    cetz.draw.circle((0, 0), radius: r, stroke: style.stroke, fill: style.fill)
+    compass-anchors(r, r)
+  },
+)

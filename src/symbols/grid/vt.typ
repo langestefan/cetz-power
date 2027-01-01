@@ -5,6 +5,7 @@
 
 #import "/src/deps.typ": cetz
 #import "/src/core.typ": symbol
+#import "/src/shapes.typ": compass-anchors
 
 /// Voltage transformer. One-node: the tap point is `in` (the origin);
 /// a short lead runs down to the primary circle and the secondary
@@ -24,36 +25,25 @@
 /// - label: standard label dict.
 /// - angle (angle): rotation around the tap point.
 /// -> content
-#let vt(name, ..args) = {
-  let positions = args.pos()
-  let overrides = args.named()
-
-  let draw(ctx, positions, style) = {
-    let s = style.at("stroke", default: 0.8pt + black)
-    let f = style.at("fill", default: none)
-    let r = style.at("radius", default: 0.14)
-    let d = style.at("distance", default: 0.14)
-    let lead = style.at("lead", default: 0.15)
-
+#let vt(name, ..args) = symbol(
+  "vt",
+  name,
+  ..args,
+  draw: (ctx, positions, style) => {
+    let (r, d, lead, s) = (
+      style.radius,
+      style.distance,
+      style.lead,
+      style.stroke,
+    )
     let c1 = -(lead + r) // primary circle centre
     let c2 = c1 - d // secondary circle centre
-    let bot = c2 - r
-
-    if lead > 0 {
-      cetz.draw.line((0, 0), (0, -lead), stroke: s)
+    if lead > 0 { cetz.draw.line((0, 0), (0, -lead), stroke: s) }
+    for y in (c1, c2) {
+      cetz.draw.circle((0, y), radius: r, stroke: s, fill: style.fill)
     }
-    cetz.draw.circle((0, c1), radius: r, stroke: s, fill: f)
-    cetz.draw.circle((0, c2), radius: r, stroke: s, fill: f)
-
-    cetz.draw.anchor("default", (0, 0))
-    cetz.draw.anchor("in", (0, 0))
-    cetz.draw.anchor("north", (0, 0))
-    cetz.draw.anchor("center", (0, (c1 + c2) / 2))
-    cetz.draw.anchor("east", (r, (c1 + c2) / 2))
-    cetz.draw.anchor("west", (-r, (c1 + c2) / 2))
-    cetz.draw.anchor("out", (0, bot))
-    cetz.draw.anchor("south", (0, bot))
-  }
-
-  symbol("vt", name, ..positions, ..overrides, draw: draw)
-}
+    compass-anchors(r, d / 2 + r, at: (0, (c1 + c2) / 2))
+    for a in ("default", "in", "north") { cetz.draw.anchor(a, (0, 0)) }
+    cetz.draw.anchor("out", (0, c2 - r))
+  },
+)

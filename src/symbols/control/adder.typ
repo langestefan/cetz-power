@@ -5,6 +5,7 @@
 
 #import "/src/deps.typ": cetz
 #import "/src/core.typ": symbol
+#import "/src/shapes.typ": circle-anchors
 
 /// Summing point (circle with an inscribed plus).
 ///
@@ -21,31 +22,15 @@
 /// - label: external label (standard label dict).
 /// - angle (angle): rotation.
 /// -> content
-#let adder(name, ..args) = {
-  let positions = args.pos()
-  let overrides = args.named()
-
-  let draw(ctx, positions, style) = {
-    let r = style.at("radius", default: 0.16)
-    let s = style.at("stroke", default: 0.8pt + black)
-    let f = style.at("fill", default: none)
-
-    cetz.draw.circle((0, 0), radius: r, stroke: s, fill: f)
+#let adder(name, ..args) = symbol(
+  "adder",
+  name,
+  ..args,
+  draw: (ctx, positions, style) => {
+    let (r, s) = (style.radius, style.stroke)
+    cetz.draw.circle((0, 0), radius: r, stroke: s, fill: style.fill)
     cetz.draw.line((-r, 0), (r, 0), stroke: s)
     cetz.draw.line((0, -r), (0, r), stroke: s)
-
-    cetz.draw.anchor("default", (0, 0))
-    cetz.draw.anchor("center", (0, 0))
-    cetz.draw.anchor("north", (0, r))
-    cetz.draw.anchor("south", (0, -r))
-    cetz.draw.anchor("east", (r, 0))
-    cetz.draw.anchor("west", (-r, 0))
-    let corner = r / calc.sqrt(2)
-    cetz.draw.anchor("north-east", (corner, corner))
-    cetz.draw.anchor("south-east", (corner, -corner))
-    cetz.draw.anchor("south-west", (-corner, -corner))
-    cetz.draw.anchor("north-west", (-corner, corner))
-  }
-
-  symbol("adder", name, ..positions, ..overrides, draw: draw)
-}
+    circle-anchors(r)
+  },
+)

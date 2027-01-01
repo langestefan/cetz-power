@@ -9,8 +9,8 @@
 // lead as an L-shape.
 
 #import "/src/deps.typ": cetz
-#import "/src/core.typ": symbol
-#import "/src/utils.typ": drop-orientation, resolve-style
+#import "/src/drop.typ": drop-symbol
+#import "/src/shapes.typ": compass-anchors, solid-paint
 
 /// Factory / industrial load.
 ///
@@ -25,225 +25,119 @@
 /// - windows (int): number of window dashes along the bottom
 /// - smoke (bool): draw two smoke wisps drifting off the pipe
 /// -> content
-#let factory(name, ..args) = {
-  let positions = args.pos()
-  let overrides = args.named()
-  let lead = overrides.at("lead", default: none)
-  if lead != none { let _ = overrides.remove("lead") }
-  let elbow = overrides.at("elbow", default: none)
-  if elbow != none { let _ = overrides.remove("elbow") }
+#let factory(name, ..args) = drop-symbol(
+  "factory",
+  name,
+  args,
+  draw: (ctx, lead-end, style) => {
+    let (w, h, s) = (style.width, style.height, style.stroke)
+    let (x0, y0) = lead-end
 
-  // Context-aware placement: `on: "<bus-name>"` orients the drop off
-  // that bus (straight below a horizontal bar, the rule-8 L-bend off a
-  // vertical one; `side:` picks the side), `towards: <coord>` aims the
-  // tip at a coordinate. Both resolve to a plain `angle:`/`elbow:` call.
-  let on = overrides.at("on", default: none)
-  if on != none { let _ = overrides.remove("on") }
-  let towards = overrides.at("towards", default: none)
-  if towards != none { let _ = overrides.remove("towards") }
-  let side = overrides.at("side", default: auto)
-  if side != auto { let _ = overrides.remove("side") }
-  if on != none or towards != none {
-    assert(
-      on == none or towards == none,
-      message: "factory(): pass `on:` or `towards:`, not both",
-    )
-    assert(
-      positions.len() == 1,
-      message: "factory(): `on:`/`towards:` need exactly one position",
-    )
-    assert(
-      "angle" not in overrides,
-      message: "factory(): `angle:` conflicts with `on:`/`towards:`",
-    )
-    return cetz.draw.get-ctx(ctx => {
-      let st = resolve-style(ctx, "factory", overrides)
-      let e-mag = if elbow != none { calc.abs(elbow) } else {
-        st.at("elbow", default: 0.25)
-      }
-      let o = drop-orientation(
-        ctx,
-        positions.first(),
-        on: on,
-        towards: towards,
-        side: side,
-        elbow: e-mag,
-      )
-      let fwd = (angle: o.angle)
-      if o.elbow != auto {
-        fwd.insert("elbow", o.elbow)
-      } else if elbow != none { fwd.insert("elbow", elbow) }
-      if lead != none { fwd.insert("lead", lead) }
-      factory(name, positions.first(), ..overrides, ..fwd)
-    })
-  }
-  assert(side == auto, message: "factory(): `side:` requires `on:`")
+    // The steam pipe stands on a short flat ledge at the far left. The
+    // roof-side margin is wider than the wall-side one, so the pipe keeps
+    // clear daylight to the first sawtooth.
+    let pipe-w = w * style.pipe-width
+    let margin = 0.05 * w
+    let ledge = margin + pipe-w + 0.11 * w
 
-  let draw(ctx, positions, style) = {
-    let w = style.at("width", default: 0.8)
-    let h = style.at("height", default: 0.7)
-    let s = style.at("stroke", default: 0.8pt + black)
-    let f = style.at("fill", default: none)
-    let n = style.at("windows", default: 3)
-    let boxed = style.at("box", default: true)
-    let smoke = style.at("smoke", default: false)
-    let l = if lead != none { lead } else { style.at("lead", default: 0.25) }
-    let e = if elbow != none { elbow } else { 0 }
-
-    // Lead from origin (connection point) down to the symbol top. Same
-    // shape rules as `load`: straight if elbow == 0, L-shape otherwise.
-    if e == 0 {
-      if l > 0 {
-        cetz.draw.line((0, 0), (0, -l), stroke: s)
-      }
+    // Boxed: the box hangs centred under the lead with the building inside
+    // (extra room on top for smoke). Bare: the lead lands on the pipe.
+    let pad = 0.10 * h
+    let pad-top = if style.smoke { 0.34 * h } else { pad }
+    let (left, top) = if style.box {
+      (x0 - w / 2, y0 - pad-top)
     } else {
-      cetz.draw.line((0, 0), (e, 0), (e, -l), stroke: s)
+      (x0 - margin - pipe-w / 2, y0)
     }
+    let (right, ground) = (left + w, top - h)
+    let peak = ground + h * 0.72
+    let valley = ground + h * 0.50 // roof base
+    let pipe-x = left + margin + pipe-w / 2
+    let (pipe-l, pipe-r) = (pipe-x - pipe-w / 2, pipe-x + pipe-w / 2)
 
-    // Steam-pipe geometry — the pipe stands on a short flat ledge at
-    // roof-base height on the far left of the building. The roof-side
-    // margin is wider than the wall-side one so the pipe keeps clear
-    // daylight to the first sawtooth tooth.
-    let pw = w * style.at("pipe-width", default: 0.15)
-    let ml = 0.05 * w // ledge margin, wall side
-    let mr = 0.11 * w // ledge margin, roof side
-    let ledge = ml + pw + mr
-
-    // Placement. Boxed: the box hangs centred under the lead with the
-    // building centred inside (extra top padding when smoke is on, so
-    // the wisps stay inside the box). Bare: the pipe's centreline
-    // carries the lead.
-    let left = 0
-    let top = 0
-    let (box-l, box-r, box-t, box-b) = (0, 0, 0, 0)
-    if boxed {
-      let padx = 0.12 * w
-      let padt = if smoke { 0.34 * h } else { 0.10 * h }
-      let padb = 0.10 * h
-      box-l = e - w / 2 - padx
-      box-r = e + w / 2 + padx
-      box-t = -l
-      box-b = box-t - padt - h - padb
-      left = e - w / 2
-      top = box-t - padt
+    let (box-hw, box-h) = (w / 2 + 0.12 * w, pad-top + h + pad)
+    if style.box {
       cetz.draw.rect(
-        (box-l, box-b),
-        (box-r, box-t),
+        (x0 - box-hw, y0 - box-h),
+        (x0 + box-hw, y0),
         stroke: s,
-        fill: style.at("box-fill", default: none),
+        fill: style.box-fill,
       )
-    } else {
-      left = e - ml - pw / 2
-      top = -l
     }
-    let right = left + w
-    let ground = top - h
-    let px = left + ml + pw / 2 // pipe centreline
 
-    // Building outline — one closed polygon: left wall up to the roof
-    // base, the ledge, then the sawtooth teeth (vertical rise, slope
-    // down-right), right wall at valley height.
-    let n-teeth = style.at("teeth", default: 3)
-    let peak = ground + h * 0.72 // sawtooth peak height
-    let valley = ground + h * 0.50 // roof base / sawtooth valley
-    let tooth = (w - ledge) / n-teeth
-    // Pipe body fill first, so the outline stroke (the ledge segment
-    // crossing the pipe base) stays fully visible on top of it.
-    if f != none {
+    // Building outline: ledge, then the sawtooth roof.
+    if style.fill != none {
       cetz.draw.rect(
-        (px - pw / 2, valley),
-        (px + pw / 2, top),
+        (pipe-l, valley),
+        (pipe-r, top),
         stroke: none,
-        fill: f,
+        fill: style.fill,
       )
     }
-    let outline = ((left, ground), (left, valley), (left + ledge, valley))
-    for i in range(n-teeth) {
-      outline.push((left + ledge + i * tooth, peak))
-      outline.push((left + ledge + (i + 1) * tooth, valley))
-    }
-    outline.push((right, ground))
-    cetz.draw.line(..outline, close: true, stroke: s, fill: f)
-
-    // Steam pipe — an open-bottomed rectangle whose side walls end on
-    // the ledge, so the pipe connects only at the base of the roof.
+    let tooth = (w - ledge) / style.teeth
+    let roof = range(style.teeth).map(i => (
+      (left + ledge + i * tooth, peak),
+      (left + ledge + (i + 1) * tooth, valley),
+    ))
     cetz.draw.line(
-      (px - pw / 2, valley),
-      (px - pw / 2, top),
-      (px + pw / 2, top),
-      (px + pw / 2, valley),
+      (left, ground),
+      (left, valley),
+      (left + ledge, valley),
+      ..roof.join(),
+      (right, ground),
+      close: true,
+      stroke: s,
+      fill: style.fill,
+    )
+    // The pipe is open at the bottom: the ledge closes it.
+    cetz.draw.line(
+      (pipe-l, valley),
+      (pipe-l, top),
+      (pipe-r, top),
+      (pipe-r, valley),
       stroke: s,
     )
 
-    // Window dashes — small filled rounded rectangles, evenly spread
-    // along the bottom of the building.
-    let wf = style.at("window-fill", default: auto)
-    if wf == auto {
-      let paint = std.stroke(s).paint
-      wf = if paint == auto { black } else { paint }
-    }
-    let ww = w * 0.15
-    let wh = h * 0.10
-    let wy = ground + h * 0.22
-    for i in range(n) {
-      let wx = left + w * (i + 1) / (n + 1)
+    let (win-w, win-h, win-y) = (w * 0.15, h * 0.10, ground + h * 0.22)
+    for i in range(style.windows) {
+      let x = left + w * (i + 1) / (style.windows + 1)
       cetz.draw.rect(
-        (wx - ww / 2, wy - wh / 2),
-        (wx + ww / 2, wy + wh / 2),
-        radius: wh * 0.4,
+        (x - win-w / 2, win-y - win-h / 2),
+        (x + win-w / 2, win-y + win-h / 2),
+        radius: win-h * 0.4,
         stroke: none,
-        fill: wf,
+        fill: if style.window-fill == auto {
+          solid-paint(s)
+        } else {
+          style.window-fill
+        },
       )
     }
 
-    // Optional smoke — two wisps drifting right off the pipe mouth.
-    // They stay right of the (vertical) lead and low enough to clear
-    // the box top (boxed) or a default-length lead and the bus above
-    // it (bare).
-    if smoke {
+    if style.smoke {
+      let at(x, y) = (pipe-x + x * w, top + y * h)
       cetz.draw.bezier(
-        (px + 0.10 * w, top + 0.05 * h),
-        (px + 0.50 * w, top + 0.09 * h),
-        (px + 0.22 * w, top + 0.14 * h),
-        (px + 0.36 * w, top + 0.00 * h),
+        at(0.10, 0.05),
+        at(0.50, 0.09),
+        at(0.22, 0.14),
+        at(0.36, 0.00),
         stroke: s,
       )
       cetz.draw.bezier(
-        (px + 0.14 * w, top + 0.17 * h),
-        (px + 0.56 * w, top + 0.21 * h),
-        (px + 0.26 * w, top + 0.26 * h),
-        (px + 0.42 * w, top + 0.12 * h),
+        at(0.14, 0.17),
+        at(0.56, 0.21),
+        at(0.26, 0.26),
+        at(0.42, 0.12),
         stroke: s,
       )
     }
 
-    cetz.draw.anchor("default", (0, 0))
-    cetz.draw.anchor("in", (0, 0))
-    cetz.draw.anchor("north", (0, 0))
-    cetz.draw.anchor("pipe", (px, top))
-    if boxed {
-      // Compass anchors on the box, like `block` / `plant`.
-      let box-mid = (box-t + box-b) / 2
-      cetz.draw.anchor("south", (e, box-b))
-      cetz.draw.anchor("east", (box-r, box-mid))
-      cetz.draw.anchor("west", (box-l, box-mid))
-      cetz.draw.anchor("center", (e, box-mid))
+    if style.box {
+      compass-anchors(box-hw, box-h / 2, at: (x0, y0 - box-h / 2))
     } else {
-      // Compass anchors on the building: east/west sit at the midpoint
-      // of their wall; both walls reach the roof base (valley) height.
-      cetz.draw.anchor("south", ((left + right) / 2, ground))
-      cetz.draw.anchor("east", (right, (ground + valley) / 2))
-      cetz.draw.anchor("west", (left, (ground + valley) / 2))
-      cetz.draw.anchor("center", ((left + right) / 2, (ground + valley) / 2))
+      let (cx, cy) = ((left + right) / 2, (ground + valley) / 2)
+      compass-anchors(w / 2, cy - ground, at: (cx, cy))
     }
-  }
-
-  symbol(
-    "factory",
-    name,
-    ..positions,
-    ..overrides,
-    label-dir: -90deg,
-    draw: draw,
-  )
-}
+    cetz.draw.anchor("pipe", (pipe-x, top))
+  },
+)

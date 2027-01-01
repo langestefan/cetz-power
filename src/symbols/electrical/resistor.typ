@@ -9,7 +9,7 @@
 // the upper lead and the `out` anchor (single-pole / shunt form).
 
 #import "/src/deps.typ": cetz
-#import "/src/core.typ": symbol
+#import "/src/symbols/electrical/axial.typ": axial-symbol
 
 /// Resistor — IEC rectangle with a lead at each end.
 ///
@@ -35,57 +35,16 @@
 /// - label: standard label dict.
 /// - angle (angle): rotation around the connection point.
 /// -> content
-#let resistor(name, ..args) = {
-  let positions = args.pos()
-  let overrides = args.named()
-
-  // `lead:` shorthand — one value for both leads; an individually
-  // passed lead-in / lead-out still wins over it.
-  let lead = overrides.at("lead", default: none)
-  if lead != none {
-    let _ = overrides.remove("lead")
-    if "lead-in" not in overrides { overrides.insert("lead-in", lead) }
-    if "lead-out" not in overrides { overrides.insert("lead-out", lead) }
-  }
-
-  let draw(ctx, positions, style) = {
-    let s = style.at("stroke", default: 0.8pt + black)
-    let f = style.at("fill", default: none)
-    let w = style.at("width", default: 0.3)
-    let len = style.at("length", default: 0.7)
-    let li = style.at("lead-in", default: 0.2)
-    let lo = style.at("lead-out", default: 0.2)
-
-    let bottom-y = li
-    let top-y = bottom-y + len
-    let mid-y = (bottom-y + top-y) / 2
-    let out-y = top-y + lo
-
-    if li > 0 { cetz.draw.line((0, 0), (0, bottom-y), stroke: s) }
-    cetz.draw.rect((-w / 2, bottom-y), (w / 2, top-y), stroke: s, fill: f)
-    if lo > 0 { cetz.draw.line((0, top-y), (0, out-y), stroke: s) }
-
-    cetz.draw.anchor("default", (0, 0))
-    cetz.draw.anchor("in", (0, 0))
-    cetz.draw.anchor("south", (0, 0))
-    cetz.draw.anchor("center", (0, mid-y))
-    cetz.draw.anchor("east", (w / 2, mid-y))
-    cetz.draw.anchor("west", (-w / 2, mid-y))
-    // `out` always points at the body's far end (the upper lead when
-    // lead-out > 0, otherwise the top edge of the body). Override the
-    // default `out` set by the symbol() wrapper so it doesn't silently
-    // collide with `in` when the symbol is in single-pole form.
-    let north-y = if lo > 0 { out-y } else { top-y }
-    cetz.draw.anchor("out", (0, north-y))
-    cetz.draw.anchor("north", (0, north-y))
-  }
-
-  symbol(
-    "resistor",
-    name,
-    ..positions,
-    ..overrides,
-    label-dir: 0deg,
-    draw: draw,
-  )
-}
+#let resistor(name, ..args) = axial-symbol(
+  "resistor",
+  name,
+  args,
+  length: style => style.length,
+  sides: style => (east: style.width / 2, west: -style.width / 2),
+  draw: (y, style) => cetz.draw.rect(
+    (-style.width / 2, y),
+    (style.width / 2, y + style.length),
+    stroke: style.stroke,
+    fill: style.fill,
+  ),
+)

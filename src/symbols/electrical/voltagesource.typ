@@ -12,48 +12,25 @@
 
 #import "/src/deps.typ": cetz
 #import "/src/core.typ": symbol
+#import "/src/shapes.typ": compass-anchors, inline-leads, sine-points
 
-// Sample a waveform across the interior of a circle of radius `r`.
-// Returns a list of (x, y) points the caller can pass to a polyline.
-#let _wave(kind, r) = {
-  let half-w = r * 0.65
-  let amp = r * 0.4
-  if kind == "sin" or kind == "ac" {
-    let pts = ()
-    let n = 32
-    for i in range(n + 1) {
-      let t = i / n
-      let x = -half-w + 2 * half-w * t
-      let y = amp * calc.sin(2 * calc.pi * t)
-      pts.push((x, y))
-    }
-    pts
+/// Waveform polyline inside the circle: half-width `w`, amplitude `a`.
+#let _wave(kind, w, a) = {
+  if kind in ("sin", "ac") {
+    sine-points(2 * w, a)
   } else if kind == "tri" {
-    (
-      (-half-w, 0),
-      (-half-w / 2, amp),
-      (0, 0),
-      (half-w / 2, -amp),
-      (half-w, 0),
-    )
+    ((-w, 0), (-w / 2, a), (0, 0), (w / 2, -a), (w, 0))
   } else if kind == "saw" {
-    (
-      (-half-w, -amp),
-      (0, amp),
-      (0, -amp),
-      (half-w, amp),
-    )
+    ((-w, -a), (0, a), (0, -a), (w, a))
   } else if kind == "rect" {
-    (
-      (-half-w, -amp),
-      (-half-w, amp),
-      (0, amp),
-      (0, -amp),
-      (half-w, -amp),
-      (half-w, amp),
-    )
+    ((-w, -a), (-w, a), (0, a), (0, -a), (w, -a), (w, a))
   } else {
-    none
+    assert(
+      false,
+      message: "voltagesource kind must be one of \"dc\", \"ac\", \"sin\", "
+        + "\"tri\", \"saw\", \"rect\"; got "
+        + repr(kind),
+    )
   }
 }
 
@@ -73,67 +50,22 @@
 /// - stroke / fill: standard style overrides.
 /// - label: standard label dict.
 /// -> content
-#let voltagesource(name, ..args) = {
-  let positions = args.pos()
-  let overrides = args.named()
-
-  let draw(ctx, positions, style) = {
-    let s = style.at("stroke", default: 0.8pt + black)
-    let f = style.at("fill", default: none)
-    let r = style.at("radius", default: 0.3)
-    let kind = style.at("kind", default: "dc")
-
-    let x-left = -r
-    let x-right = r
-
-    // Two-node placement: draw leads from each endpoint to the
-    // corresponding circle edge when the user-supplied span is wider
-    // than the body itself. Same heuristic the transformer uses.
-    if positions.len() == 2 {
-      let span = cetz.vector.dist(positions.at(0), positions.at(1))
-      let half = span / 2
-      if half > x-right {
-        let wire-stroke = ctx
-          .style
-          .at("cetz-power", default: (:))
-          .at("wire", default: (:))
-          .at("stroke", default: s)
-        cetz.draw.line((-half, 0), (x-left, 0), stroke: wire-stroke)
-        cetz.draw.line((x-right, 0), (half, 0), stroke: wire-stroke)
+#let voltagesource(name, ..args) = symbol(
+  "voltagesource",
+  name,
+  ..args,
+  label-dir: 90deg,
+  draw: (ctx, positions, style) => {
+    let (r, s) = (style.radius, style.stroke)
+    inline-leads(ctx, positions, r)
+    cetz.draw.circle((0, 0), radius: r, stroke: s, fill: style.fill)
+    if style.kind == "dc" {
+      for (x, sign) in ((-0.45, "+"), (0.45, "−")) {
+        cetz.draw.content((x * r, 0), text(size: r * 24pt, sign))
       }
-    }
-
-    cetz.draw.circle((0, 0), radius: r, stroke: s, fill: f)
-
-    if kind == "dc" {
-      // + on the in side, − on the out side. Sized off the radius so
-      // the markers stay legible across radius overrides.
-      let txt-size = r * 24pt
-      cetz.draw.content((-r * 0.45, 0), text(size: txt-size, "+"))
-      cetz.draw.content((r * 0.45, 0), text(size: txt-size, "−"))
     } else {
-      let pts = _wave(kind, r)
-      if pts != none {
-        cetz.draw.line(..pts, stroke: s)
-      }
+      cetz.draw.line(.._wave(style.kind, 0.65 * r, 0.4 * r), stroke: s)
     }
-
-    cetz.draw.anchor("default", (0, 0))
-    cetz.draw.anchor("center", (0, 0))
-    // All four cardinals sit ON the circle, so wires connect flush; label
-    // clearance comes from the label `distance`, not an anchor offset.
-    cetz.draw.anchor("north", (0, r))
-    cetz.draw.anchor("south", (0, -r))
-    cetz.draw.anchor("east", (r, 0))
-    cetz.draw.anchor("west", (-r, 0))
-  }
-
-  symbol(
-    "voltagesource",
-    name,
-    ..positions,
-    ..overrides,
-    label-dir: 90deg,
-    draw: draw,
-  )
-}
+    compass-anchors(r, r)
+  },
+)

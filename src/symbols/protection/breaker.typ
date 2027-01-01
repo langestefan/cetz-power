@@ -6,6 +6,7 @@
 
 #import "/src/deps.typ": cetz
 #import "/src/core.typ": symbol
+#import "/src/shapes.typ": compass-anchors, inline-leads
 
 /// Circuit breaker. Two-node: pass `in` and `out` and the body sits
 /// at the midpoint with leads to the two endpoints. One-node: pass a
@@ -29,75 +30,26 @@
 /// - fill: box fill (default `none`; ignored for `"cross"`).
 /// - label: standard label dict.
 /// -> content
-#let breaker(name, ..args) = {
-  let positions = args.pos()
-  let overrides = args.named()
-
-  let draw(ctx, positions, style) = {
-    let s = style.at("stroke", default: 0.8pt + black)
-    let f = style.at("fill", default: none)
-    let sz = style.at("size", default: 0.3)
-    let kind = style.at("kind", default: "square")
-
-    if positions.len() > 2 {
-      assert(false, message: "breaker() takes one or two positions")
-    }
-
-    let span = if positions.len() == 2 {
-      cetz.vector.dist(positions.at(0), positions.at(1))
-    } else { 0 }
-    let half = span / 2
-    let half-sz = sz / 2
-
-    let wire-stroke = ctx
-      .style
-      .at("cetz-power", default: (:))
-      .at("wire", default: (:))
-      .at("stroke", default: s)
-
-    if kind == "cross" {
-      // The wire runs straight through the ×: no gap.
-      if half > 0 {
-        cetz.draw.line((-half, 0), (half, 0), stroke: wire-stroke)
-      }
-      let d = half-sz * 0.7071
+#let breaker(name, ..args) = symbol(
+  "breaker",
+  name,
+  ..args,
+  label-dir: 90deg,
+  draw: (ctx, positions, style) => {
+    let (h, s) = (style.size / 2, style.stroke)
+    if style.kind == "cross" {
+      // The × sits on the conductor, which runs straight through.
+      inline-leads(ctx, positions, 0)
+      let d = h * 0.7071
       cetz.draw.line((-d, -d), (d, d), stroke: s)
       cetz.draw.line((-d, d), (d, -d), stroke: s)
     } else {
-      if half > half-sz {
-        cetz.draw.line((-half, 0), (-half-sz, 0), stroke: wire-stroke)
-        cetz.draw.line((half-sz, 0), (half, 0), stroke: wire-stroke)
-      }
-      cetz.draw.rect(
-        (-half-sz, -half-sz),
-        (half-sz, half-sz),
-        stroke: s,
-        fill: f,
-      )
-      // cetz `content` text does not inherit the group rotation, so
-      // the body is upright under any orientation without help.
-      let body = style.at("body", default: none)
-      if body != none {
-        cetz.draw.content(
-          (0, 0),
-          text(size: style.at("body-size", default: 7pt), body),
-        )
+      inline-leads(ctx, positions, h)
+      cetz.draw.rect((-h, -h), (h, h), stroke: s, fill: style.fill)
+      if style.body != none {
+        cetz.draw.content((0, 0), text(size: style.body-size, style.body))
       }
     }
-
-    cetz.draw.anchor("center", (0, 0))
-    cetz.draw.anchor("north", (0, half-sz))
-    cetz.draw.anchor("south", (0, -half-sz))
-    cetz.draw.anchor("east", (half-sz, 0))
-    cetz.draw.anchor("west", (-half-sz, 0))
-  }
-
-  symbol(
-    "breaker",
-    name,
-    ..positions,
-    ..overrides,
-    label-dir: 90deg,
-    draw: draw,
-  )
-}
+    compass-anchors(h, h)
+  },
+)

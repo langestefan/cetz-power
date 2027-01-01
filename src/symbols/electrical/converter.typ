@@ -7,40 +7,26 @@
 
 #import "/src/deps.typ": cetz
 #import "/src/core.typ": symbol
+#import "/src/shapes.typ": compass-anchors, inline-leads, sine-points
 
-// Draw one port glyph centred on `c`, scaled off the box size `sz`.
-// "ac" is a one-period sine; "dc" is the IEC mark — a solid line over
-// a dashed one (the dashes drawn as segments so they scale cleanly).
-#let _port-glyph(tok, c, sz, s) = {
-  let (cx, cy) = c
-  if tok == "ac" {
-    let w = sz * 0.38
-    let amp = sz * 0.075
-    let pts = ()
-    let n = 24
-    for i in range(n + 1) {
-      let t = i / n
-      pts.push((cx - w / 2 + w * t, cy + amp * calc.sin(2 * calc.pi * t)))
-    }
-    cetz.draw.line(..pts, stroke: s)
-  } else {
-    // "dc"
-    let w = sz * 0.32
-    let gap = sz * 0.10
+/// The ≈ (ac) or ⎓ (dc) mark of one port, centred at `c`.
+#let _port-glyph(port, c, size, stroke) = {
+  let (x, y) = c
+  if port == "ac" {
     cetz.draw.line(
-      (cx - w / 2, cy + gap / 2),
-      (cx + w / 2, cy + gap / 2),
-      stroke: s,
+      ..sine-points(size * 0.38, size * 0.075, at: c, samples: 24),
+      stroke: stroke,
     )
-    // Dashed lower line: three dashes with equal gaps (w/5 pitch).
-    let d = w / 5
-    for i in (0, 2, 4) {
-      cetz.draw.line(
-        (cx - w / 2 + i * d, cy - gap / 2),
-        (cx - w / 2 + (i + 1) * d, cy - gap / 2),
-        stroke: s,
-      )
-    }
+  } else {
+    // Solid line over a three-dash line.
+    let (w, gap) = (size * 0.32, size * 0.10)
+    let dash(x0, len, y) = cetz.draw.line(
+      (x0, y),
+      (x0 + len, y),
+      stroke: stroke,
+    )
+    dash(x - w / 2, w, y + gap / 2)
+    for i in (0, 2, 4) { dash(x - w / 2 + i * w / 5, w / 5, y - gap / 2) }
   }
 }
 
@@ -63,66 +49,25 @@
 /// - fill: box fill (default `none`).
 /// - label: standard label dict (default anchor `"south"`).
 /// -> content
-#let converter(name, ..args) = {
-  let positions = args.pos()
-  let overrides = args.named()
-
-  let draw(ctx, positions, style) = {
-    let s = style.at("stroke", default: 0.8pt + black)
-    let f = style.at("fill", default: none)
-    let sz = style.at("size", default: 0.7)
-    let kind = style.at("kind", default: "ac-dc")
-
-    if positions.len() > 2 {
-      assert(false, message: "converter() takes one or two positions")
-    }
-
-    let ports = kind.split("-")
+#let converter(name, ..args) = symbol(
+  "converter",
+  name,
+  ..args,
+  draw: (ctx, positions, style) => {
+    let (sz, s) = (style.size, style.stroke)
+    let h = sz / 2
+    let ports = style.kind.split("-")
     assert(
       ports.len() == 2 and ports.all(p => p in ("ac", "dc")),
       message: "converter kind must be \"<in>-<out>\" with tokens "
         + "\"ac\" or \"dc\" (e.g. \"ac-dc\", \"dc-ac\"), got "
-        + repr(kind),
+        + repr(style.kind),
     )
-
-    let half-sz = sz / 2
-    let span = if positions.len() == 2 {
-      cetz.vector.dist(positions.at(0), positions.at(1))
-    } else { 0 }
-    let half = span / 2
-
-    // Two-node placement: leads from the endpoints to the box edges,
-    // drawn in wire style (same heuristic as breaker / transformer).
-    if half > half-sz {
-      let wire-stroke = ctx
-        .style
-        .at("cetz-power", default: (:))
-        .at("wire", default: (:))
-        .at("stroke", default: s)
-      cetz.draw.line((-half, 0), (-half-sz, 0), stroke: wire-stroke)
-      cetz.draw.line((half-sz, 0), (half, 0), stroke: wire-stroke)
-    }
-
-    cetz.draw.rect(
-      (-half-sz, -half-sz),
-      (half-sz, half-sz),
-      stroke: s,
-      fill: f,
-    )
-    // Diagonal from the lower-left to the upper-right corner: the
-    // upper-left triangle belongs to the `in` port, the lower-right
-    // to the `out` port.
-    cetz.draw.line((-half-sz, -half-sz), (half-sz, half-sz), stroke: s)
-
+    inline-leads(ctx, positions, h)
+    cetz.draw.rect((-h, -h), (h, h), stroke: s, fill: style.fill)
+    cetz.draw.line((-h, -h), (h, h), stroke: s)
     _port-glyph(ports.at(0), (-sz * 0.22, sz * 0.22), sz, s)
     _port-glyph(ports.at(1), (sz * 0.22, -sz * 0.22), sz, s)
-
-    cetz.draw.anchor("center", (0, 0))
-    cetz.draw.anchor("north", (0, half-sz))
-    cetz.draw.anchor("south", (0, -half-sz))
-    cetz.draw.anchor("east", (half-sz, 0))
-    cetz.draw.anchor("west", (-half-sz, 0))
-  }
-
-  symbol("converter", name, ..positions, ..overrides, draw: draw)
-}
+    compass-anchors(h, h)
+  },
+)

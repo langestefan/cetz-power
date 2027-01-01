@@ -6,6 +6,7 @@
 
 #import "/src/deps.typ": cetz
 #import "/src/core.typ": symbol
+#import "/src/shapes.typ": compass-anchors, inline-leads
 
 /// Device block. One-node: pass a single position and the box centres
 /// on it — wire it up via the compass anchors. Two-node: pass `in` and
@@ -27,56 +28,22 @@
 /// - label: standard label dict (default anchor `"south"`) for a
 ///   caption *outside* the box.
 /// -> content
-#let block(name, ..args) = {
-  let positions = args.pos()
-  let overrides = args.named()
-
-  let draw(ctx, positions, style) = {
-    let s = style.at("stroke", default: 0.8pt + black)
-    let f = style.at("fill", default: none)
-    let w = style.at("width", default: 1.15)
-    let h = style.at("height", default: 0.55)
-    let body = style.at("body", default: none)
-    let body-size = style.at("body-size", default: 8pt)
-
-    if positions.len() > 2 {
-      assert(false, message: "block() takes one or two positions")
+#let block(name, ..args) = symbol(
+  "block",
+  name,
+  ..args,
+  draw: (ctx, positions, style) => {
+    let (hw, hh) = (style.width / 2, style.height / 2)
+    inline-leads(ctx, positions, hw)
+    cetz.draw.rect(
+      (-hw, -hh),
+      (hw, hh),
+      stroke: style.stroke,
+      fill: style.fill,
+    )
+    if style.body != none {
+      cetz.draw.content((0, 0), text(size: style.body-size, style.body))
     }
-
-    let hw = w / 2
-    let hh = h / 2
-    let span = if positions.len() == 2 {
-      cetz.vector.dist(positions.at(0), positions.at(1))
-    } else { 0 }
-    let half = span / 2
-
-    // Two-node placement: leads from the endpoints to the box edges,
-    // drawn in wire style (same heuristic as breaker / converter).
-    if half > hw {
-      let wire-stroke = ctx
-        .style
-        .at("cetz-power", default: (:))
-        .at("wire", default: (:))
-        .at("stroke", default: s)
-      cetz.draw.line((-half, 0), (-hw, 0), stroke: wire-stroke)
-      cetz.draw.line((hw, 0), (half, 0), stroke: wire-stroke)
-    }
-
-    cetz.draw.rect((-hw, -hh), (hw, hh), stroke: s, fill: f)
-    if body != none {
-      cetz.draw.content((0, 0), text(size: body-size, body))
-    }
-
-    cetz.draw.anchor("center", (0, 0))
-    cetz.draw.anchor("north", (0, hh))
-    cetz.draw.anchor("south", (0, -hh))
-    cetz.draw.anchor("east", (hw, 0))
-    cetz.draw.anchor("west", (-hw, 0))
-    cetz.draw.anchor("north-west", (-hw, hh))
-    cetz.draw.anchor("north-east", (hw, hh))
-    cetz.draw.anchor("south-west", (-hw, -hh))
-    cetz.draw.anchor("south-east", (hw, -hh))
-  }
-
-  symbol("block", name, ..positions, ..overrides, draw: draw)
-}
+    compass-anchors(hw, hh, corners: true)
+  },
+)

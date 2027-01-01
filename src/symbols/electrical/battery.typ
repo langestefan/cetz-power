@@ -4,7 +4,7 @@
 // and DC auxiliaries.
 
 #import "/src/deps.typ": cetz
-#import "/src/core.typ": symbol
+#import "/src/symbols/electrical/axial.typ": axial-symbol
 
 /// Battery — IEC cell(s). Default form is the symmetric two-pole
 /// battery: a lead from `in` up to the bottom (negative, short) plate,
@@ -33,68 +33,30 @@
 /// - label: standard label dict.
 /// - angle (angle): rotation around the connection point.
 /// -> content
-#let battery(name, ..args) = {
-  let positions = args.pos()
-  let overrides = args.named()
-
-  // `lead:` shorthand — one value for both leads; an individually
-  // passed lead-in / lead-out still wins over it.
-  let lead = overrides.at("lead", default: none)
-  if lead != none {
-    let _ = overrides.remove("lead")
-    if "lead-in" not in overrides { overrides.insert("lead-in", lead) }
-    if "lead-out" not in overrides { overrides.insert("lead-out", lead) }
-  }
-
-  let draw(ctx, positions, style) = {
-    let s = style.at("stroke", default: 0.8pt + black)
-    let lw = style.at("long-width", default: 0.5)
-    let sw = style.at("short-width", default: 0.22)
-    let gap = style.at("gap", default: 0.12)
-    let cgap = style.at("cell-gap", default: 0.18)
-    let li = style.at("lead-in", default: 0.3)
-    let lo = style.at("lead-out", default: 0.3)
-    let cells = style.at("cells", default: 1)
+#let battery(name, ..args) = axial-symbol(
+  "battery",
+  name,
+  args,
+  length: style => {
     assert(
-      type(cells) == int and cells >= 1,
-      message: "battery cells must be an integer >= 1, got " + repr(cells),
+      type(style.cells) == int and style.cells >= 1,
+      message: "battery cells must be an integer >= 1, got "
+        + repr(style.cells),
     )
-
-    // Geometry along +y: negative (short) plate at the bottom of each
-    // cell, positive (long) plate above it.
-    let stack-h = cells * gap + (cells - 1) * cgap
-    let top-y = li + stack-h
-    let out-y = top-y + lo
-    let mid-y = li + stack-h / 2
-
-    if li > 0 {
-      cetz.draw.line((0, 0), (0, li), stroke: s)
-    }
-    for i in range(cells) {
-      let y0 = li + i * (gap + cgap)
-      cetz.draw.line((-sw / 2, y0), (sw / 2, y0), stroke: s)
-      cetz.draw.line((-lw / 2, y0 + gap), (lw / 2, y0 + gap), stroke: s)
-      // Connect consecutive cells with a short internal lead.
-      if i + 1 < cells {
-        cetz.draw.line((0, y0 + gap), (0, y0 + gap + cgap), stroke: s)
+    style.cells * style.gap + (style.cells - 1) * style.cell-gap
+  },
+  sides: style => (east: style.long-width / 2, west: -style.long-width / 2),
+  draw: (y, style) => {
+    let (lw, sw, s) = (style.long-width, style.short-width, style.stroke)
+    for i in range(style.cells) {
+      // Negative (short) plate below the positive (long) one.
+      let lo = y + i * (style.gap + style.cell-gap)
+      let hi = lo + style.gap
+      cetz.draw.line((-sw / 2, lo), (sw / 2, lo), stroke: s)
+      cetz.draw.line((-lw / 2, hi), (lw / 2, hi), stroke: s)
+      if i + 1 < style.cells {
+        cetz.draw.line((0, hi), (0, hi + style.cell-gap), stroke: s)
       }
     }
-    if lo > 0 {
-      cetz.draw.line((0, top-y), (0, out-y), stroke: s)
-    }
-
-    cetz.draw.anchor("default", (0, 0))
-    cetz.draw.anchor("in", (0, 0))
-    cetz.draw.anchor("south", (0, 0))
-    cetz.draw.anchor("center", (0, mid-y))
-    cetz.draw.anchor("east", (lw / 2, mid-y))
-    cetz.draw.anchor("west", (-lw / 2, mid-y))
-    // Same convention as the capacitor: `out`/`north` always point at
-    // the far end of the body so chained wiring works in both forms.
-    let north-y = if lo > 0 { out-y } else { top-y }
-    cetz.draw.anchor("out", (0, north-y))
-    cetz.draw.anchor("north", (0, north-y))
-  }
-
-  symbol("battery", name, ..positions, ..overrides, label-dir: 0deg, draw: draw)
-}
+  },
+)
