@@ -28,7 +28,8 @@
 
 #import "/src/deps.typ": cetz
 #import "/src/core.typ": symbol
-#import "/src/shapes.typ": compass-anchors, inline-leads, solid-paint
+#import "/src/shapes.typ": compass-anchors, inline-leads
+#import "/src/utils.typ": or-auto, solid-paint
 
 // Icon styles per technology: `wind2` is style 2 of `wind`.
 #let _icon-styles = (wind: 3, pv: 3, bess: 2)
@@ -297,16 +298,8 @@
     let hw = (if composite { 1 } else { n }) * cell / 2
     let hh = style.height / 2
 
-    let icon-stroke = if style.icon-stroke == auto {
-      s
-    } else {
-      style.icon-stroke
-    }
-    let icon-fill = if style.icon-fill == auto {
-      solid-paint(s)
-    } else {
-      style.icon-fill
-    }
+    let icon-stroke = or-auto(style.icon-stroke, s)
+    let icon-fill = or-auto(style.icon-fill, solid-paint(s))
     // Overlapping icons hide what is behind them.
     let mask = if style.fill == none { white } else { style.fill }
 

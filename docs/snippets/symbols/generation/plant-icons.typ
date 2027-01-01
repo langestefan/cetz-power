@@ -14,7 +14,7 @@
         k,
         (i * 1.35, r * -1.55),
         kind: k,
-        label: (content: raw(k), anchor: "south", distance: 0.16),
+        label: (content: raw(k), side: "south", distance: 0.16),
       )
     }
   }

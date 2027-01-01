@@ -9,7 +9,7 @@
   bus("b3", (7.2, 0), length: 1.4, angle: 90deg, label: [3])
   external-grid("g", (0.6, 0), angle: 90deg, label: (
     content: align(center)[150 MVA, \ 10 kV],
-    anchor: "north",
+    side: "north",
     distance: 0.25,
   ))
   wire("g.in", "b1.mid")
@@ -28,7 +28,7 @@
     elbow: 0.4,
     fill: flex,
     stroke: flex,
-    label: (content: [flex], anchor: "east"),
+    label: (content: [flex], side: "east"),
   )
   pv-panel("pv", bus-frac("b3", 0.3), elbow: 0.9)
   load("l3", bus-frac("b3", 1 / 6), elbow: 0.4, label: [4 MW])

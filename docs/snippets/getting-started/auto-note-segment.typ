@@ -4,7 +4,7 @@
 #diagram(length: 1.2cm, {
   bus("b1", (0, 0), length: 2, label: [A])
   bus("b2", (5, 0), length: 2, label: [B])
-  bus("b3", (5, -2.5), length: 2, label: (content: [C], anchor: "south"))
+  bus("b3", (5, -2.5), length: 2, label: (content: [C], side: "south"))
 
   // link() taps each bar's interior and routes perpendicular legs —
   // here a U below the collinear bars — and captions the longest leg.

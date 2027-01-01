@@ -54,20 +54,19 @@
     "os",
     (on-x0, box-top),
     (on-x1, box-bot),
-    title: [Onderstation],
-    side: "north",
-    size: 9pt,
-    distance: 0.09,
+    label: (content: [Onderstation], side: "north", size: 9pt, distance: 0.09),
     stroke: dashed,
   )
   area(
     "ss",
     (sc-x0, box-top),
     (sc-x1, box-bot),
-    title: [Schakelstation],
-    side: "north",
-    size: 9pt,
-    distance: 0.09,
+    label: (
+      content: [Schakelstation],
+      side: "north",
+      size: 9pt,
+      distance: 0.09,
+    ),
     stroke: dashed,
   )
 
@@ -85,23 +84,18 @@
     (x-v, forky - 0.35),
     [TS-voeding \ 17.943 MW \ 8.903 Mvar],
     side: "south",
-    text-align: center,
+    align: center,
   )
 
   // TS busbar — green, but as thick as the other bars (a plain `stroke: g`
   // would also reset the thickness to 1pt).
   bus("ts", (x-ts, forky), length: ts-h, angle: 90deg, stroke: 1.8pt + g)
-  note(
-    (x-ts, bus-top + 0.05),
-    [TS \ 52.500 kV],
-    side: "north",
-    text-align: center,
-  )
+  note((x-ts, bus-top + 0.05), [TS \ 52.500 kV], side: "north", align: center)
   note(
     (x-ts + 0.7, forky),
     [17.943 MW \ 8.903 Mvar],
     side: "south",
-    text-align: center,
+    align: center,
     size: 7pt,
   )
   wire("V.east", "ts.mid", stroke: feed + g)
@@ -127,13 +121,13 @@
     (x-osms, bus-top + 0.05),
     [OS-MS \ 10.512 kV],
     side: "north",
-    text-align: center,
+    align: center,
   )
   note(
     (x-osms - 0.7, forky),
     [-17.851 MW \ -6.848 Mvar],
     side: "south",
-    text-align: center,
+    align: center,
     size: 7pt,
   )
   wire("trafo.out", (x-osms, forky), stroke: feed + black)
@@ -144,7 +138,7 @@
     (x-rsms, bus-top + 0.05),
     [RS-MS \ 9.962 kV],
     side: "north",
-    text-align: center,
+    align: center,
   )
   multi-wire("osms", "rsms", count: n, from: band, to: band)
 
@@ -155,7 +149,7 @@
     (x-uit - 0.3, bus-top + 0.05),
     [RS-MS uitgaand \ 9.962 kV],
     side: "north",
-    text-align: center,
+    align: center,
   )
   multi-wire("rsms", "uit", count: 1, from: (kf, kf), to: (kf, kf))
   note(((x-rsms + x-uit) / 2, koppy), [Koppelveld], side: "north")

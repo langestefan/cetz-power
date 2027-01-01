@@ -107,8 +107,7 @@
     box-width: 0.95,
     box-height: 0.5,
     clamp-radius: 0.09,
-    tx-radius: 0.1,
-    tx-distance: 0.1,
+    tx: (radius: 0.1, distance: 0.1),
   )
 
   // LV loads (filled down-arrows).

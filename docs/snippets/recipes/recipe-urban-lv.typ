@@ -131,7 +131,7 @@
       (name: "14", length: 30, device: L),
       (name: "15", length: 25, device: F),
       (name: "16", length: 20, device: L),
-      (name: "20", length: 25, device: PV, side: "south"), // 17-riser above
+      (name: "20", length: 25, device: PV, label: (side: "south")), // 17-riser above
       (name: "21", length: 25, device: F),
       (name: "22", length: 20, device: L),
     ),

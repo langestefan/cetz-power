@@ -27,11 +27,9 @@
     box-height: 0.5,
     box-width: 0.9,
     clamp-radius: 0.1,
-    tx-radius: 0.12,
-    tx-distance: 0.13,
-    tx-stroke: blue,
-    label: [M],
+    body: [M],
     fill: white,
+    tx: (radius: 0.12, distance: 0.13, stroke: blue),
   )
   cetz.draw.line("d.south", (rel: (0, -0.4), to: "d.south"))
 })

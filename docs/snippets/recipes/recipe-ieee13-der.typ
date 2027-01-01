@@ -20,19 +20,19 @@
   let hbar(name, x, y, hl, ..rest) = bus(name, (x - hl, y), (x + hl, y), ..rest)
   let sload(name, p, ..rest) = load(name, p, size: 0.2, lead: 0.12, ..rest)
 
-  hbar("n650", 4.8, 4.2, 0.5, label: (content: [650], anchor: "west"))
-  hbar("n632", 4.8, 2.1, 0.7, label: (content: [632], anchor: "south-west"))
-  hbar("n671", 4.8, 0, 0.7, label: (content: [671], anchor: "south-west"))
-  hbar("n652", 1.9, -2.1, 0.5, label: (content: [652], anchor: "west"))
-  hbar("n680", 4.8, -2.1, 0.5, label: (content: [680], anchor: "west"))
-  vbar("n646", 0, 2.1, label: (content: [646], anchor: "north"))
-  vbar("n645", 2.4, 2.1, label: (content: [645], anchor: "north"))
-  vbar("n633", 7.2, 2.1, label: (content: [633], anchor: "north"))
-  vbar("n634", 9.6, 2.1, label: (content: [634], anchor: "north"))
-  vbar("n611", 0, 0, label: (content: [611], anchor: "north"))
-  vbar("n684", 2.4, 0, label: (content: [684], anchor: "north"))
-  vbar("n692", 7.2, 0, label: (content: [692], anchor: "north"))
-  vbar("n675", 9.6, 0, label: (content: [675], anchor: "north"))
+  hbar("n650", 4.8, 4.2, 0.5, label: (content: [650], side: "west"))
+  hbar("n632", 4.8, 2.1, 0.7, label: (content: [632], side: "south-west"))
+  hbar("n671", 4.8, 0, 0.7, label: (content: [671], side: "south-west"))
+  hbar("n652", 1.9, -2.1, 0.5, label: (content: [652], side: "west"))
+  hbar("n680", 4.8, -2.1, 0.5, label: (content: [680], side: "west"))
+  vbar("n646", 0, 2.1, label: (content: [646], side: "north"))
+  vbar("n645", 2.4, 2.1, label: (content: [645], side: "north"))
+  vbar("n633", 7.2, 2.1, label: (content: [633], side: "north"))
+  vbar("n634", 9.6, 2.1, label: (content: [634], side: "north"))
+  vbar("n611", 0, 0, label: (content: [611], side: "north"))
+  vbar("n684", 2.4, 0, label: (content: [684], side: "north"))
+  vbar("n692", 7.2, 0, label: (content: [692], side: "north"))
+  vbar("n675", 9.6, 0, label: (content: [675], side: "north"))
 
   // ── Substation and trunk ────────────────────────────────────────
   external-grid("src", "n650.mid", size: 0.8)
@@ -43,7 +43,7 @@
     radius: 0.22,
     distance: 0.22,
     oltc: true,
-    label: (content: [Reg.], anchor: "east", distance: 0.18),
+    label: (content: [Reg.], side: "east", distance: 0.18),
   )
   wire("n632.mid", "n671.mid")
   wire("n671.mid", "n680.mid")
@@ -60,7 +60,7 @@
     (9.6, 2.1),
     radius: 0.2,
     distance: 0.18,
-    label: (content: [XFM-1], anchor: "north", distance: 0.16),
+    label: (content: [XFM-1], side: "north", distance: 0.16),
   )
   wire((0, 0), (2.4, 0)) // 611 – 684
   elbow((2.4, 0.25), bus-frac("n671", 0.25)) // 684 – 671
@@ -87,7 +87,7 @@
     "wind",
     (-1.75, 2.3),
     kind: "wind3",
-    label: (content: [Wind park], anchor: "north", distance: 0.16),
+    label: (content: [Wind park], side: "north", distance: 0.16),
   )
   wire((-1.2, 2.3), "wind.east")
 
@@ -97,7 +97,7 @@
     "der634",
     (10.75, 2.3),
     kind: "pv-bess2",
-    label: (content: [PV + BESS], anchor: "south", distance: 0.16),
+    label: (content: [PV + BESS], side: "south", distance: 0.16),
   )
 
   // Battery east of 675.
@@ -106,7 +106,7 @@
     "bess",
     (11.35, 0.25),
     kind: "bess2",
-    label: (content: [BESS], anchor: "south", distance: 0.16),
+    label: (content: [BESS], side: "south", distance: 0.16),
   )
   wire((10.8, 0.25), "bess.west")
 
@@ -116,7 +116,7 @@
     "pvpark",
     (4.8, -3.75),
     kind: "pv3",
-    label: (content: [PV park], anchor: "south", distance: 0.16),
+    label: (content: [PV park], side: "south", distance: 0.16),
   )
   wire((4.8, -3.3), "pvpark.north")
 })

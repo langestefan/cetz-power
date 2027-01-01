@@ -9,8 +9,7 @@
   flow-arrow(
     (1.4, -0.25),
     (0, -0.25),
-    label: [$Q_2$],
-    side: "south",
+    label: (content: [$Q_2$], side: "south"),
     stroke: (paint: black, thickness: 0.8pt, dash: "dashed"),
   )
 })

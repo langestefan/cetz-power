@@ -16,14 +16,14 @@
       left,
       side: "south-west",
       distance: 0.10,
-      text-align: center,
+      align: center,
     )
     note(
       name + ".south-east",
       right,
       side: "south-east",
       distance: 0.10,
-      text-align: center,
+      align: center,
     )
   }
 
@@ -61,7 +61,7 @@
   // Mastvoet — taller bus, base aligned with the others, top extends up.
   bus("b3", (7.5, 0.4), length: 2.0, angle: 90deg, label: (
     content: align(center)[Mastvoet \ 0,928 kV],
-    anchor: "north",
+    side: "north",
     distance: 0.15,
   ))
   note(
@@ -69,7 +69,7 @@
     [2,735 MW \ 0,226 MVAr],
     side: "south-west",
     distance: 0.10,
-    text-align: center,
+    align: center,
   )
 
   // Q-compensatie: shunt capacitor to the right of mastvoet
@@ -82,7 +82,7 @@
     label: (
       content: align(center)[Q-compensatie \ 0,000 MW \ 1,402 MVAr],
       // pinned: the auto side (below) is taken by the Qnom note
-      anchor: "north",
+      side: "north",
     ),
   )
   wire(cap-tap, "c1.in")
@@ -96,7 +96,7 @@
   // Gondel — small bus aligned with the lower part of mastvoet.
   bus("b4", (10.5, -0.3), length: 0.6, angle: 90deg, label: (
     content: align(center)[Gondel \ 0,934 kV],
-    anchor: "north",
+    side: "north",
     distance: 0.15,
   ))
   // Mastvoet (b3, length 2.0) is taller than Gondel (b4, length 0.6); the
@@ -107,7 +107,7 @@
   // Asynchrone generator on the far right (image labels it "A").
   machine("M2", (12.5, -0.3), "A", label: (
     content: align(center)[Asynchrone generator \ 2,760 MW \ -1,163 MVAr],
-    anchor: "north",
+    side: "north",
     distance: 0.20,
   ))
   wire("b4.mid", "M2.west")

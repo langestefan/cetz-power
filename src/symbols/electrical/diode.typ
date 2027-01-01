@@ -5,6 +5,7 @@
 // upper lead and the `out` anchor.
 
 #import "/src/deps.typ": cetz
+#import "/src/utils.typ": or-auto
 #import "/src/symbols/electrical/axial.typ": axial-symbol
 
 /// Diode — anode-to-cathode triangle with a cathode bar.
@@ -42,7 +43,7 @@
   sides: style => (east: style.width / 2, west: -style.width / 2, at: 0),
   draw: (y, style) => {
     let (hw, tip) = (style.width / 2, y + style.height)
-    let hb = style.at("bar-width", default: style.width) / 2
+    let hb = or-auto(style.bar-width, style.width) / 2
     cetz.draw.line(
       (-hw, y),
       (hw, y),

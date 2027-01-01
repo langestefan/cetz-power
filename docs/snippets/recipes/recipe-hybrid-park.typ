@@ -24,13 +24,10 @@
   }
 
   // Backdrop for the plant bays.
-  area(
-    "park",
-    (0.8, 0.7),
-    (6.25, 3.95),
-    title: [Hybrid park],
+  area("park", (0.8, 0.7), (6.25, 3.95), label: (
+    content: [Hybrid park],
     side: "south-west",
-  )
+  ))
 
   // ── Grid infeed with metering ───────────────────────────────────
   external-grid("grid", (3.5, 5.8), size: 0.8)
@@ -45,7 +42,7 @@
   )
   wire((3.5, 4.75), (3.5, 4.1))
   ct("ct1", (3.5, 4.45), angle: 90deg)
-  flow-arrow((2.7, 4.6), (2.7, 5.4), label: [$P , Q$], side: "west")
+  flow-arrow((2.7, 4.6), (2.7, 5.4), label: (content: [$P , Q$], side: "west"))
 
   // ── Plant bays at equidistant taps ──────────────────────────────
   // (drawn before the bus so the bar covers the lead roots)
@@ -59,7 +56,7 @@
       "p-" + k,
       (x, 1.9),
       kind: k,
-      label: (content: cap, anchor: "south", distance: 0.12),
+      label: (content: cap, side: "south", distance: 0.12),
     )
   }
   let tx(x) = transformer(
@@ -98,7 +95,7 @@
   note((0.55, 4.75), [NOP], side: "west", size: 6pt)
 
   // ── Collector bus (drawn last: it covers the lead roots) ────────
-  bus("mv", (1.0, 4.1), (8.0, 4.1), label: (content: [10 kV], anchor: "west"))
+  bus("mv", (1.0, 4.1), (8.0, 4.1), label: (content: [10 kV], side: "west"))
 
   // ── Park controller: measurement in, battery dispatch out ───────
   block(

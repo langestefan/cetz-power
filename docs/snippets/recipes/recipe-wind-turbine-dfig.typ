@@ -33,14 +33,14 @@
       left,
       side: "south-west",
       distance: 0.10,
-      text-align: center,
+      align: center,
     )
     note(
       name + ".south-east",
       right,
       side: "south-east",
       distance: 0.10,
-      text-align: center,
+      align: center,
     )
   }
 
@@ -73,7 +73,7 @@
     (rel: (d-tx, 0), to: "b2.mid"),
     lv-angle: 90deg,
     tv-angle: -90deg,
-    label: (content: [23 / 0,96 / 0,69 kV], anchor: "east", distance: 0.3),
+    label: (content: [23 / 0,96 / 0,69 kV], side: "east", distance: 0.3),
   )
   wire("b2.mid", "t.hv")
 
@@ -98,7 +98,7 @@
     (rel: (-d-mast / 2, 0), to: "b3.mid"),
     [2,463 MW \ 0,458 Mvar],
     side: "north",
-    text-align: center,
+    align: center,
   )
 
   // ── Lower branch: rotor (Mastvoet → Gondel cable box) ──────────
@@ -107,7 +107,7 @@
     (rel: (d-mast, -by), to: "t.center"),
     length: blen,
     angle: 90deg,
-    label: (content: align(center)[Mastvoet \ 0,717 kV], anchor: "south"),
+    label: (content: align(center)[Mastvoet \ 0,717 kV], side: "south"),
   )
   elbow("t.tv", "b4.mid", corner: "v")
   bus(
@@ -115,14 +115,14 @@
     (rel: (d-gond, 0), to: "b4.mid"),
     length: blen,
     angle: 90deg,
-    label: (content: align(center)[Gondel \ 0,718 kV], anchor: "north"),
+    label: (content: align(center)[Gondel \ 0,718 kV], side: "north"),
   )
   multi-wire("b4", "b6", count: 2, from: (0, 1), to: (0, 1))
   note(
     (rel: (-d-mast / 2, 0), to: "b4.mid"),
     [0,500 MW \ 0,000 Mvar],
     side: "south",
-    text-align: center,
+    align: center,
   )
 
   // ── Converter (rotor path) ─────────────────────────────────────
@@ -132,9 +132,7 @@
     "conv",
     (rel: (d-conv, -ch / 2), to: "b6.mid"),
     (rel: (d-conv + cw, ch / 2), to: "b6.mid"),
-    title: [Converter],
-    side: "north",
-    distance: 0.1,
+    label: (content: [Converter], side: "north", distance: 0.1),
     stroke: dashed,
   )
 
@@ -154,14 +152,14 @@
     (rel: (0.6, -0.1), to: "b6.mid"),
     [-0,500 MW \ 0,000 Mvar],
     side: "south",
-    text-align: center,
+    align: center,
   )
 
   // ── Generator (stator path) ────────────────────────────────────
   // Horizontally over the converter centre, vertically on the stator bus.
   machine("G2", ("conv.center", "|-", "b5.mid"), "G", label: (
     content: align(center)[2,500 MW \ 0,467 Mvar],
-    anchor: "north",
+    side: "north",
     distance: 0.2,
   ))
   wire("b5.mid", "G2.west")

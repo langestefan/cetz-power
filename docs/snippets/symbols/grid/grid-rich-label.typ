@@ -19,7 +19,7 @@
         $S_"sc" = 500 "MVA"$ \
         $X slash R = 10$
       ],
-      anchor: "north",
+      side: "north",
       distance: 0.25,
     ),
   )

@@ -1,178 +1,185 @@
-// Bus-to-bus connector with automatic interior taps and perpendicular
-// routing — the "L-bend" the design rules demand, so a conductor can
-// never land on a bar's tip.
+// Bus connections with automatic taps and perpendicular routing, so that a
+// conductor can never land on a bar's tip or meet it at an angle.
 
 #import "/src/deps.typ": cetz
 #import "/src/symbols/grid/wire.typ": wire
-#import "note.typ": note
+#import "/src/utils.typ": or-auto
 
-#let (add, sub, scale, dot, lerp, dist) = (
+#let (add, sub, scale, dot, lerp) = (
   cetz.vector.add,
   cetz.vector.sub,
   cetz.vector.scale,
   cetz.vector.dot,
   cetz.vector.lerp,
-  cetz.vector.dist,
 )
 
-/// Connect two buses the way the design rules demand: each end taps
-/// the bar's *interior* (never a tip) and leaves it *perpendicular*.
-/// The route between the taps follows from the bars' geometry:
+#let _compass = (
+  north: (0, 1, 0),
+  south: (0, -1, 0),
+  east: (1, 0, 0),
+  west: (-1, 0, 0),
+)
+
+/// A bar as its start point, length, unit vector and unit normal.
+#let _bar(start, end) = {
+  let v = sub(end, start)
+  let u = cetz.vector.norm(v)
+  (at: start, len: cetz.vector.len(v), u: u, n: (-u.at(1), u.at(0), 0))
+}
+
+/// The point at fraction `t` of a bar.
+#let _tap(bar, t) = add(bar.at, scale(bar.u, t * bar.len))
+
+/// Where `p` projects onto the bar, as a fraction of its length.
+#let _opposite(bar, p) = dot(sub(p, bar.at), bar.u) / bar.len
+
+/// Is a tap at fraction `t` comfortably inside the bar?
+#let _interior(t) = t > 0.1 and t < 0.9
+
+/// Unit normal of `bar` on the requested side; `auto` prefers south, then east.
+#let _side-normal(bar, side) = {
+  let flip(d) = {
+    let along = dot(bar.n, d)
+    assert(
+      calc.abs(along) > 1e-6,
+      message: "link(): side " + repr(side) + " is parallel to the bars",
+    )
+    if along > 0 { bar.n } else { scale(bar.n, -1) }
+  }
+  if side != auto {
+    flip(_compass.at(side))
+  } else if (
+    calc.abs(bar.n.at(1)) > 1e-6
+  ) {
+    flip(_compass.south)
+  } else {
+    flip(_compass.east)
+  }
+}
+
+/// Route between two bars.
+#let _bar-to-bar(a, b, from, to, side, clearance, jog) = {
+  let p = _tap(a, or-auto(from, 0.5))
+  let q = _tap(b, or-auto(to, 0.5))
+
+  let sin = a.u.at(0) * b.u.at(1) - a.u.at(1) * b.u.at(0)
+  if calc.abs(sin) > 0.02 {
+    // L: the corner is where the two perpendiculars meet.
+    assert(
+      jog == auto,
+      message: "link(): `jog:` needs parallel bars or a point; the corner "
+        + "between two perpendicular bars follows from `from:` and `to:`",
+    )
+    return (p, add(p, scale(a.n, dot(sub(q, p), b.u) / dot(a.n, b.u))), q)
+  }
+
+  let gap = dot(sub(b.at, p), a.n)
+  if calc.abs(gap) < 1e-6 {
+    // Collinear bars: U around them.
+    let n = _side-normal(a, side)
+    let out = scale(n, clearance)
+    return (p, add(p, out), add(q, out), q)
+  }
+
+  // Facing bars: straight across, moving whichever tap is free.
+  let t = _opposite(b, p)
+  if to == auto and _interior(t) { return (p, _tap(b, t)) }
+  let t = _opposite(a, q)
+  if from == auto and _interior(t) { return (_tap(a, t), q) }
+
+  // Offset bars: Z.
+  let d = if jog == auto { gap / 2 } else if gap < 0 { -jog } else { jog }
+  (p, add(p, scale(a.n, d)), add(q, scale(a.n, d - gap)), q)
+}
+
+/// Route from a bar to a free point.
+#let _bar-to-point(a, q, from, jog) = {
+  let t = _opposite(a, q)
+  if from == auto and _interior(t) { return (_tap(a, t), q) }
+  // Out of range: leave near the closer end of the bar.
+  let from = or-auto(from, if t < 0.5 { 0.15 } else { 0.85 })
+  let p = _tap(a, from)
+  let gap = dot(sub(q, p), a.n)
+  if jog == auto { return (p, add(p, scale(a.n, gap)), q) }
+  let d = if gap < 0 { -jog } else { jog }
+  (p, add(p, scale(a.n, d)), add(q, scale(a.n, d - gap)), q)
+}
+
+/// Connect two buses, or a bus and a point, the way the design rules demand:
+/// every conductor taps the bar's interior and leaves it perpendicularly.
 ///
-/// - perpendicular bars → an L (one corner);
-/// - parallel bars facing each other → a straight perpendicular
-///   conductor (the `to:` tap aligns itself with `from:`);
-/// - parallel bars offset along their axis → a Z (perpendicular leg,
-///   parallel run halfway between the bars, perpendicular leg);
-/// - collinear bars (side by side on one line) → a U around them, on
-///   the `side:` of the bars, `clearance` past them.
+/// ```typst
+/// link("b1", "b2")                                // route follows geometry
+/// link("b1", "t1.in", from: 0.2, label: [cable])  // bus to an anchor
+/// link("b1", "b2", from: 0.8, jog: 0.3)           // turn close to b1
+/// ```
 ///
-/// `label:` captions the route's longest leg via the segment form of
-/// `note()` — free side and upright rotation are automatic.
+/// A name without a dot (`"b1"`) is a bus; anything else is a point. At least
+/// one end must be a bus. The route between two buses:
 ///
-/// Both buses must already be drawn (their anchors are resolved when
-/// the link draws).
+/// - facing each other: straight;
+/// - perpendicular to each other: an L;
+/// - parallel but offset: a Z, turning halfway or `jog` away from `a`;
+/// - on one line: a U around them on `side`, `clearance` away.
 ///
-/// - a (str): name of the bus the link starts on.
-/// - b (str): name of the bus it ends on.
-/// - from (float): tap fraction along `a` (0..1). Default `0.5`.
-/// - to (float | auto): tap fraction along `b`. `auto` (default) puts
-///   the tap opposite `from:` when the bars face each other, else at
-///   the bar's centre.
-/// - side (str | auto): for the collinear U — which side of the bars
-///   the run passes on (`"north"`/`"south"`/`"east"`/`"west"`).
-///   `auto` prefers below horizontal bars and east of vertical ones.
-/// - clearance (float): perpendicular distance of the U run past the
-///   bars. Default `0.5`.
-/// - label (content | none): caption for the longest leg.
-/// - label-side (str | auto): side the caption sits on (see `note()`).
-/// - label-distance (float): caption gap. Default `0.15`.
-/// - label-size (length): caption font size. Default `7pt`.
-/// - kind (str): `"line"` (default) or `"cable"` — as on `wire()`.
-/// - stroke: stroke override, as on `wire()`.
+/// From a bus to a point: straight when the point is opposite the bar's
+/// interior, otherwise an L, or a Z that also arrives perpendicularly with
+/// `jog:`.
+///
+/// - a, b (str | coordinate): the ends. Buses must already be drawn.
+/// - from, to (float | auto): tap on `a` and `b` as a fraction of the bar.
+///   `auto` picks the point opposite the other end, or the centre.
+/// - jog (float | auto): distance from the first bus at which a Z turns. Give
+///   neighbouring links different values to keep their runs apart.
+/// - side (str | auto): side of the U; by default south of horizontal and east
+///   of vertical bars.
+/// - clearance (float): distance of the U from the bars.
+/// - ..style: `kind`, `stroke`, `label`, `ticks`, as on `wire()`.
 /// -> content
 #let link(
   a,
   b,
-  from: 0.5,
+  from: auto,
   to: auto,
+  jog: auto,
   side: auto,
   clearance: 0.5,
-  label: none,
-  label-side: auto,
-  label-distance: 0.15,
-  label-size: 7pt,
-  kind: "line",
-  stroke: auto,
+  ..style,
 ) = {
+  let is-bus(x) = type(x) == str and "." not in x
   assert(
-    type(a) == str and type(b) == str,
-    message: "link() connects two *named* buses — pass their names",
+    is-bus(a) or is-bus(b),
+    message: "link() needs a bus at one end at least; between two points use "
+      + "wire() or elbow()",
   )
+  let fail-tap(arg, x) = assert(
+    false,
+    message: "link(): `"
+      + arg
+      + ":` is a fraction of a bus, but "
+      + repr(x)
+      + " is a point",
+  )
+  if not is-bus(a) and from != auto { fail-tap("from", a) }
+  if not is-bus(b) and to != auto { fail-tap("to", b) }
+
   cetz.draw.get-ctx(ctx => {
-    let (_ctx, a0, a1, b0, b1) = cetz.coordinate.resolve(
-      ctx,
-      a + ".start",
-      a + ".end",
-      b + ".start",
-      b + ".end",
-    )
-    let va = sub(a1, a0)
-    let vb = sub(b1, b0)
-    let (la, lb) = (dist(a0, a1), dist(b0, b1))
-    let u1 = scale(va, 1 / la)
-    let u2 = scale(vb, 1 / lb)
-    let cross = u1.at(0) * u2.at(1) - u1.at(1) * u2.at(0)
-    let t1 = lerp(a0, a1, from)
-    let p1 = (-u1.at(1), u1.at(0), 0)
-
-    let pts = if calc.abs(cross) > 0.02 {
-      // Non-parallel bars: leave each along its own perpendicular; the
-      // corner is where the two perpendicular lines meet.
-      let t2 = lerp(b0, b1, if to == auto { 0.5 } else { to })
-      let p2 = (-u2.at(1), u2.at(0), 0)
-      let d = sub(t2, t1)
-      let det = -p1.at(0) * p2.at(1) + p2.at(0) * p1.at(1)
-      let s = (-d.at(0) * p2.at(1) + p2.at(0) * d.at(1)) / det
-      (t1, add(t1, scale(p1, s)), t2)
+    let resolve(..c) = cetz.coordinate.resolve(ctx, ..c).slice(1)
+    let end(x) = if is-bus(x) {
+      _bar(..resolve(x + ".start", x + ".end"))
     } else {
-      // Parallel bars: `d` is the perpendicular offset between them.
-      let d = dot(sub(b0, t1), p1)
-      let foot = add(t1, scale(p1, d))
-      let foot-frac = dot(sub(foot, b0), u2) / lb
-      if (
-        to == auto
-          and calc.abs(d) > 1e-6
-          and foot-frac > 0.1
-          and (
-            foot-frac < 0.9
-          )
-      ) {
-        // Facing: a single straight perpendicular conductor, landing
-        // on b's interior opposite the `from` tap.
-        (t1, foot)
+      resolve(x).first()
+    }
+    let (ea, eb) = (end(a), end(b))
+    wire(
+      ..if is-bus(a) and is-bus(b) {
+        _bar-to-bar(ea, eb, from, to, side, clearance, jog)
+      } else if is-bus(a) {
+        _bar-to-point(ea, eb, from, jog)
       } else {
-        let t2 = lerp(b0, b1, if to == auto { 0.5 } else { to })
-        if calc.abs(d) > 1e-6 {
-          // Offset bars: Z — perpendicular out to the halfway plane,
-          // along it, perpendicular into the other bar.
-          let m1 = add(t1, scale(p1, d / 2))
-          let m2 = add(t2, scale(p1, -d / 2))
-          (t1, m1, m2, t2)
-        } else {
-          // Collinear bars: U around them on the chosen side.
-          let q = if side == auto {
-            // below horizontal bars; east of vertical ones
-            if p1.at(1) < -1e-6 {
-              p1
-            } else if p1.at(1) > 1e-6 {
-              scale(p1, -1)
-            } else if p1.at(0) > 0 {
-              p1
-            } else {
-              scale(p1, -1)
-            }
-          } else {
-            let dir = (
-              north: (0, 1, 0),
-              south: (0, -1, 0),
-              east: (1, 0, 0),
-              west: (-1, 0, 0),
-            ).at(side)
-            let along = dot(p1, dir)
-            assert(
-              calc.abs(along) > 1e-6,
-              message: "link() side " + repr(side) + " is parallel to the bars",
-            )
-            if along > 0 { p1 } else { scale(p1, -1) }
-          }
-          let run = calc.max(dot(t1, q), dot(t2, q)) + clearance
-          let m1 = add(t1, scale(q, run - dot(t1, q)))
-          let m2 = add(t2, scale(q, run - dot(t2, q)))
-          (t1, m1, m2, t2)
-        }
-      }
-    }
-
-    wire(..pts, kind: kind, stroke: stroke)
-
-    if label != none {
-      // Caption the longest leg; note's segment form supplies the
-      // free side and upright rotation.
-      let best = (0, none)
-      for i in range(pts.len() - 1) {
-        let l = dist(pts.at(i), pts.at(i + 1))
-        if l > best.at(0) { best = (l, i) }
-      }
-      let i = best.at(1)
-      note(
-        pts.at(i),
-        pts.at(i + 1),
-        label,
-        side: label-side,
-        distance: label-distance,
-        size: label-size,
-      )
-    }
+        _bar-to-point(eb, ea, to, jog).rev()
+      },
+      ..style,
+    )
   })
 }

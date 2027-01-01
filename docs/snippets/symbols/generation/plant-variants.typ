@@ -17,7 +17,7 @@
         (x + w / 2, y),
         kind: k,
         variant: v,
-        label: (content: raw(id), anchor: "south", distance: 0.16),
+        label: (content: raw(id), side: "south", distance: 0.16),
       )
       x += w + 0.65
     }

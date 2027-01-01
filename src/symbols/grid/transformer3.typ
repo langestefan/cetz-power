@@ -12,6 +12,7 @@
 
 #import "/src/deps.typ": cetz
 #import "/src/core.typ": symbol
+#import "/src/utils.typ": or-auto
 #import "/src/symbols/grid/winding-mark.typ": vector-marks, winding-spacing
 
 /// Three-winding transformer (trefoil of three overlapping circles).
@@ -85,8 +86,8 @@
       (
         w
           + (
-            stroke: style.at(w.key + "-stroke", default: style.stroke),
-            fill: style.at(w.key + "-fill", default: style.fill),
+            stroke: or-auto(style.at(w.key + "-stroke"), style.stroke),
+            fill: or-auto(style.at(w.key + "-fill"), style.fill),
             edge: out(r),
             terminal: out(r + style.lead),
           )

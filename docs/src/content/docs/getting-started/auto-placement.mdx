@@ -142,7 +142,7 @@ whole layout:
 ## Tweaking it
 
 - **Per call** — pass any label-dict key:
-  `label: (content: [T₁], anchor: "south", distance: 0.3, upright: true)`.
+  `label: (content: [T₁], side: "south", distance: 0.3, upright: true)`.
 - **Per family** — set a family default once for the canvas:
 
   ```typst
@@ -168,14 +168,14 @@ whole layout:
 Every automatic choice yields to an explicit one:
 
 - **A fixed label side** — pass `anchor:` in the label dict:
-  `label: (content: [T₁], anchor: "north")`. Per family or globally,
+  `label: (content: [T₁], side: "north")`. Per family or globally,
   set it once:
 
   ```typst
   // Every transformer label north again:
-  cetz.draw.set-style(cetz-power: (transformer: (label: (anchor: "north"))))
+  cetz.draw.set-style(cetz-power: (transformer: (label: (side: "north"))))
   // Everything back to the old fixed default:
-  cetz.draw.set-style(cetz-power: (label: (anchor: "north")))
+  cetz.draw.set-style(cetz-power: (label: (side: "north")))
   ```
 
   A `set-style` takes effect for everything drawn after it:

@@ -14,6 +14,6 @@
       (label: [N3], load: [10 A]),
     ),
     currents: ([30 A], [20 A], [10 A], none),
-    line-stroke: 1.6pt + blue,
+    stroke: 1.6pt + blue,
   )
 })

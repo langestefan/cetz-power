@@ -9,7 +9,7 @@
 // Labelled, on both sides.
 #test({
   flow-arrow((0, 0), (1.2, 0), label: [$Q_1$])
-  flow-arrow((1.2, -0.5), (0, -0.5), label: [$Q_2$], side: "south")
+  flow-arrow((1.2, -0.5), (0, -0.5), label: (content: [$Q_2$], side: "south"))
 })
 
 // Dashed line — the arrowhead must stay solid.

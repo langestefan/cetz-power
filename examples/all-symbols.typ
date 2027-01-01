@@ -86,7 +86,7 @@
 
 #diagram({
   bus("b1", (0, 0), (2, 0), label: [B1])
-  bus("b2", (4, -1.5), (6, -1.5), label: (content: [B2], anchor: "south"))
+  bus("b2", (4, -1.5), (6, -1.5), label: (content: [B2], side: "south"))
   link("b1", "b2", label: [10 km])
   phase-ticks((1, -0.5), angle: -90deg)
   flow-arrow((4.4, -0.5), (5.6, -0.5), label: [P])

@@ -59,10 +59,10 @@
   // ── Buses ───────────────────────────────────────────────────────
   bus("hv", (-2.4, hv-y), (2.4, hv-y), label: (
     content: [132 kV],
-    anchor: "west",
+    side: "west",
   ))
   bus("lv", (-4.4, lv-y), (4.4, lv-y), label: (
     content: [11 kV],
-    anchor: "west",
+    side: "west",
   ))
 })

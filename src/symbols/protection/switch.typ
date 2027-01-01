@@ -10,6 +10,7 @@
 
 #import "/src/deps.typ": cetz
 #import "/src/core.typ": symbol
+#import "/src/utils.typ": solid-paint
 #import "/src/shapes.typ": inline-leads
 
 /// Switch / disconnector. Two-node: pass `in` and `out` and the
@@ -53,7 +54,7 @@
           pin,
           radius: style.pivot-radius,
           stroke: none,
-          fill: black,
+          fill: solid-paint(s),
         )
       }
     }

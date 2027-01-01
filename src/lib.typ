@@ -1,15 +1,14 @@
 // cetz-power — a Typst package for drawing power-system single-line diagrams.
 //
-// A thin wrapper around CeTZ. Current scope is intentionally minimal:
-// buses, wires, the external-grid symbol, two-winding transformers, and
-// the generic load arrow.
+// A thin wrapper around CeTZ: symbols with named anchors, buses, wires that
+// route themselves, and helpers for the coordinates in between.
 //
 //     #import "@preview/cetz-power:0.1.1": *
 //     #diagram({
-//       bus("b1", (0, 0), length: 1.4, angle: 90deg, label: [1])
-//       external-grid("g", (-1, 0), angle: 90deg)
+//       bus("b1", (0, 0), length: 2, label: [10 kV])
+//       external-grid("g", shift("b1.mid", y: 1))
 //       wire("g.in", "b1.mid")
-//       load("ld", bus-frac("b1", 1/6), elbow: 0.4)
+//       load("ld", bus-frac("b1", 0.8), on: "b1")
 //     })
 
 // External dependency (re-exported so users can reach CeTZ if they need to).
@@ -26,16 +25,10 @@
 
 // ── Symbols ──────────────────────────────────────────────────────────────
 //
-// Organised into four families that mirror the docs sidebar and the
-// `src/symbols/<family>/` directory layout:
-//
-//   * grid        — network infrastructure (buses, wires, grids, transformers)
-//   * generation  — sources (machines like V/G/M/A, PV panels)
-//   * loads       — energy consumers (the generic load arrow, factory, EV charger)
-//   * electrical  — passive components (capacitors, …)
+// One directory per family under `src/symbols/`, one file per symbol.
 
 // Grid
-#import "symbols/grid/bus.typ": bus, bus-frac
+#import "symbols/grid/bus.typ": bus
 #import "symbols/grid/wire.typ": elbow, wire
 #import "symbols/grid/junction.typ": junction
 #import "symbols/grid/external-grid.typ": external-grid
@@ -84,6 +77,10 @@
 #import "symbols/winding/wye.typ": wye
 #import "symbols/winding/zigzag.typ": zigzag
 
+// ── Coordinates ─────────────────────────────────────────────────────────
+
+#import "coords.typ": bus-at, bus-frac, bus-taps, cross, mirror, shift, spread
+
 // ── Composition helpers ─────────────────────────────────────────────────
 
 #import "helpers/area.typ": area
@@ -95,4 +92,5 @@
 #import "helpers/bus-run.typ": bus-run
 #import "helpers/dali.typ": dali
 #import "helpers/link.typ": link
+#import "helpers/series.typ": series
 #import "helpers/pixel-map.typ": pixel-map

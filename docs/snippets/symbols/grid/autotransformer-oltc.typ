@@ -6,7 +6,7 @@
   bus("hv", (0, 1.1), length: 1.6, label: [380 kV])
   bus("lv", (0, -1.1), length: 1.6, label: (
     content: [220 kV],
-    anchor: "south",
+    side: "south",
   ))
   autotransformer("t", (0, 1.1), (0, -1.1), oltc: true)
 })

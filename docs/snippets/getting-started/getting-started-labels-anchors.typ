@@ -5,10 +5,10 @@
   // Default — the automatic free side (north beside a horizontal run).
   transformer("t1", (0, 0), (2, 0), label: [default])
 
-  // anchor: "south" puts the text below the symbol.
+  // side: "south" puts the text below the symbol.
   transformer("t2", (0, -1.4), (2, -1.4), label: (
     content: [south],
-    anchor: "south",
+    side: "south",
   ))
 
   // distance: widens the gap between the symbol and the text.
@@ -17,10 +17,7 @@
     distance: 0.6,
   ))
 
-  // anchor on a non-compass name (transformer's primary anchor).
-  transformer("t4", (4, -1.4), (6, -1.4), label: (
-    content: [primary],
-    anchor: "primary",
-    align: "east",
-  ))
+  // A named anchor of the symbol is captioned with note().
+  transformer("t4", (4, -1.4), (6, -1.4))
+  note("t4.primary", [primary], side: "south-west", size: 8pt)
 })

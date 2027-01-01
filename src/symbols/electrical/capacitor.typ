@@ -11,6 +11,7 @@
 // lead and the `out` anchor.
 
 #import "/src/deps.typ": cetz
+#import "/src/utils.typ": or-auto
 #import "/src/symbols/electrical/axial.typ": axial-symbol
 
 /// Capacitor — two parallel plates with a lead at each end (the
@@ -51,7 +52,7 @@
   sides: style => (east: style.plate-width / 2, west: -style.plate-width / 2),
   draw: (y, style) => {
     let hw = style.plate-width / 2
-    let stroke = style.at("plate-stroke", default: style.stroke)
+    let stroke = or-auto(style.plate-stroke, style.stroke)
     for y in (y, y + style.plate-gap) {
       cetz.draw.line((-hw, y), (hw, y), stroke: stroke)
     }

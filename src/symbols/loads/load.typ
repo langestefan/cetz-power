@@ -3,6 +3,7 @@
 #import "/src/deps.typ": cetz
 #import "/src/drop.typ": drop-symbol
 #import "/src/shapes.typ": compass-anchors
+#import "/src/utils.typ": or-auto, solid-paint
 
 /// Generic load — filled arrow pointing away from the connection point.
 ///
@@ -29,7 +30,7 @@
       tip,
       close: true,
       stroke: style.stroke,
-      fill: style.fill,
+      fill: or-auto(style.fill, solid-paint(style.stroke)),
     )
     compass-anchors(h, h, at: (x, y - h))
     cetz.draw.anchor("tip", tip)

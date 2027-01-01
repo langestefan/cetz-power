@@ -143,9 +143,7 @@
   let iarrow(a, b, lbl) = flow-arrow(
     a,
     b,
-    label: text(fill: r)[#lbl],
-    size: 6pt,
-    distance: 0.12,
+    label: (content: text(fill: r)[#lbl], size: 6pt, distance: 0.12),
     stroke: 1pt + r,
   )
   iarrow((1.5, y-a), (0.5, y-a), [$I_(k 1 a)$])
@@ -224,7 +222,7 @@
     arrow-color: r,
     label: (
       content: text(size: 7pt, fill: r)[$I_(k t)$],
-      anchor: "south-east",
+      side: "south-east",
       distance: 0.15,
     ),
   )

@@ -22,7 +22,7 @@
 
   external-grid("g", (0.7, 0), angle: 90deg, label: (
     content: align(center)[50 MVA, \ 10 kV],
-    anchor: "north",
+    side: "north",
     distance: 0.25,
   ))
   wire("g.in", "b1.mid")

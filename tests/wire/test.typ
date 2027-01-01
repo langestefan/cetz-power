@@ -85,34 +85,26 @@
 // turned upright to read along the conductor.
 #test({
   wire((0, 0), (0, -2.5), label: [230 m])
-  wire((2, 0), (2, -2.5), label: [flat], label-side: "east") // explicit: not turned
+  wire((2, 0), (2, -2.5), label: (content: [flat], upright: false))
 })
 
 // All four cardinal `label-side` values + a custom distance.
 #test({
-  wire((0, 0), (3, 0), label: [north], label-side: "north")
-  wire((0, -1), (3, -1), label: [south], label-side: "south")
-  wire((0, -2), (3, -2), label: [east], label-side: "east")
-  wire((0, -3), (3, -3), label: [west], label-side: "west")
-  wire(
-    (0, -4.5),
-    (3, -4.5),
-    label: [far north],
-    label-side: "north",
-    label-distance: 0.4,
-  )
+  wire((0, 0), (3, 0), label: (content: [north], side: "north"))
+  wire((0, -1), (3, -1), label: (content: [south], side: "south"))
+  wire((0, -2), (3, -2), label: (content: [east], side: "east"))
+  wire((0, -3), (3, -3), label: (content: [west], side: "west"))
+  wire((0, -4.5), (3, -4.5), label: (
+    content: [far north],
+    side: "north",
+    distance: 0.4,
+  ))
 })
 
 // Label on a polyline — midpoint is computed from FIRST and LAST
 // points, so intermediate corners don't shift the label.
 #test({
-  wire(
-    (0, 0),
-    (1, 1),
-    (2, 0),
-    (3, 1),
-    label: [zigzag],
-  )
+  wire((0, 0), (1, 1), (2, 0), (3, 1), label: [zigzag])
 })
 
 // Standalone `note()` for free-floating captions.

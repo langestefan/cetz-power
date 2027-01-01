@@ -13,6 +13,7 @@
 
 #import "/src/deps.typ": cetz
 #import "/src/core.typ": symbol
+#import "/src/utils.typ": solid-paint
 #import "/src/shapes.typ": compass-anchors
 
 /// Ground reference. Default form is the IEC/IEEE earth-electrode
@@ -64,7 +65,7 @@
         (0, y - h),
         close: true,
         stroke: s,
-        fill: black,
+        fill: solid-paint(s),
       )
     }
 

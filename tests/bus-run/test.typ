@@ -50,7 +50,7 @@
     (0, 0),
     (
       (name: "1", length: 20, device: arrow),
-      (name: "2", length: 25, device: panel, side: "south"),
+      (name: "2", length: 25, device: panel, label: (side: "south")),
       (name: "3", length: 20, device: arrow),
     ),
   )

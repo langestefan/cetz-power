@@ -14,6 +14,6 @@
     (3.8, 0.6),
     size: 0.36,
     body: [S],
-    label: (content: [sectionalizer], anchor: "east", distance: 0.15),
+    label: (content: [sectionalizer], side: "east", distance: 0.15),
   )
 })

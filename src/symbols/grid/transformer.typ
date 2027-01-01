@@ -6,6 +6,7 @@
 #import "/src/deps.typ": cetz
 #import "/src/core.typ": symbol
 #import "/src/shapes.typ": inline-leads, oltc-arrow
+#import "/src/utils.typ": or-auto
 #import "/src/symbols/grid/winding-mark.typ": vector-marks, winding-spacing
 
 /// Two-winding transformer. Place with two positions (in and out) or one
@@ -49,11 +50,11 @@
   draw: (ctx, positions, style) => {
     let r = style.radius
     let d = winding-spacing(style)
-    let ps = style.at("primary-stroke", default: style.stroke)
-    let ss = style.at("secondary-stroke", default: style.stroke)
+    let ps = or-auto(style.primary-stroke, style.stroke)
+    let ss = or-auto(style.secondary-stroke, style.stroke)
     let windings = (
-      ((-d / 2, 0), ps, style.at("primary-fill", default: style.fill)),
-      ((d / 2, 0), ss, style.at("secondary-fill", default: style.fill)),
+      ((-d / 2, 0), ps, or-auto(style.primary-fill, style.fill)),
+      ((d / 2, 0), ss, or-auto(style.secondary-fill, style.fill)),
     )
     let edge = d / 2 + r
 

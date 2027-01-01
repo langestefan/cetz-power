@@ -5,7 +5,8 @@
 // supplies a `draw` closure for its own geometry and anchors.
 
 #import "deps.typ": cetz
-#import "layout.typ": compass-dirs, compass-of-angle, opposite, perp-of, upright
+#import "label.typ": put-label, resolve-label
+#import "layout.typ": compass-dirs, compass-of-angle, perp-of
 #import "utils.typ": normalise-scale, resolve-style
 
 /// Draw a symbol.
@@ -28,8 +29,8 @@
 /// - ..args: one or two positions, then style overrides by name.
 /// - draw (function): draws the symbol, see above.
 /// - nodes (int | array): how many positions the symbol accepts.
-/// - label (content | str | dictionary | none): caption beside the symbol.
-///   Drawn in the world frame, so it stays upright at any rotation.
+/// - label (content | str | dictionary | none): caption beside the symbol, see
+///   `label.typ`. Drawn in the world frame, so it stays upright when rotated.
 /// - label-dir (angle | none): the symbol's free side as a LOCAL direction,
 ///   used to place the label of a one-node symbol (e.g. `-90deg` for a load,
 ///   whose tip points down). Without it such labels go north.
@@ -95,17 +96,12 @@
       cetz.draw.copy-anchors("shape")
     })
 
-    let label = if type(label) == dictionary {
-      label
-    } else {
-      (content: label)
-    }
-    if label.at("content", default: none) != none {
-      let l = style.label + label
+    let l = resolve-label(label, style.label)
+    if l != none {
       // `auto`: the side no conductor leaves from. Two-node symbols connect
       // along their axis, so that is the perpendicular.
-      let side = if l.anchor != auto {
-        l.anchor
+      let side = if l.side != auto {
+        l.side
       } else {
         compass-of-angle(
           if resolved.len() == 2 {
@@ -120,30 +116,10 @@
           cardinal-only: true,
         )
       }
-      // Sides are world directions; find the local anchor that ends up there.
-      // Any other name is an anchor of the symbol itself.
-      let local = if side in compass-dirs {
-        compass-of-angle(
-          compass-dirs.position(d => d == side) * 45deg - rotation,
-        )
-      } else {
-        side
-      }
-      cetz.draw.content(
-        if type(local) == str { name + ".shape." + local } else { local },
-        anchor: if l.align != auto {
-          l.align
-        } else if type(side) == str {
-          opposite(side)
-        } else {
-          "center"
-        },
-        padding: l.distance,
-        text(
-          size: l.size,
-          if l.upright { upright(l.content, side) } else { l.content },
-        ),
-      )
+      // Sides are world directions; attach at the local anchor ending up there.
+      let k = compass-dirs.position(d => d == side)
+      let local = compass-of-angle(k * 45deg - rotation)
+      put-label(name + ".shape." + local, side, l)
     }
   })
 
