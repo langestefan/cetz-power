@@ -4,10 +4,9 @@
 
 #diagram(length: 2.6cm, {
   for (i, panels) in (1, 2).enumerate() {
-    wind-farm(
-      "wf" + str(panels),
+    energy-park(
+      "park" + str(panels),
       (1.3 * i, 0),
-      turbines: 2,
       solar: 2,
       panels: panels,
       label: raw("panels: " + str(panels)),

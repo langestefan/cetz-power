@@ -254,13 +254,13 @@
     label: (side: "south", distance: 0.15),
   ),
 
-  // ── Wind farm (with optional solar rows and battery) ────────────
-  // Solid pictogram in a square box.
-  "wind-farm": (
-    turbines: 1, // 1 to 3
+  // ── Energy park (wind, solar and battery) ───────────────────────
+  // Solid pictogram in a square box. Shows at least one technology.
+  "energy-park": (
+    wind: 0, // number of turbines, 0 to 3
     solar: 0, // rows of solar panels, 0 to 3
-    panels: 1, // panels up the slope of each row, 1 or 2
     battery: false,
+    panels: 1, // panels up the slope of each solar row, 1 or 2
     size: 0.9, // side of the square
     box: true, // enclose the pictogram in a square box
     "wind-fill": auto, // turbines; auto => stroke paint

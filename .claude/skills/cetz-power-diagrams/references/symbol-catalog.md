@@ -128,10 +128,11 @@ A symbol with two positions takes names for both: it spans between the facing si
   with hyphens. `variant`: 1 compartments, 2 plain box, 3 no box, 4 and 5 icons
   overlapping in one square. Extra anchors on the south edge: `wind`, `pv`,
   `bess`.
-- **`wind-farm(name, p, turbines: 2, solar: 1, battery: true)`** or two points:
-  solid pictogram in a square box. `turbines` 1 to 3, `solar` 0 to 3 rows,
-  `panels` 1 or 2 up the slope. `wind-fill`, `solar-fill` and `battery-fill`
-  colour the parts; `box: false` drops the box. Also has corner anchors.
+- **`energy-park(name, p, wind: 2, solar: 1, battery: true)`** or two points:
+  solid pictogram in a square box, for any mix of technologies. `wind` 0 to 3
+  turbines, `solar` 0 to 3 rows, `panels` 1 or 2 up the slope; set at least one
+  technology. `wind-fill`, `solar-fill` and `battery-fill` colour the parts;
+  `box: false` drops the box. Also has corner anchors.
 
 ## Loads
 
@@ -252,7 +253,7 @@ stroke.
 | `machine` | `radius: 0.3`, `letter-size: 10pt`, `label: (side: "north", distance: 0.3)` |
 | `block` | `width: 1.15`, `height: 0.55`, `radius: 0`, `body: none`, `body-size: 8pt`, `label: (side: "south", distance: 0.15)` |
 | `plant` | `kind: "wind"`, `variant: 1`, `cell: 0.7`, `height: 0.7`, `icon-scale: 0.85`, `icon-stroke: auto`, `icon-fill: auto`, `label: (side: "south", distance: 0.15)` |
-| `wind-farm` | `turbines: 1`, `solar: 0`, `panels: 1`, `battery: false`, `size: 0.9`, `box: true`, `wind-fill: auto`, `solar-fill: auto`, `battery-fill: auto`, `label: (side: "south", distance: 0.15)` |
+| `energy-park` | `wind: 0`, `solar: 0`, `battery: false`, `panels: 1`, `size: 0.9`, `box: true`, `wind-fill: auto`, `solar-fill: auto`, `battery-fill: auto`, `label: (side: "south", distance: 0.15)` |
 | `battery` | `cells: 1`, `long-width: 0.5`, `short-width: 0.22`, `gap: 0.12`, `cell-gap: 0.18`, `lead-in: 0.3`, `lead-out: 0.3`, `label: (distance: 0.15)` |
 | `capacitor` | `plate-width: 0.5`, `plate-gap: 0.12`, `plate-stroke: auto`, `lead-in: 0.3`, `lead-out: 0.3`, `label: (distance: 0.15)` |
 | `resistor` | `width: 0.3`, `length: 0.7`, `lead-in: 0.2`, `lead-out: 0.2`, `label: (distance: 0.15)` |
