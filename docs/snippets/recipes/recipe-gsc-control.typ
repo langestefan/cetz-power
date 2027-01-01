@@ -11,6 +11,7 @@
 #diagram(length: 1.1cm, {
   let (grey, shade) = (luma(150), luma(238))
   let title(body) = text(size: 9pt, emph(body))
+  let small(body) = text(size: 6pt, par(leading: 0.45em, emph(body)))
 
   cetz.draw.set-style(cetz-power: (
     wire: (label: (size: 7pt, distance: 0.08)),
@@ -57,7 +58,14 @@
   link("dc", "link")
 
   // ── Control chain, from the converter back to the setpoints ─────
-  block("pi", left-of("conv", 0.35), width: 0.65, height: 0.55, body: title[PI])
+  block(
+    "pi",
+    left-of("conv", 0.35),
+    width: 0.65,
+    height: 0.55,
+    fill: shade,
+    body: title[PI],
+  )
   mixer("mix", left-of("pi", 0.3), radius: 0.17)
   block(
     "ref",
@@ -75,13 +83,13 @@
     signal(shift(pin, x: -0.5), pin)
     note(shift(pin, x: -0.5), setpoint, side: "west", distance: 0.05)
   }
-  signal("link", port("ref", "north", 35%))
-  note("pi.north", emph[Inner Loop \ Controller], size: 6pt, distance: 0.08)
+  signal("link", "ref")
+  note("pi.north", small[Inner Loop \ Controller], distance: 0.08)
   note(
-    port("ref", "north", 35%),
-    emph[Outer Loop \ Controller],
+    port("ref", "north"),
+    small[Outer Loop \ Controller],
     side: "north-east",
-    size: 6pt,
+    distance: 0.08,
   )
 
   // ── Measurement: V_C through the PLL and the dq0 transformation ─
@@ -94,12 +102,12 @@
     fill: shade,
     body: title[PLL],
   )
-  converter("dq0", left-of("pll", 0.6), size: 0.95, kind: (
+  converter("dq0", left-of("pll", 0.6), size: 0.95, fill: shade, kind: (
     emph[dq0],
     emph[abc],
   ))
   signal(vc, "pll", label: (content: $V_C$, at: 35%))
-  signal((vc, 75%, "pll.north"), port("dq0", "north", 30%))
+  signal((vc, 50%, "pll.north"), "dq0")
   signal("pll", "dq0", label: $theta$)
   signal(port("dq0", "west", 25%), "mix", label: (
     content: $i_(d q)$,

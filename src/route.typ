@@ -82,14 +82,19 @@
 }
 
 /// Connect `p`, left in direction `u`, to `q`, whose outward direction is `v`.
-#let _join(p, u, q, v, clearance, jog) = {
+/// After a corner, the last leg is at least `run` long if there is room.
+#let _join(p, u, q, v, clearance, jog, run) = {
+  let clearance = calc.max(clearance, run)
   let d = (q.at(0) - p.at(0), q.at(1) - p.at(1))
   let (ahead, back) = (_dot(d, u), -_dot(d, v))
   let facing = _dot(u, v)
   if facing < -0.5 and ahead > 1e-6 {
     let off = calc.abs(d.at(0) * u.at(1) - d.at(1) * u.at(0))
     if off < 1e-4 { return (p, q) }
-    let jog = or-auto(jog, ahead / 2)
+    let jog = or-auto(jog, calc.max(ahead / 4, calc.min(
+      ahead / 2,
+      ahead - run,
+    )))
     return (p, _move(p, u, jog), _move(q, v, ahead - jog), q)
   }
   if calc.abs(facing) < 0.5 {
@@ -116,6 +121,8 @@
 ///
 /// - from, to (float | auto): tap of a bus, as a fraction.
 /// - side (str | auto): leave and enter on this side, around both.
+/// - run (float): length to keep between the last corner and `b`, for an
+///   arrow head.
 /// -> array of points
 #let route(
   ctx,
@@ -126,18 +133,23 @@
   side: auto,
   clearance: 0.5,
   jog: auto,
+  run: 0,
 ) = {
   let (ea, eb) = (_end(ctx, a, from), _end(ctx, b, to))
   let best = none
   for (p, u, cp) in _options(ea, eb) {
     for (q, v, cq) in _options(eb, ea) {
       if side != auto and (u != side-dirs.at(side) or v != u) { continue }
-      let pts = _join(p, u, q, v, clearance, jog)
+      let pts = _join(p, u, q, v, clearance, jog, run)
       if jog != auto and not (pts.len() == 4 and _dot(u, v) < 0) { continue }
       // Ties: leave horizontally; go around on the south or east side.
       let cost = 10 * pts.len() + cp + cq
       if u == v { cost += if u in ((0, -1), (1, 0)) { 4 } else { 4.5 } }
       if u.at(0) == 0 { cost += 1 }
+      // No room for an arrow head: worth one more corner.
+      if pts.len() > 2 and cetz.vector.dist(..pts.slice(-2)) < run - 1e-6 {
+        cost += 15
+      }
       if best == none or cost < best.cost { best = (cost: cost, pts: pts) }
     }
   }

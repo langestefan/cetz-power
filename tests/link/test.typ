@@ -153,3 +153,31 @@
   bus("short", (0.8, 0), (1.8, 0))
   link("long", "short")
 })
+
+// A signal keeps a straight run before its head, in both orientations. The
+// assertion is on the last leg as `signal` draws it.
+#let last-leg(a, b, ..args, want) = cetz.draw.get-ctx(ctx => {
+  let pts = route(ctx, a, b, ..args, run: 0.4)
+  let got = cetz.vector.dist(..pts.slice(-2).map(p => p.slice(0, 2)))
+  assert(calc.abs(got - want) < 1e-4, message: repr((a, b)) + ": " + repr(pts))
+})
+#test({
+  block("a", (0, 0), width: 1, height: 1, body: [a])
+  // Horizontal heads: the line turns early to leave 0.4, not halfway.
+  block("b", (1.6, 1.5), width: 1, height: 1, body: [b])
+  last-leg(port("a", "east"), port("b", "west"), 0.4)
+  signal(port("a", "east"), port("b", "west"))
+  // Vertical heads.
+  block("c", (-1.5, -1.6), width: 1, height: 1, body: [c])
+  last-leg(port("a", "south"), port("c", "north"), 0.4)
+  signal(port("a", "south"), port("c", "north"))
+  // Leaving horizontally would turn 0.1 before the block: the other corner.
+  block("d", (4, 0), width: 1, height: 1, body: [d])
+  last-leg((2.6, 0.6), "d", 0.9)
+  signal((2.6, 0.6), "d")
+  last-leg((3, -0.6), "d", 0.5)
+  signal((3, -0.6), "d")
+  // A detour too: `clearance` is at least the run.
+  last-leg("a", "d", side: "south", clearance: 0.1, 0.4)
+  signal("a", "d", side: "south", clearance: 0.1)
+})

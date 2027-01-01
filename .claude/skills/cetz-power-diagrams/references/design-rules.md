@@ -34,6 +34,10 @@ move sideways between two bars, use stub, diagonal, stub:
 elbow(bus-frac("b5", 0.8), bus-frac("b4", 0.2), corner: "v", stub: 0.2)
 ```
 
+An arrow head needs a straight run too, horizontal or vertical: after the last
+corner, at least twice the length of the head (0.4 cm). `signal` keeps it where it can;
+for a branch off another signal, choose a point far enough from the target.
+
 ## 5. One shared line through a bar
 
 **`bus-at`, `cross`**
