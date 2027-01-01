@@ -10,9 +10,7 @@ that _encircles the measured line_) for I, a **voltage transformer** — the
 package's own [`transformer`](/symbols/grid/transformer/) symbol, on a tap
 wire — for V, and a labelled box below. It's the LV-interface sensor from the
 [reactive-flow recipe](/recipes/reactive-flow/), packaged so you _describe_
-it instead of placing every circle, wire, and box by hand. The label
-defaults to `DALI` but is configurable, so it works for any CT + VT metering
-box.
+it instead of placing every circle, wire, and box by hand. `body:` sets the text in the box, so it works for any CT + VT meter.
 
 <Snippet name="dali-example" />
 
@@ -26,26 +24,25 @@ through it) and its secondary drops to the box.
 
 ## Parameters
 
-| Name                        | Default                  | Description                                                                                      |
-| --------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------ |
-| `pos`                       | —                        | Tap point on the line — the top centre, between the I and V taps. Place it on a horizontal line. |
-| `width`                     | `0.9`                    | Horizontal distance between the I and V taps.                                                    |
-| `lead`                      | `0.35`                   | Distance from the line down to the measurement symbols.                                          |
-| `tail`                      | `0.4`                    | Distance from the symbols down to the box.                                                       |
-| `box-width`                 | `auto`                   | Box width (`auto` = `width + 0.6`).                                                              |
-| `box-height`                | `0.7`                    | Box height.                                                                                      |
-| `clamp-radius`              | `0.14`                   | CT-clamp circle radius (it encircles the line).                                                  |
-| `tx-radius` / `tx-distance` | `0.16` / `0.18`          | Voltage-transformer geometry, passed to the [`transformer`](/symbols/grid/transformer/) symbol.  |
-| `tx-stroke` / `tx-fill`     | `auto` / `none`          | Voltage-transformer styling (`tx-stroke: auto` follows `stroke`).                                |
-| `label`                     | `[DALI]`                 | Box label.                                                                                       |
-| `stroke` / `fill`           | `0.8pt + black` / `none` | Stroke for the wires, clamp and box; box fill.                                                   |
+| Name           | Default       | Description                                                                                   |
+| -------------- | ------------- | --------------------------------------------------------------------------------------------- |
+| `pos`          | —             | Point on the line, midway between the two taps.                                               |
+| `width`        | `0.9`         | Distance between the current and the voltage tap.                                             |
+| `lead`, `tail` | `0.35`, `0.4` | Gap above and below the transformer.                                                          |
+| `box-width`    | `auto`        | Box width; `auto` is `width + 0.6`.                                                           |
+| `box-height`   | `0.7`         | Box height.                                                                                   |
+| `clamp-radius` | `0.14`        | Radius of the current clamp.                                                                  |
+| `tx`           | `(:)`         | Style of the [transformer](/symbols/grid/transformer/), such as `(radius: 0.2, stroke: red)`. |
+| `body`         | `[DALI]`      | Text in the box.                                                                              |
+| `stroke`       | `auto`        | Stroke of wires, clamp and box; `auto` is that of a wire.                                     |
+| `fill`         | `none`        | Box fill.                                                                                     |
 
 ## Captions are yours to place
 
 The component draws only the symbols and box — there are no built-in I / V
 labels. It names its three parts so you can caption them however you like:
 the box is `<name>`, the current clamp `<name>-ct`, and the voltage
-transformer `<name>-vt`. Anchor a [`note`](/helpers/feeder/) (or any content)
+transformer `<name>-vt`. Anchor a [`note`](/helpers/note/) (or any content)
 to them:
 
 <Snippet name="dali-captions" />

@@ -20,6 +20,10 @@ fi
 # compile <suite>: typst writes one SVG per page; `{n}` expands to the page number.
 compile() {
   local out="$ROOT/tests/$1/out" err
+  if [ ! -f "$ROOT/tests/$1/test.typ" ]; then
+    echo "FAIL  $1 (no such suite)"
+    return
+  fi
   mkdir -p "$out"
   if err="$(typst compile --root "$ROOT" "$ROOT/tests/$1/test.typ" "$out/test-{n}.svg" 2>&1)"; then
     echo "PASS  $1"

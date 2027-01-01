@@ -18,7 +18,7 @@ an infinite bus. Drawn as a cross-hatched square (or rectangle — see
 | `size`       | `0.9`   | Side length of the square (default for both `width` and `height`).                                                                                                                                      |
 | `width`      | `none`  | Box width; overrides `size` on the horizontal axis. `none` = use `size`.                                                                                                                                |
 | `height`     | `none`  | Box height; overrides `size` on the vertical axis. `none` = use `size`.                                                                                                                                 |
-| `lead`       | `0.2`   | Stub from connection point to the bottom of the box.                                                                                                                                                    |
+| `lead`       | `0.2`   | Lead from connection point to the bottom of the box.                                                                                                                                                    |
 | `fill`       | `none`  | Fill colour of the square.                                                                                                                                                                              |
 | `stroke`     | `0.8pt` | Stroke override.                                                                                                                                                                                        |
 | `line-count` | `2`     | Hatching density. `0` = bare square (no hatching); `1` = just the two main diagonals (a bare X); `2` adds the conventional cross-hatch; higher values give a progressively denser grid. Must be `>= 0`. |
@@ -51,9 +51,7 @@ density consistent between square and rectangular boxes.
 Connect from the side anchors (`east` / `west`) when the box feeds a
 horizontal run — pair with `lead: 0` to drop the lead stub if the box
 sits flush on its connection, as in the
-[MV radial feeder recipe](/recipes/mv-radial-feeder/). (`lead` is the
-canonical name for this style key; the old name `distance` is still
-accepted per call.)
+[MV radial feeder recipe](/recipes/mv-radial-feeder/).
 
 ## Anchors
 

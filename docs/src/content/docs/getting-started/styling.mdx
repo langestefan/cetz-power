@@ -35,10 +35,19 @@ transformer("t1", (0, 0), (2, 0), radius: 0.5, stroke: red)
 
 <Snippet name="getting-started-styling-per-call" />
 
-Per-call overrides win, family defaults next, global defaults last. The
-defaults themselves live in `src/styles.typ`.
+Per call wins over family, and family over global. All defaults are in
+`src/styles.typ`, and every key there is also an argument of its symbol. A misspelled
+argument is an error that lists the valid ones.
 
-`resolve-style` only copies _scalar_ top-level keys down into the merged
-dict — dictionaries like `label:` are not auto-flattened. Family dicts
-can themselves contain a `label:` sub-dict that overrides the base label
-dict; see the [Labels](/getting-started/labels/) page.
+## Strokes and labels merge
+
+A stroke changes only what you give: `stroke: red` keeps the thickness,
+`stroke: 2pt` keeps the colour. Labels merge key by key in the same way, see
+[Labels](/getting-started/labels/).
+
+A family that needs its own line weight, such as the thicker bus, keeps that weight
+when you set a global colour. Set the family to change it:
+
+```typst
+cetz.draw.set-style(cetz-power: (stroke: blue, bus: (stroke: 3pt)))
+```

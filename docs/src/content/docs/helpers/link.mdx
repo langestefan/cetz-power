@@ -1,0 +1,40 @@
+---
+title: Link
+description: Connect two buses, or a bus and a point, without working out the route.
+---
+
+import Snippet from '../../../components/Snippet.astro';
+
+`link(a, b)` connects two [buses](/symbols/grid/bus/). Both ends tap the inside of the
+bar and leave it at a right angle; the route follows from how the bars lie.
+
+<Snippet name="auto-link" />
+
+| The bars are      | Route                                                       |
+| ----------------- | ----------------------------------------------------------- |
+| facing each other | straight                                                    |
+| perpendicular     | one corner                                                  |
+| parallel, offset  | two corners, turning halfway or at `jog:`                   |
+| on one line       | around them on one side: `side:` and `clearance:` say where |
+
+A name without a dot is a bus. Anything else is a point, such as `"t1.in"`. One of the
+two ends may be a point.
+
+## Steering the route
+
+`from:` and `to:` set the tap as a fraction of each bar. `jog:` is the distance from
+the first bar at which the line turns: give neighbours different values to keep them
+apart. Passing `side:` always routes around both bars:
+
+<Snippet name="link-steering" />
+
+## Parameters
+
+| Name                               | Default | Description                                                        |
+| ---------------------------------- | ------- | ------------------------------------------------------------------ |
+| `a`, `b`                           | —       | Bus name, or the coordinate of a point.                            |
+| `from`, `to`                       | `auto`  | Tap as a fraction of the bar. `auto` is opposite, else the centre. |
+| `jog`                              | `auto`  | Distance from the first bus to the turn. `auto` is halfway.        |
+| `side`                             | `auto`  | Go around the bars on this side.                                   |
+| `clearance`                        | `0.5`   | Distance between that detour and the outer bar.                    |
+| `kind`, `stroke`, `label`, `ticks` |         | As on [`wire`](/symbols/grid/wire/).                               |

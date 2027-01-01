@@ -16,37 +16,22 @@ loads hang off the nodes as direction arrows.
 
 ## How it's built
 
-It's a radial tree, so the whole diagram is one **LV bus** with three main
-lines branching off — drawn by a couple of small closures rather than placed
-by hand:
+The network is a radial tree, so one function draws nearly all of it. `chain` takes a
+start, a distance, a direction, and the nodes with the side of each label:
 
-- `nodes(start, n, step, dir)` returns `n` coordinates a `step` apart from
-  `start` along a unit vector (`down` / `left` / `right`); `chain(...)` walks
-  them, drawing a [`wire`](/symbols/grid/wire/) per hop (each labelled with
-  its length), a dot, and the node label. So a whole feeder line is two
-  calls:
+```typst
+chain((cx, by), cs, down, [30m], (C1: "west", C2: "east", C3: "east", …))
+chain("C2", branch, left, [30m], (C7: "north", C8: "north"))
+```
 
-  ```typst
-  let C = nodes((cx, by), 6, cs, down)                     // C1 … C6 coords
-  chain((cx, by), C, [30m], range(1, 7).map(i => [C#i]),  // draw + label them
-    ("west", "east", "east", "west", "west", "east"))
-  ```
-
-- The horizontal sub-feeders (R9–R11, C7–C8, C11–C12) use the same
-  `nodes`/`chain` pair; `drop(...)` taps a node circle a branch below its
-  parent and hangs a [`load`](/symbols/loads/load/) off it (the
-  C9/C10/C13/C14/R12 pattern). `dl` rotates the length label to run along
-  vertical segments.
-- The three rooftop **PV panels** (R8, R9, C6) are the one hand-placed bit
-  — a [`pv-panel`](/symbols/generation/pv-panel/) at the node, rotated for
-  the C6 one.
-- The top chain is built explicitly — [`external-grid`](/symbols/grid/external-grid/),
-  a [`switch`](/symbols/protection/switch/) (S2) above a
-  [`bus`](/symbols/grid/bus/) (the MV bus), and a
-  [`transformer`](/symbols/grid/transformer/) down to the LV `bus`.
-
-Because the feeders are `nodes` + `chain` + a label list, re-spacing one or
-adding a node is a one-line change.
+- The positions come from [`spread`](/getting-started/coordinates/). Each node is a
+  named [`junction`](/symbols/grid/junction/), so a branch starts at `"C2"` and not at
+  a computed position.
+- `drop` is a chain of one node with a [`load`](/symbols/loads/load/) under it.
+- The distances along the feeders are the height divided by the number of nodes, which
+  lines up the ends of both feeders.
+- The infeed is a [`series`](/helpers/series/) from the grid to the MV bus, and a
+  two-point [`transformer`](/symbols/grid/transformer/) to the LV bus.
 
 :::note[Credit]
 This reproduces _Figure 3.6 — The modified CIGRE LV network used for the

@@ -1,0 +1,29 @@
+---
+title: Series
+description: Put switches, breakers and transformers in one run between two points.
+---
+
+import Snippet from '../../../components/Snippet.astro';
+
+`series(a, b, ..devices)` divides the distance between two points over a number of
+devices, and draws them from `a` to `b`.
+
+<Snippet name="series-example" />
+
+A device is a symbol with two positions whose name and style are already filled in, which
+is what `.with` does. The names work as usual afterwards: `"t1.east"`, `"cb1.center"`.
+
+## Unequal parts
+
+`spans:` gives the relative length of each part. Use `wire` as a device for a plain
+stretch of conductor:
+
+<Snippet name="series-spans" />
+
+## Parameters
+
+| Name        | Default | Description                                                |
+| ----------- | ------- | ---------------------------------------------------------- |
+| `a`, `b`    | —       | Ends of the run.                                           |
+| `..devices` | —       | Functions that take the two ends of their part.            |
+| `spans`     | `auto`  | Relative lengths, one per device. `auto` makes them equal. |

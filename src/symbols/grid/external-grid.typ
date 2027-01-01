@@ -25,8 +25,8 @@
 /// Pass it as a per-call override or globally via `set-style`.
 ///
 /// The symbol is a square by default. Pass `width` and/or `height` to
-/// draw it as a rectangle — the cross-hatching stretches to the new
-/// aspect ratio. Either one defaults to `size` when omitted, so setting
+/// draw it as a rectangle — the hatching stays at 45° and is
+/// clipped to the box. Either one defaults to `size` when omitted, so setting
 /// just `width` gives a wide box of height `size`, and so on.
 ///
 /// - name (str): CeTZ group name

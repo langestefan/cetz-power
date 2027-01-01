@@ -34,16 +34,12 @@ boundary or hanging annotations off it:
 
 ## Parameters
 
-| Name         | Default                              | Description                                                        |
-| ------------ | ------------------------------------ | ------------------------------------------------------------------ |
-| `name`       | —                                    | CeTZ element name (exposes the rectangle's compass anchors).       |
-| `a`, `b`     | —                                    | Two opposite corners.                                              |
-| `title`      | `none`                               | Caption content.                                                   |
-| `side`       | `"north-west"`                       | Compass side/corner the title sits at.                             |
-| `inside`     | `true`                               | Title just inside (`true`) or outside (`false`) the border.        |
-| `distance`   | `0.12`                               | Gap between the border and the title.                              |
-| `size`       | `7pt`                                | Title font size (an explicit `text(...)` in `title` overrides it). |
-| `text-align` | `auto`                               | Multi-line title alignment.                                        |
-| `stroke`     | `(dash: "dashed", thickness: 0.6pt)` | Border stroke; `none` for a borderless backdrop.                   |
-| `fill`       | `none`                               | Area backdrop fill.                                                |
-| `radius`     | `0`                                  | Corner radius.                                                     |
+| Name     | Default      | Description                                                                                                                                |
+| -------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `name`   | —            | Element name, for the anchors of the rectangle.                                                                                            |
+| `a`, `b` | —            | Two opposite corners.                                                                                                                      |
+| `label`  | `none`       | Title: content, or a [label](/getting-started/labels/) dictionary. Its `side` is the edge or corner it sits at, `"north-west"` by default. |
+| `inside` | `true`       | Title inside the border (`true`) or outside it (`false`).                                                                                  |
+| `stroke` | thin, dashed | Border. `none` for a backdrop without one.                                                                                                 |
+| `fill`   | `none`       | Backdrop colour.                                                                                                                           |
+| `radius` | `0`          | Corner radius.                                                                                                                             |

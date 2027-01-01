@@ -5,10 +5,11 @@ description: Straight lines and L-shaped elbows between anchors.
 
 import Snippet from '../../../../components/Snippet.astro';
 
-Lines that connect symbols. Wires are not full "symbols" — they have no
-style family of their own; their stroke follows the global
-`cetz-power.wire.stroke`. They do take an inline `label:` (see
-[below](#inline-labels--the-label-argument)).
+Lines that connect symbols. Their stroke comes from `cetz-power.wire.stroke`, or from
+the global `stroke`.
+
+To connect two buses, use [`link`](/helpers/link/). It taps the bars and picks the
+route.
 
 ## `wire(a, b)`
 
@@ -63,74 +64,27 @@ to specific geographic positions:
 
 <Snippet name="wire-mixed" />
 
-## Inline labels — the `label:` argument
+## Labels
 
-Pass `label: <content>` to drop a text caption at the midpoint of
-the wire. The midpoint is the lerp-50 % between the **first** and
-**last** positional points, so it works the same whether the wire
-is a two-point straight line or a multi-point polyline.
+`label:` puts a caption beside the longest leg of the conductor: above a horizontal
+leg, and right of a vertical one, turned to read along it.
 
 <Snippet name="wire-label" />
 
-`label-side:` picks which compass direction off the midpoint the
-caption sits on — `"north"`, `"south"`, `"east"`, `"west"`, or one of
-the four 45° diagonals. The default `auto` resolves to the wire's
-perpendicular — north above a horizontal wire, east beside a vertical
-one — where `label-upright: auto` also turns the text to read along
-the conductor. Passing an explicit `label-side:` switches the upright
-turn off (bring it back with `label-upright: true`).
-`label-distance:` is the gap between the wire and the nearest edge of
-the text:
+It takes the same dictionary as [every other label](/getting-started/labels/). `side`
+moves it to the other side, `at` along the leg:
 
 <Snippet name="wire-label-sides" />
 
-The full set of label-related arguments:
+For text at a point, or between two points that are not one wire, use
+[`note`](/helpers/note/).
 
-| Argument         | Default    | What it controls                                                                                                                                                                                                                                                                        |
-| ---------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `label`          | `none`     | The caption content. `none` = no label drawn.                                                                                                                                                                                                                                           |
-| `label-side`     | `auto`     | Which side of the wire midpoint the label sits on. `auto` = the wire's perpendicular.                                                                                                                                                                                                   |
-| `label-upright`  | `auto`     | Rotate the caption −90° when it sits east/west so it reads along the conductor. `auto` = on for auto-resolved sides, off for an explicit `label-side`.                                                                                                                                  |
-| `label-distance` | `0.15`     | Gap between the wire and the closest edge of the label.                                                                                                                                                                                                                                 |
-| `label-align`    | `"center"` | Horizontal position of the label box relative to the wire midpoint. `"left"` pins the box's left edge at the midpoint (text extends right), `"center"` centres the box, `"right"` pins the right edge (text extends left). Only meaningful when `label-side` is `"north"` or `"south"`. |
-| `label-size`     | `7pt`      | Font size for the label.                                                                                                                                                                                                                                                                |
+## Phase marks
 
-For full positioning control, or for labels that aren't tied to a
-wire, use the standalone [`note()` helper](#standalone-labels-with-note)
-instead.
+`ticks: 3` draws three slanted marks across the longest leg. Pass a dictionary for the
+arguments of [`phase-ticks`](/helpers/phase-ticks/), such as `(count: 4, at: 30%)`.
 
-## Standalone labels with `note()`
-
-`note(pos, body)` drops a free-floating caption next to any
-coordinate or anchor. It's the building block underneath the
-`wire(label: …)` shortcut, exposed for cases where the label doesn't
-belong to a wire — labelling a tap point on a bus, annotating an
-empty area of the diagram, or pinning a caption to the midpoint
-between two anchors via a CeTZ lerp coord:
-
-<Snippet name="wire-note" />
-
-`note` accepts the same compass-side vocabulary as
-`wire(label-side: ...)`. It also has a **segment form** —
-`note(a, b, body)` — that captions the segment from `a` to `b`: the
-label sits at the fraction `at:` along it (midpoint by default),
-`side: auto` resolves to the segment's perpendicular, and
-`upright: auto` turns the text to read along a vertical segment.
-
-```typst
-note(..args, // pos, body — or a, b, body (segment form)
-side: auto, // compass side; auto = "north" (point form)
-                               // or the segment's perpendicular (segment form)
-distance: 0.15, // gap from the anchor point
-align: auto, // left / center / right; auto keeps cetz's default
-size: 7pt, // font size
-upright: auto, // turn -90° beside a vertical segment;
-                               // auto = segment form only
-at: 50%, // segment form: fraction along a → b)
-
-note("b1.mid", "b2.mid", [500 m])          // caption on the free side
-note("a.in", "b.in", [Kabel], at: 0.3)     // 30 % of the way along
-```
+<Snippet name="wire-ticks" />
 
 ## `elbow(a, b, corner: "h")`
 

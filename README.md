@@ -62,33 +62,39 @@ The wildcard form (`: *`) puts every symbol — `diagram`, `bus`, `transformer`,
 
 ## Available symbols
 
-| Category    | Symbols                                                                          |
-|-------------|----------------------------------------------------------------------------------|
-| Grid        | `bus`, `bus-frac`, `wire`, `elbow`, `junction`, `external-grid`, `transformer`, `transformer3` |
-| Generation  | `machine`, `pv-panel`                                                            |
-| Loads       | `load`                                                                           |
-| Electrical  | `capacitor`, `resistor`, `inductor`, `diode`, `voltagesource`, `currentsource`, `ground`, `bolt` |
-| Protection  | `switch`, `breaker` (square or `kind: "cross"`), `fuse`                          |
-| Windings    | `delta`, `wye`, `zigzag`                                                         |
-| Helpers     | `note`, `multi-wire`, `feeder`, `dali`                                           |
+| Category | |
+|---|---|
+| Grid | `bus`, `wire`, `elbow`, `junction`, `external-grid`, `transformer`, `transformer3`, `autotransformer`, `ct`, `vt` |
+| Generation | `machine`, `pv-panel`, `block`, `plant` (wind, PV, battery) |
+| Loads | `load`, `factory`, `ev-charger` |
+| Electrical | `capacitor`, `resistor`, `inductor`, `diode`, `battery`, `voltagesource`, `currentsource`, `converter`, `ground`, `bolt` |
+| Protection | `switch`, `breaker`, `fuse`, `arrester`, `relay` |
+| Control | `adder`, `mixer` |
+| Windings | `delta`, `wye`, `zigzag` |
+| Connecting | `link` (bus to bus), `series` (devices in a run), `multi-wire` (bundles) |
+| Coordinates | `bus-frac`, `bus-at`, `bus-taps`, `shift`, `cross`, `spread`, `mirror`, `pixel-map` |
+| Feeders | `feeder`, `bus-run`, `dali` |
+| Annotation | `note`, `flow-arrow`, `phase-ticks`, `area` |
 
-To add a symbol: drop a file under `src/symbols/<category>/`, wrap
-`symbol()` from `src/core.typ`, export it from `src/lib.typ`.
+To add a symbol, see [Creating your own symbol](https://langestefan.github.io/cetz-power/extending/custom-symbol/).
 
 ## Design
 
 - **Symbols have anchors.** Compass points, plus symbol-specific ones (`tap1..tapN`, `primary`/`secondary`, phase terminals).
 - **One- or two-node placement.** One position + `angle:` drops a symbol in place; two positions orient it in→out with its own leads.
 - **Cascading styles.** A global `set-style(cetz-power: (...))` changes defaults; per-family overrides live under e.g. `cetz-power.transformer`; per-call arguments override both.
-- **Labels everywhere.** Every symbol accepts `label:` as a string, content, or `(content:, anchor:, distance:)` dict.
+- **One label form.** Symbols, wires and areas all take `label: [text]` or `label: (content:, side:, distance:, size:, …)`, and find a free side by themselves.
+- **Positions follow from each other.** Connect buses by name with `link`, tap them with `bus-at`, and the layout stays aligned when you move something.
 
 ## Running the tests
 
 ```bash
-tests/run.sh
+tests/run.sh                 # compile every test (or: tests/run.sh bus wire)
+tests/visual-diff.sh main    # list every diagram that looks different from main
+tests/skills/run.sh          # test the Claude Code skills
 ```
 
-Compiles every test file into `tests/<name>/out/*.svg` and (if reference images exist in `ref/`) does a rough diff.
+The first needs only `typst`; the second also ImageMagick; the third [uv](https://docs.astral.sh/uv/), or Python with the packages it names. A test passes when it compiles, so use the visual diff to see what a change does.
 
 ## Building the docs
 
@@ -107,13 +113,8 @@ The deployed docs are built and pushed to GitHub Pages on every push to `main` b
 
 `.claude/skills/` ships two [Claude Code](https://claude.com/claude-code) skills, picked up automatically when you open the repo:
 
-- **`cetz-power-diagrams`** — drawing skills: symbol catalog, design rules, figure-replication workflow.
-- **`oneline-diagram-annotator`** — digitises a raster one-line diagram into exact coordinates. First use:
-
-  ```bash
-  cd .claude/skills/oneline-diagram-annotator
-  python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-  ```
+- **`cetz-power-diagrams`** draws single-line diagrams with this package: which function to use, all symbols and their defaults, layout rules, and how to redraw a published figure.
+- **`oneline-diagram-annotator`** reads a diagram from an image: it measures the buses, lines, transformers and loads, lists what connects to what, and exports a first cetz-power drawing. Needs [uv](https://docs.astral.sh/uv/), or a virtual environment with its `requirements.txt`.
 
 ## License
 

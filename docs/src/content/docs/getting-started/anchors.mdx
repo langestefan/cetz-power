@@ -14,7 +14,7 @@ subsequent calls. You refer to an anchor with dotted syntax:
 | `bus`           | `start`, `mid`, `end`, `tap1`..`tapN`, `north`, `south`, `east`, `west`                                                     |
 | `transformer`   | `in`, `out`, `primary`, `secondary`, `north`, `south`, `center`                                                             |
 | `external-grid` | `in` (= connection point), `north`, `south`, `east`, `west`                                                                 |
-| `load`          | `in`, `tip`, `north`, `south`, `east`, `west`, `label-east`, `label-west`                                                   |
+| `load`          | `in`, `tip`, `north`, `south`, `east`, `west`                                                                               |
 | `pv-panel`      | `in`, `north`, `south`, `east`, `west`, `center`                                                                            |
 | `machine`       | `center`, `north`, `south`, `east`, `west`, plus `north-east`, `south-east`, `south-west`, `north-west` (all on the circle) |
 
@@ -55,3 +55,14 @@ let leads enter from any side without manual coordinate math.
 Any anchor — symbol-specific or cardinal — can be a wire endpoint, a
 bus position, or a placement point for the next symbol. See the
 [Bus](/symbols/grid/bus/) reference for more on tap and `bus-frac` usage.
+
+The name of a symbol alone is its centre or connection point: `wire("b1", "b2")`.
+
+## Anchors turn with the symbol
+
+Compass anchors belong to the symbol, not to the page. In a run drawn **downward**, the
+`west` anchor is at the top, `east` at the bottom, `south` on the left and `north` on the
+right. A trip signal from the left into a breaker in such a bay ends at `"cb.south"`.
+
+[Label sides](/getting-started/labels/) are different: those are always directions on
+the page.

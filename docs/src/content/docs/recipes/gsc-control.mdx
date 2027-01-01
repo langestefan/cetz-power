@@ -16,9 +16,8 @@ reference generator tracks the P/Q setpoints and the DC-link voltage;
 the inner PI loop drives the converter; a PLL synchronises the
 abc → dq0 measurement frame at the filter capacitor.
 
-Techniques worth stealing: every dashed signal is a `flow-arrow` (its
-arrowhead is rebuilt solid, dodging the dashed-mark gotcha) at the end
-of a plain dashed polyline; the filter passives are the one-node
+Techniques worth reusing: every dashed signal is one
+[`flow-arrow`](/helpers/flow-arrow/) through all its corners; the filter passives are the one-node
 `inductor` / `capacitor` symbols laid sideways with `angle:` inside
 plain `block` boxes; the multiplication point is a `mixer` (the
 control-notation circled ×); and the inactive power sources are just

@@ -21,15 +21,22 @@ paint and thickness, so "return flow" arrows come out clean:
 
 <Snippet name="flow-arrow-dashed" />
 
+## Routed arrows
+
+Pass more points for a control signal or trip command with corners:
+
+```typst
+flow-arrow("ct1.east", cross("ppc", "ct1"), "ppc.north", dashed: true)
+```
+
+See the [hybrid park recipe](/recipes/hybrid-park/).
+
 ## Parameters
 
-| Name       | Default         | Description                                                                 |
-| ---------- | --------------- | --------------------------------------------------------------------------- |
-| `from`     | —               | Arrow tail — any CeTZ coordinate (anchor, tuple, lerp).                     |
-| `to`       | —               | Arrow tip.                                                                  |
-| `label`    | `none`          | Caption beside the midpoint (drawn via [`note`](/helpers/feeder/)).         |
-| `side`     | `"north"`       | Which side of the midpoint the caption sits on.                             |
-| `distance` | `0.15`          | Gap between the midpoint and the caption.                                   |
-| `size`     | `7pt`           | Caption font size.                                                          |
-| `stroke`   | `0.8pt + black` | Line stroke — paint, thickness and dash all honoured; the head stays solid. |
-| `scale`    | `1`             | Arrowhead scale.                                                            |
+| Name       | Default         | Description                                                                            |
+| ---------- | --------------- | -------------------------------------------------------------------------------------- |
+| `..points` | —               | Two or more coordinates. The head is at the last.                                      |
+| `label`    | `none`          | Caption on the longest leg: content or a [label](/getting-started/labels/) dictionary. |
+| `stroke`   | `0.8pt + black` | Line stroke. The head is always solid.                                                 |
+| `dashed`   | `false`         | Dashed line, the usual form of a signal.                                               |
+| `scale`    | `1`             | Size of the head.                                                                      |

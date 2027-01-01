@@ -17,40 +17,19 @@ node carries its load-flow result.
 
 ## How it's built
 
-- The diagram is a grid of **vertical busbars** (`bus` placed with two
-  endpoints, so the length is implicit) joined entirely by
-  [`multi-wire`](/helpers/feeder/): the OS-MS → RS-MS link is one
-  bus-to-bus call, the **Koppelveld** is a single bus coupler
-  (`count: 1`), and the **departing feeders** are a `multi-wire` _stub fan_
-  — passing an offset `(out-len, 0)` instead of a target bus draws the
-  cables into open space, since there's no facing bar on the right.
-  Because the bars overshoot their cables (see below), every call lands on
-  the same fractional `band`, so all the cables line up.
-- The **HV feed** is drawn green: a [`machine`](/symbols/generation/machine/)
-  source, a short [`bus`](/symbols/grid/bus/), and the
-  [`wire`](/symbols/grid/wire/)s take `stroke: g`; the
-  [`transformer`](/symbols/grid/transformer/) keeps its **MS-side** winding
-  black via `secondary-stroke: black`. The whole feed sits half a cable-gap
-  low, so its lead meets the OS-MS bar _between_ the top two cables — a fork.
-- The four busbars share one **top edge**: each tall bar overshoots its
-  cables by `over = ts-h/2 - gap/2` at the top and the same at the bottom, so
-  its top lands exactly at the short TS bar's top (see the
-  [`bus`](/symbols/grid/bus/) reference).
-- The two **station envelopes** are plain dashed `cetz.draw.rect`s drawn
-  first (so the cables sit on top), each with a large title. The MV cables
-  deliberately cross the box edges — the link leaves the Onderstation and
-  enters the Schakelstation.
-- Every callout is a [`note`](/helpers/feeder/) or a `cetz.draw.content`
-  anchored beside the bar it annotates; the layout is fully parametric
-  (`x-*` columns, `gap`, `n` cables), so changing the spacing or adding a
-  cable is a one-line change.
-
-:::tip[`multi-wire` stub fans]
-`multi-wire`'s `target` can be a bus name **or** a `(dx, dy)` offset. With an
-offset it draws free stubs off the source bar — exactly the departing-feeder
-case, where the cables leave RS-MS uitgaand with no facing bus to land on.
-That's what lets the whole figure use one helper for every cable group.
-:::
+- The cables are two [`multi-wire`](/helpers/multi-wire/) calls: a bundle between two
+  buses, and one with an offset `(2, 0)` for the departing feeders, which end in open
+  space. `inset:` keeps the outer cables the same distance from the bar ends.
+- The **Koppelveld** (bus coupler) is one [`wire`](/symbols/grid/wire/), halfway between
+  two cables. [`bus-at`](/getting-started/coordinates/) finds the point opposite it on
+  the other bar.
+- The **HV feed** is green. The [`transformer`](/symbols/grid/transformer/) takes that
+  colour on one side only, with `primary-stroke`. The feed arrives between the top two
+  cables.
+- The stations are [`area`](/helpers/area/)s, drawn first. The cables cross their borders
+  on purpose: the link leaves one station and enters the other.
+- The measured values are [`note`](/helpers/note/)s. Their text size, alignment and side
+  are set once for the figure.
 
 :::note[Credit]
 This diagram reproduces _Figuur 13.16 — MS-transportverbinding met

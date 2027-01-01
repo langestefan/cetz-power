@@ -17,30 +17,17 @@ from the source figure, so the relative geometry matches the original.
 
 ## How it's built
 
-- **Every node is a real busbar, not a tick.** Each node is a short _vertical_
-  [`bus`](/symbols/grid/bus/) drawn with a `tick(name, x, y)` helper. Modelling
-  the node as a proper bar (rather than a dot) means the feeder can tap its
-  **centre** while loads and risers tap its **body** — every connection lands on
-  a bus _interior_, never an outer edge.
-- **Digitised from a pixel map.** `P(x, y) = (x * s, (H - y) * s)` maps
-  source-image pixels to canvas coordinates, flipping the image's y-down axis to
-  CeTZ's y-up. The scale `s` is the master compression knob.
-- **Loads leave the bar perpendicularly.** Each `dload(...)` is a small
-  [`load`](/symbols/loads/load/) with an `elbow:` — it steps _across_ the bus
-  body first, then drops _down_ to the arrowhead (an L-bend), so it meets the
-  vertical bar at 90° instead of dangling off its tip.
-- **Branch nodes carry two interior taps, ordered to avoid crossings.** Where a
-  node carries both a load _and_ an onward branch (**v4** into the sub-feeder,
-  **v6** down to v7), each gets its own tap on the lower body. The far-reaching
-  **branch** sits on the _upper_ tap and the short **load** on the _lower_ one,
-  so the load's down-segment stays below the branch's horizontal run and the two
-  never cross.
-- **Risers step out then up.** The six upper links leave the main bar from its
-  upper interior, run a short horizontal, go straight up, and land on the upper
-  node's centre — a clean staple rather than a diagonal.
-- **The grid source is a hatched block.** A `tiling` fill of crossing lines
-  gives the source rectangle its mesh pattern; the main feeder wire starts at its
-  edge so nothing floats.
+- **Every node is a short vertical [`bus`](/symbols/grid/bus/)**, not a tick, so the
+  feeder can tap its centre, and loads and branches its body.
+- The main feeder is a list of node numbers at equal distances. The upper nodes sit one
+  position to the right of the node they branch from, given as pairs.
+- **Loads find their own direction** with `on:`: sideways off the vertical bar and then
+  down. See [Automatic placement](/getting-started/auto-placement/).
+- `branch` leaves a bus sideways, turns, and lands on the centre of the next. Nodes 4 and
+  6 have both a branch and a load. The load sits lower there, so that the two don't
+  cross.
+- The source is an [`external-grid`](/symbols/grid/external-grid/) with a `width` and
+  `height`.
 
 :::note[Credit]
 This reproduces _Figure 5.10_ from A.H. Javed, _Reactive Power Management and
