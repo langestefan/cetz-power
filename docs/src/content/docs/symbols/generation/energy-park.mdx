@@ -1,28 +1,28 @@
 ---
-title: Wind farm
-description: Solid pictogram of one to three wind turbines, optionally with rows of solar panels and a battery, in a square box.
+title: Energy park
+description: Solid pictogram of wind turbines, rows of solar panels and a battery in any combination, in a square box.
 ---
 
 import Snippet from '../../../../components/Snippet.astro';
 
-A pictogram for a wind farm or hybrid park. `turbines:` sets the number of
-turbines, `solar:` the rows of solar panels, and `battery:` adds a battery:
+A pictogram for a wind farm, solar farm, battery storage or any mix of them.
+`wind:` sets the number of turbines, `solar:` the rows of solar panels, and
+`battery:` shows a battery:
 
 ```typst
-wind-farm("hpp", (0, 0), turbines: 2, solar: 2, battery: true)
+energy-park("hpp", (0, 0), wind: 2, solar: 2, battery: true)
 ```
 
-<Snippet name="wind-farm-example" />
+<Snippet name="energy-park-example" />
 
 For thin outline pictograms, or one compartment per technology, use the
 [generation plant](/symbols/generation/plant/) instead.
 
 ## Combinations
 
-Any number of turbines combines with any number of solar rows, with or without
-a battery:
+Any combination works, as long as it has at least one technology:
 
-<Snippet name="wind-farm-variants" />
+<Snippet name="energy-park-variants" />
 
 `box: false` leaves out the box.
 
@@ -31,14 +31,14 @@ a battery:
 Each solar row is one panel high. `panels: 2` draws two panels up the slope,
 which needs a larger `size` to stay readable:
 
-<Snippet name="wind-farm-panels" />
+<Snippet name="energy-park-panels" />
 
 ## Colours
 
 The parts follow the stroke colour. Each technology has its own fill, per call
 or for the whole diagram:
 
-<Snippet name="wind-farm-colours" />
+<Snippet name="energy-park-colours" />
 
 The gaps between the parts take the colour of `fill`, or white without one. Set
 `fill` when the symbol stands on a coloured background.
@@ -47,10 +47,10 @@ The gaps between the parts take the colour of `fill`, or white without one. Set
 
 | Name           | Default         | Description                                                      |
 | -------------- | --------------- | ---------------------------------------------------------------- |
-| `turbines`     | `1`             | Number of turbines, 1 to 3.                                      |
+| `wind`         | `0`             | Number of turbines, 0 to 3.                                      |
 | `solar`        | `0`             | Rows of solar panels, 0 to 3.                                    |
+| `battery`      | `false`         | Show a battery.                                                  |
 | `panels`       | `1`             | Panels up the slope of each solar row, 1 or 2.                   |
-| `battery`      | `false`         | Add a battery.                                                   |
 | `size`         | `0.9`           | Side of the square.                                              |
 | `box`          | `true`          | Draw the box around the pictogram.                               |
 | `wind-fill`    | `auto`          | Colour of the turbines; `auto` follows the stroke paint.         |

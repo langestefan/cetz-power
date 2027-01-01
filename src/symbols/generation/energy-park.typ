@@ -1,5 +1,5 @@
-// Wind farm — a solid pictogram of one to three turbines, optionally with
-// rows of solar panels and a battery, in a square box.
+// Energy park — a solid pictogram of wind turbines, rows of solar panels and a
+// battery, in any combination, in a square box.
 //
 // The geometry lives on a 4 x 4 grid with the origin in the lower left
 // corner. Everything visible is a filled shape rather than a stroke, so the
@@ -11,37 +11,53 @@
 #import "/src/utils.typ": normalise-scale, or-auto, solid-paint
 
 // ── Layouts ──────────────────────────────────────────────────────────
-// Turbines as (x, hub height, blade length, mast foot), per number of
-// turbines. With solar rows the foot is left out: the mast ends behind the
-// rearmost row. A mast is 1.6 to 2 blade lengths, and the battery stands
-// beside the masts, never in front of one.
-#let _turbines = (
+// One per combination of technologies:
+//
+// - turbines: per number of turbines, each as (x, hub height, blade length,
+//   mast foot). With solar rows the foot is left out: the mast ends behind the
+//   rearmost row. A mast is 1.6 to 2 blade lengths.
+// - field: the solar rows, as (scale, left edge, foot).
+// - batteries: per number of turbines, as (scale, left edge, foot). A battery
+//   stands beside the masts, never in front of one.
+#let _layouts = (
   wind: (
-    ((2, 2.45, 1.5, 0.05),),
-    ((0.98, 2.43, 1.12, 0.43), (3.02, 2.43, 1.12, 0.43)),
-    ((0.7, 1.75, 0.8, 0.3), (3.3, 1.75, 0.8, 0.3), (2, 2.5, 1.2, 0.3)),
+    turbines: (
+      ((2, 2.45, 1.5, 0.05),),
+      ((0.98, 2.43, 1.12, 0.43), (3.02, 2.43, 1.12, 0.43)),
+      ((0.7, 1.75, 0.8, 0.3), (3.3, 1.75, 0.8, 0.3), (2, 2.5, 1.2, 0.3)),
+    ),
   ),
-  battery: (
-    ((1.55, 2.7, 1.25, 0.35),),
-    ((0.98, 2.7, 1.12, 0.55), (3.02, 2.7, 1.12, 0.55)),
-    ((0.68, 2, 0.78, 0.55), (3.31, 2.33, 0.78, 0.7), (1.75, 2.86, 1.04, 0.7)),
+  solar: (field: (1.22, 0.06, 0.77)),
+  battery: (batteries: ((1.85, 0.98, 0.15),)),
+  wind-solar: (
+    turbines: (
+      ((2, 2.85, 1.1),),
+      ((1, 2.85, 1.1), (3, 2.85, 1.1)),
+      ((0.83, 2.42, 0.83), (3.17, 2.42, 0.83), (2, 3.02, 0.93)),
+    ),
+    field: (1, 0.41, 0),
   ),
-  solar: (
-    ((2, 2.85, 1.1),),
-    ((1, 2.85, 1.1), (3, 2.85, 1.1)),
-    ((0.83, 2.42, 0.83), (3.17, 2.42, 0.83), (2, 3.02, 0.93)),
+  wind-battery: (
+    turbines: (
+      ((1.55, 2.7, 1.25, 0.35),),
+      ((0.98, 2.7, 1.12, 0.55), (3.02, 2.7, 1.12, 0.55)),
+      ((0.68, 2, 0.78, 0.55), (3.31, 2.33, 0.78, 0.7), (1.75, 2.86, 1.04, 0.7)),
+    ),
+    batteries: ((1, 2.5, 0), (1, 1.45, 0), (0.93, 2.02, 0)),
   ),
   solar-battery: (
-    ((1.35, 2.78, 1.15),),
-    ((0.98, 2.95, 0.98), (2.3, 2.5, 0.87)),
-    ((0.7, 2.37, 0.76), (2.34, 2.37, 0.76), (1.52, 2.98, 0.8)),
+    field: (0.84, 0.03, 0.93),
+    batteries: ((1.08, 2.78, 0.93),),
   ),
-)
-
-// The battery as (left edge, scale), per number of turbines.
-#let _batteries = (
-  battery: ((2.5, 1), (1.45, 1), (2.02, 0.93)),
-  solar-battery: ((2.88, 1), (2.88, 1), (2.88, 1)),
+  wind-solar-battery: (
+    turbines: (
+      ((1.35, 2.78, 1.15),),
+      ((0.98, 2.95, 0.98), (2.3, 2.5, 0.87)),
+      ((0.7, 2.37, 0.76), (2.34, 2.37, 0.76), (1.52, 2.98, 0.8)),
+    ),
+    field: (0.86, 0.02, 0),
+    batteries: ((1, 2.88, 0), (1, 2.88, 0), (1, 2.88, 0)),
+  ),
 )
 
 // Solar rows as (near low, near high, far high, far low), front to back, per
@@ -162,10 +178,10 @@
   foot
 }
 
-#let _battery(x, k, fill, mask, halo) = {
+#let _battery((k, x, y), fill, mask, halo) = {
   let box(a, b, fill, ..style) = cetz.draw.rect(
-    (x + k * a.at(0), k * a.at(1)),
-    (x + k * b.at(0), k * b.at(1)),
+    (x + k * a.at(0), y + k * a.at(1)),
+    (x + k * b.at(0), y + k * b.at(1)),
     fill: fill,
     stroke: none,
     ..style,
@@ -173,22 +189,22 @@
   box((0, 0.05), (1.1, 1.75), mask, stroke: halo)
   box((0.33, 1.7), (0.77, 1.95), mask, stroke: halo)
   box((0.33, 1.7), (0.77, 1.95), fill)
-  box((0, 0.05), (1.1, 1.765), fill, radius: 0.065)
+  box((0, 0.05), (1.1, 1.765), fill, radius: 0.065 * k)
   box((0.13, 0.18), (0.97, 1.635), mask)
-  for y in (0.3, 0.76, 1.22) { box((0.25, y), (0.85, y + 0.29), fill) }
+  for bar in (0.3, 0.76, 1.22) { box((0.25, bar), (0.85, bar + 0.29), fill) }
 }
 
-/// Wind farm, optionally with solar panels and a battery.
+/// Energy park: wind, solar and battery in any combination.
 ///
 /// Anchors: `in`, `out`, `center`, and the edges and corners of the box.
 ///
 /// - name (str): CeTZ group name.
 /// - pos-in, pos-out (coordinates): one position (centred) or two
 ///   (inline with leads, oriented along in→out).
-/// - turbines (int): 1 to 3.
-/// - solar (int): rows of solar panels, 0 (none) to 3.
-/// - panels (int): panels up the slope of each row, 1 or 2.
-/// - battery (bool): add a battery.
+/// - wind (int): number of turbines, 0 to 3.
+/// - solar (int): rows of solar panels, 0 to 3.
+/// - battery (bool): show a battery.
+/// - panels (int): panels up the slope of each solar row, 1 or 2.
 /// - size (float): side of the square.
 /// - box (bool): draw the box around the pictogram.
 /// - wind-fill, solar-fill, battery-fill (color): colour of each part;
@@ -198,30 +214,39 @@
 ///   without a fill.
 /// - label: standard label dict (default side `"south"`).
 /// -> content
-#let wind-farm(name, ..args) = symbol(
-  "wind-farm",
+#let energy-park(name, ..args) = symbol(
+  "energy-park",
   name,
   ..args,
   draw: (ctx, positions, style) => {
-    let (turbines, solar, panels, battery) = (
-      style.turbines,
+    let (wind, solar, battery, panels) = (
+      style.wind,
       style.solar,
-      style.panels,
       style.battery,
+      style.panels,
     )
     let check(key, allowed) = assert(
       style.at(key) in allowed,
-      message: "wind-farm(): "
+      message: "energy-park(): "
         + key
         + " must be "
         + allowed.map(repr).join(", ", last: " or ")
         + ", got "
         + repr(style.at(key)),
     )
-    check("turbines", (1, 2, 3))
+    check("wind", (0, 1, 2, 3))
     check("solar", (0, 1, 2, 3))
-    check("panels", (1, 2))
     check("battery", (true, false))
+    check("panels", (1, 2))
+    let present = (
+      if wind > 0 { "wind" },
+      if solar > 0 { "solar" },
+      if battery { "battery" },
+    ).filter(x => x != none)
+    assert(
+      present.len() > 0,
+      message: "energy-park(): set at least one of wind, solar and battery",
+    )
 
     let h = style.size / 2
     let paint(fill) = or-auto(fill, solid-paint(style.stroke))
@@ -247,26 +272,26 @@
         join: "round",
       )
 
-      let layout = if solar > 0 and battery {
-        "solar-battery"
-      } else if solar > 0 {
-        "solar"
-      } else if battery {
-        "battery"
-      } else {
-        "wind"
-      }
+      let layout = _layouts.at(present.join("-"))
       let rows = if solar == 1 and battery {
         _short-row
-      } else {
-        _rows.at(calc.max(solar, 1) - 1)
+      } else if solar > 0 {
+        _rows.at(solar - 1)
       }
-      let (k, x0) = if battery { (0.86, 0.02) } else { (1, 0.41) }
-      let quads = rows.quads.map(q => q.map(((x, y)) => (x0 + k * x, k * y)))
+      let quads = if solar > 0 {
+        let (k, x0, y0) = layout.field
+        rows.quads.map(q => q.map(((x, y)) => (x0 + k * x, y0 + k * y)))
+      }
 
-      for t in _turbines.at(layout).at(turbines - 1) {
-        let t = if solar > 0 { (..t, _foot-behind(quads, t.at(0))) } else { t }
-        _turbine(t, paint(style.wind-fill), mask)
+      if wind > 0 {
+        for t in layout.turbines.at(wind - 1) {
+          let t = if solar > 0 {
+            (..t, _foot-behind(quads, t.at(0)))
+          } else {
+            t
+          }
+          _turbine(t, paint(style.wind-fill), mask)
+        }
       }
       if solar > 0 {
         // Chosen so that every panel is clearly taller than wide.
@@ -284,8 +309,8 @@
         }
       }
       if battery {
-        let (x, k) = _batteries.at(layout).at(turbines - 1)
-        _battery(x, k, paint(style.battery-fill), mask, halo)
+        let place = layout.batteries.at(calc.max(wind, 1) - 1)
+        _battery(place, paint(style.battery-fill), mask, halo)
       }
     })
     compass-anchors(h, h, corners: true)
