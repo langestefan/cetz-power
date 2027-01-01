@@ -2,113 +2,59 @@
 #set page(margin: 6pt, width: auto, height: auto)
 #set text(size: 7pt)
 
-// Figuur 8.25: Model van een vast toerental wind turbine met een
-// asynchrone generator + Q-compensatie.
+// Figuur 8.30: Model van een vast toerental windturbine (fixed-speed
+// wind turbine: external grid, transformer, tower cables, generator).
+// Every element is placed to the right of the previous one.
 #diagram(length: 1.2cm, {
-  // A labelled vertical bus with the two power-flow callouts that sit
-  // under its bottom corners (P/Q in on the left, P/Q out on the right).
-  let flow-bus(name, pos, title, left, right) = {
-    bus(name, pos, length: 1.2, angle: 90deg, label: (
-      content: align(center)[#title],
-    ))
-    note(
-      name + ".south-west",
-      left,
-      side: "south-west",
-      distance: 0.10,
-      align: center,
-    )
-    note(
-      name + ".south-east",
-      right,
-      side: "south-east",
-      distance: 0.10,
-      align: center,
-    )
+  cetz.draw.set-style(cetz-power: (
+    bus: (length: 1.2, label: (align: center)),
+    note: (label: (align: center, distance: 0.1)),
+  ))
+  let vbus = bus.with(angle: 90deg)
+  // Power flowing into a bus on its left and out on its right.
+  let flows(name, left, right) = {
+    note(name, left, side: "south-west")
+    note(name, right, side: "south-east")
   }
 
-  machine("M1", (0, 0), "V")
+  machine("V", (0, 0), "V")
+  vbus("net", right-of("V", 1.2), label: [Externe net \ 22,000 kV])
+  vbus("net2", right-of("net", 2.5), label: [Externe net \ 22,040 kV])
+  // The lower bus is the long one: the cables leave it at the bottom.
+  vbus("foot", right-of("net2", 3.5, offset: 0.4), length: 2, label: [
+    Mastvoet \ 0,928 kV
+  ])
+  vbus("nacelle", right-of(bus-frac("foot", 0.15), 3), length: 0.6, label: [
+    Gondel \ 0,934 kV
+  ])
+  machine("A", right-of("nacelle", 1.7), "A", label: (
+    content: [Asynchrone generator \ 2,760 MW \ -1,163 MVAr],
+    side: "north",
+    align: center,
+  ))
 
-  // Externe net 1
-  flow-bus(
-    "b1",
-    (1.5, 0),
-    [Externe net \ 22,000 kV],
-    [2,707 MW \ -0,069 MVAr],
-    [-2,707 MW \ -0,069 MVAr],
-  )
-  wire("M1.east", "b1.mid")
-
-  // Externe net 2
-  flow-bus(
-    "b2",
-    (4.0, 0),
-    [Externe net \ 22,040 kV],
-    [2,712 MW \ 0,039 MVAr],
-    [-2,712 MW \ -0,039 MVAr],
-  )
-
-  // 23 / 0,96 kV transformer between externe-net 2 and the mastvoet bus.
+  link("V", "net")
+  link("net", "net2")
   transformer(
-    "t1",
-    "b2.mid",
-    (rel: (3.5, 0), to: "b2.mid"),
+    "t",
+    "net2",
+    bus-at("foot", "net2"),
     radius: 0.3,
     label: [23 / 0,96 kV],
   )
-  wire("b1.mid", "b2.mid")
+  multi-wire("foot", "nacelle", count: 3, from: (0, 0.3))
+  link("nacelle", "A")
 
-  // Mastvoet — taller bus, base aligned with the others, top extends up.
-  bus("b3", (7.5, 0.4), length: 2.0, angle: 90deg, label: (
-    content: align(center)[Mastvoet \ 0,928 kV],
+  let tap = bus-frac("foot", 5 / 6)
+  capacitor("c", right-of(tap, 1.25), angle: -90deg, lead-out: 0, label: (
+    content: [Q-compensatie \ 0,000 MW \ 1,402 MVAr],
     side: "north",
-    distance: 0.15,
-  ))
-  note(
-    (rel: (0, -0.4), to: "b3.south-west"),
-    [2,735 MW \ 0,226 MVAr],
-    side: "south-west",
-    distance: 0.10,
     align: center,
-  )
-
-  // Q-compensatie: shunt capacitor to the right of mastvoet
-  let cap-tap = bus-frac("b3", 5 / 6)
-  capacitor(
-    "c1",
-    (rel: (1.25, 0), to: cap-tap),
-    angle: -90deg,
-    lead-out: 0,
-    label: (
-      content: align(center)[Q-compensatie \ 0,000 MW \ 1,402 MVAr],
-      // pinned: the auto side (below) is taken by the Qnom note
-      side: "north",
-    ),
-  )
-  wire(cap-tap, "c1.in")
-  note(
-    (rel: (0, -0.3), to: "c1.center"),
-    [Qnom = 1,5 MVAr],
-    side: "south",
-    distance: 0,
-  )
-
-  // Gondel — small bus aligned with the lower part of mastvoet.
-  bus("b4", (10.5, -0.3), length: 0.6, angle: 90deg, label: (
-    content: align(center)[Gondel \ 0,934 kV],
-    side: "north",
-    distance: 0.15,
   ))
-  // Mastvoet (b3, length 2.0) is taller than Gondel (b4, length 0.6); the
-  // bottom 30 % of b3 spans the same height as the full b4, so the three
-  // cables stay horizontal.
-  multi-wire("b3", "b4", count: 3, from: (0, 0.3), to: (0, 1))
+  wire(tap, "c")
+  note(port("c", "south"), [Qnom = 1,5 MVAr], side: "south", distance: 0.15)
 
-  // Asynchrone generator on the far right (image labels it "A").
-  machine("M2", (12.5, -0.3), "A", label: (
-    content: align(center)[Asynchrone generator \ 2,760 MW \ -1,163 MVAr],
-    side: "north",
-    distance: 0.20,
-  ))
-  wire("b4.mid", "M2.west")
+  flows("net", [2,707 MW \ -0,069 MVAr], [-2,707 MW \ -0,069 MVAr])
+  flows("net2", [2,712 MW \ 0,039 MVAr], [-2,712 MW \ -0,039 MVAr])
+  note(bus-at("foot", "net2"), side: "south-west")[2,735 MW \ 0,226 MVAr]
 })

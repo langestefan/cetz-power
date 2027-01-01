@@ -1,0 +1,58 @@
+---
+title: Relative placement
+description: Put symbols beside each other, and let conductors find their way, instead of computing positions.
+---
+
+import Snippet from '../../../components/Snippet.astro';
+
+Give one symbol a position and place the others beside it. Connect them by name. The
+diagram below contains one coordinate, `(0, 0)`:
+
+<Snippet name="relative-chain" />
+
+## Beside an element: `right-of`, `left-of`, `above`, `below`
+
+`right-of("g", 0.6)` is a position like any other, and goes where a symbol takes its
+position. The gap is the distance **between the two edges**, so it stays the same when
+either symbol changes size. Without a number it is 0.5. The symbols line up so that a
+conductor between them is straight.
+
+The reference may also be a point, such as a tap of a bus. `offset:` moves the symbol
+along the side, to the right or up:
+
+<Snippet name="relative-offset" />
+
+The reference must be drawn first. Used elsewhere than as the position of a symbol, for
+instance in `wire`, these functions give the point at that distance from the edge.
+
+## A point on a side: `port`
+
+`port("ref", "west", 20%)` is a point on a side of a symbol, measured from the left or
+the top. Without a percentage it is the place where a conductor normally connects.
+
+The side is a direction on the page, also for a symbol that is turned.
+[Anchors](/getting-started/anchors/) turn with the symbol: the left side of a breaker
+in a downward run is `"cb.south"`, or simply `port("cb", "west")`.
+
+<Snippet name="relative-port" />
+
+## Between two elements
+
+Most symbols take two positions. When these are names, the symbol spans from the side of
+one to the facing side of the other. With two ports it is drawn across a box:
+
+<Snippet name="relative-two-points" />
+
+## Connections
+
+[`link`](/helpers/link/) draws a conductor between two elements and works out the
+corners, [`signal`](/helpers/link/#signals) does the same for a dashed arrow, and
+[`series`](/helpers/series/) puts devices on the way.
+
+## Which positions to give
+
+Give a coordinate to what defines the layout: the buses of a network, or the first block
+of a control scheme. For positions that follow from others, see also the functions under
+[Coordinates](/getting-started/coordinates/). The
+[grid-side converter](/recipes/gsc-control/) is a complete figure with a single
+coordinate.

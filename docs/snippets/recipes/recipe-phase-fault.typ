@@ -3,233 +3,81 @@
 #set text(size: 7pt)
 
 // Figuur 10.16: Fase-aardsluiting in een zwevend MS-net.
-// Phase-to-earth fault on an isolated (floating) MV network. Three
-// phase conductors (a, b, c) emerge from a wye-connected source on
-// the left through their winding inductances. The phase-to-ground
-// capacitances are drawn as three shunt caps connecting each
-// conductor to the green earth bus. A lightning bolt on phase c
-// marks the fault current returning through the ground rail.
+// Phase-to-earth fault on an isolated (floating) MV network. Three phases
+// leave a delta-connected source on the left. Each has a capacitance to
+// the green earth rail. A lightning bolt on phase c marks the fault
+// current, which returns through the ground.
 #diagram(length: 1.2cm, {
-  // Colour palette to match the source figure.
-  let r = rgb("#cc1122") // red — coils, currents, fault arrow
-  let b = rgb("#2244aa") // blue — capacitor leads
-  let g = rgb("#33aa33") // green — ground / earth conductor
+  // Colours of the source figure: currents, capacitor leads, earth.
+  let (r, b, g) = (rgb("#cc1122"), rgb("#2244aa"), rgb("#33aa33"))
+  let (width, pitch) = (6.8, 0.8) // length of a phase, distance between them
 
-  // Phase y-positions and other reference levels.
-  let y-a = 2.4
-  let y-b = 1.6
-  let y-c = 0.8
-  let cap-top = -0.05 // cap.in (top of plates)
-  let ground-y = -0.6
-  let phase-end = 5.4
+  cetz.draw.set-style(cetz-power: (
+    inductor: (
+      bumps: 4,
+      bump-radius: 0.1,
+      lead-in: 0.15,
+      lead-out: 0.15,
+      stroke: 1pt + r,
+    ),
+    capacitor: (plate-width: 0.4, plate-gap: 0.1),
+  ))
+  let current = flow-arrow.with(stroke: 1pt + r)
 
-  // ── Three inductors with `in` ends along a single diagonal ──
-  // Each inductor is shifted right by the same step as you go down,
-  // so La.in / Lb.in / Lc.in are colinear. A single straight wire
-  // through all three left ends then forms the diagonal neutral
-  // connection from the top-left of La down to the bottom-right of
-  // Lc — one continuous line, no convergence point and no crossing.
-  //
-  // `lead-in: 0.15` gives each coil a short horizontal stub on its
-  // left side, so the diagonal joins a clean lead instead of meeting
-  // the first bump head-on (matches the source figure where the
-  // bumps start a short distance right of where the diagonal lands).
-  let lead = 0.15
-  let bump-r = 0.10
-  let l-len = lead + 4 * 2 * bump-r // 0.95
-  let la-x = -1.4
-  let lb-x = -1.4
-  let lc-x = -1.4
+  // ── Earth rail, and the phases above it ─────────────────────────
+  bus("earth", (-0.4, 0), (width + 0.4, 0), stroke: 2pt + g)
+  ground("gnd", bus-frac("earth", 0.57), kind: "earth", lead: 0.18)
+  for (i, phase) in ("c", "b", "a").enumerate() {
+    let y = 1.4 + i * pitch
+    inductor("L" + phase, (0, y), angle: -90deg)
+    bus(phase, "L" + phase + ".out", (width, y), stroke: 0.8pt)
+    note((width, y), strong(phase), side: "east")
 
-  inductor(
-    "La",
-    (la-x, y-a),
-    angle: -90deg,
-    lead-in: lead,
-    lead-out: lead,
-    bumps: 4,
-    bump-radius: bump-r,
-    stroke: 1pt + r,
-  )
-  inductor(
-    "Lb",
-    (lb-x, y-b),
-    angle: -90deg,
-    lead-in: lead,
-    lead-out: lead,
-    bumps: 4,
-    bump-radius: bump-r,
-    stroke: 1pt + r,
-  )
-  inductor(
-    "Lc",
-    (lc-x, y-c),
-    angle: -90deg,
-    lead-in: lead,
-    lead-out: lead,
-    bumps: 4,
-    bump-radius: bump-r,
-    stroke: 1pt + r,
-  )
+    // Current: towards the source in a and b, towards the fault in c.
+    let (near, far) = (bus-frac(phase, 0.15), bus-frac(phase, 0.32))
+    let ends = if phase == "c" { (near, far) } else { (far, near) }
+    current(..ends, label: (
+      content: text(fill: r, $I_(k 1 phase)$),
+      side: "north",
+      size: 6pt,
+      distance: 0.12,
+    ))
+  }
 
-  // Source enclosure — sized to wrap the diagonal layout with a
-  // small margin on each side.
-  // cetz.draw.rect(
-  //   (la-x - 0.15, 0.45),
-  //   (lc-x + l-len + 0.15, 2.75),
-  //   stroke: 0.8pt + black,
-  // )
+  // ── Delta: the end of each coil to the start of the next ────────
+  for (from, to) in (("La", "Lb"), ("Lb", "Lc")) {
+    let (from, to) = (from + ".in", to + ".out")
+    wire(from, shift(from, y: -0.2), shift(to, y: 0.2), to)
+  }
+  let top = shift("La.out", y: 0.2)
+  link(port("Lc", "west"), top, clearance: 0.2)
+  wire(top, "La.out")
 
-  // Diagonal neutral connection — one continuous straight line from
-  // above La down to below Lc, passing through all three inductor
-  // `in` points. La.in / Lb.in / Lc.in are colinear by construction
-  // (each inductor is shifted right by the same step), so the four
-  // wire segments below render as one straight line. The two outer
-  // segments extend the diagonal past La.in and Lc.in so it reads
-  // as a prominent left-edge feature.
-  let slope-dx-per-dy = (lc-x - la-x) / (y-c - y-a) // -0.375
-  let extend = 0.30
-  let diag-top = (
-    la-x + extend * slope-dx-per-dy,
-    y-a + extend,
-  )
-  let diag-bot = (
-    lc-x - extend * slope-dx-per-dy,
-    y-c - extend,
-  )
-  // wire(diag-top, "La.in", stroke: 0.8pt + black)
-  wire(
-    "La.in",
-    (rel: (0, -0.2)),
-    (rel: (0.0, 0.2), to: "Lb.out"),
-    "Lb.out",
-    stroke: 0.8pt + black,
-  )
-  wire(
-    "Lb.in",
-    (rel: (0, -0.2)),
-    (rel: (0.0, 0.2), to: "Lc.out"),
-    "Lc.out",
-    stroke: 0.8pt + black,
-  )
-  // Polyline: Lc.in → 0.2 left → another 0.2 left.
-  // Each `(rel: <vec>)` (no `to:`) is an offset from the previous
-  // point in the list, so this is a turtle-style chain.
-  wire(
-    "Lc.in",
-    (rel: (-0.2, 0)),
-    (rel: (0, 1.8)),
-    (rel: (1.4, 0)),
-    (rel: (0, -0.2)),
-    stroke: 0.8pt + black,
-  )
+  // ── Capacitance of each phase to earth ──────────────────────────
+  for (i, phase) in ("a", "b", "c").enumerate() {
+    let top = shift(bus-frac(phase, 0.55), x: 0.6 * i)
+    let foot = cross(top, "earth")
+    let plates = shift(foot, y: 0.45)
+    capacitor("C" + phase, plates, angle: 180deg, lead: 0.05)
+    wire(top, plates, stroke: 1pt + b)
+    wire("C" + phase + ".out", foot, stroke: 1pt + b)
+    if phase != "c" {
+      current(shift(plates, x: 0.12, y: 0.15), shift(top, x: 0.12, y: -0.1))
+    }
+  }
 
-  // ── Phase wires (black) extending right out of the enclosure ──
-  // Connect from each inductor's `out` (right side, end of the bumps
-  // — the symbol sets `out` there even when lead-out: 0) to the
-  // phase letter at the right edge.
-  wire("La.out", (phase-end, y-a))
-  wire("Lb.out", (phase-end, y-b))
-  wire("Lc.out", (phase-end, y-c))
-
-  // Phase letters at the right edge.
-  cetz.draw.content((phase-end + 0.20, y-a), text(weight: "bold", "a"))
-  cetz.draw.content((phase-end + 0.20, y-b), text(weight: "bold", "b"))
-  cetz.draw.content((phase-end + 0.20, y-c), text(weight: "bold", "c"))
-
-  // ── Per-phase current annotations ──
-  // Red arrows on phases a and b point back toward the source; on
-  // phase c the current points toward the fault on the right.
-  let iarrow(a, b, lbl) = flow-arrow(
-    a,
-    b,
-    label: (content: text(fill: r)[#lbl], size: 6pt, distance: 0.12),
-    stroke: 1pt + r,
-  )
-  iarrow((1.5, y-a), (0.5, y-a), [$I_(k 1 a)$])
-  iarrow((1.5, y-b), (0.5, y-b), [$I_(k 1 b)$])
-  iarrow((0.5, y-c), (1.5, y-c), [$I_(k 1 c)$])
-
-  // ── Three phase-to-ground capacitances ──
-  // Blue lead from each phase down to its cap, then the cap with
-  // angle: 180deg + lead-out: 0 (plates hang below `in`), then a
-  // second blue lead from the cap's bottom plate (`c.north` — the
-  // local "north" anchor lands at the bottom after rotation) down
-  // to the green earth bus.
-  let cap1-x = 2.7
-  let cap2-x = 3.3
-  let cap3-x = 3.9
-
-  wire((cap1-x, y-a), (cap1-x, cap-top), stroke: 1pt + b)
-  wire((cap2-x, y-b), (cap2-x, cap-top), stroke: 1pt + b)
-  wire((cap3-x, y-c), (cap3-x, cap-top), stroke: 1pt + b)
-
-  capacitor(
-    "c1",
-    (cap1-x, cap-top),
-    angle: 180deg,
-    lead-in: 0.08,
-    lead-out: 0,
-    plate-width: 0.4,
-    plate-gap: 0.10,
-  )
-  capacitor(
-    "c2",
-    (cap2-x, cap-top),
-    angle: 180deg,
-    lead-in: 0.08,
-    lead-out: 0,
-    plate-width: 0.4,
-    plate-gap: 0.10,
-  )
-  capacitor(
-    "c3",
-    (cap3-x, cap-top),
-    angle: 180deg,
-    lead-in: 0.08,
-    lead-out: 0,
-    plate-width: 0.4,
-    plate-gap: 0.10,
-  )
-
-  // Cap-bottom-to-ground-bus stubs.
-  wire("c1.north", (cap1-x, ground-y), stroke: 1pt + b)
-  wire("c2.north", (cap2-x, ground-y), stroke: 1pt + b)
-  wire("c3.north", (cap3-x, ground-y), stroke: 1pt + b)
-
-  // Charging-current arrows on the upper part of each cap lead (red,
-  // pointing up toward the phase line) — same as the source figure.
-  flow-arrow(
-    (cap1-x + 0.12, cap-top + 0.05),
-    (cap1-x + 0.12, y-a - 0.10),
-    stroke: 1pt + r,
-  )
-  flow-arrow(
-    (cap2-x + 0.12, cap-top + 0.05),
-    (cap2-x + 0.12, y-b - 0.10),
-    stroke: 1pt + r,
-  )
-
-  // ── Lightning bolt on phase c — the fault current `Ikt` ──
-  // Reusable `bolt` symbol; spans from phase c down to the ground
-  // rail with a colour-matched arrowhead at the ground end.
-  let bolt-x = 4.6
+  // ── The fault ───────────────────────────────────────────────────
+  let hit = bus-frac("c", 0.87)
   bolt(
-    "ikt",
-    (bolt-x, y-c),
-    (bolt-x + 0.1, ground-y),
+    "fault",
+    hit,
+    shift(cross(hit, "earth"), x: 0.1),
     stroke: 1.5pt + r,
     arrow-color: r,
     label: (
-      content: text(size: 7pt, fill: r)[$I_(k t)$],
+      content: text(size: 7pt, fill: r, $I_(k t)$),
       side: "south-east",
       distance: 0.15,
     ),
   )
-
-  // ── Ground rail (green) and ground reference symbol ──
-  cetz.draw.line((-1.8, ground-y), (phase-end + 0.4, ground-y), stroke: 2pt + g)
-  // `lead: 0.08` pushes the earth lines just below the rail with a
-  // visible stub connecting them.
-  ground("earth", (2.5, ground-y), kind: "earth", lead: 0.18)
 })

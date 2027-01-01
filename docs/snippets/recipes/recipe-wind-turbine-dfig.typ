@@ -7,169 +7,98 @@
 // splits the feed into a stator path (upper, to the generator) and a
 // rotor path (lower, via the converter).
 #diagram(length: 1.2cm, {
-  // ── Layout parameters ──────────────────────────────────────────
-  // Each column is placed a horizontal distance from the previous one
-  // (so tweaking one gap shifts everything downstream). The two branches
-  // sit ±`by` above/below the main axis.
-  let by = 1.0 // branch offset: stator at +by, rotor at −by
-  let d-net = 1.6 // V → Externe-net bus
-  let d-mv = 2.6 // Externe-net → Trafo-MS bus
-  let d-tx = 2.2 // Trafo-MS → transformer
-  let d-mast = 2.0 // transformer → Mastvoet buses
-  let d-gond = 2.5 // Mastvoet → Gondel buses (cable-box span)
-  let d-conv = 1.5 // Gondel → converter left edge
-  let blen = 0.6 // cable-box bus length
-  let cw = 1.9 // converter box width
-  let ch = 1.3 // converter box height
-  let dashed = (dash: "dashed", thickness: 0.6pt)
-
-  // A labelled vertical bus with two P/Q callouts under its bottom corners.
-  let flow-bus(name, pos, title, left, right) = {
-    bus(name, pos, length: 1.2, angle: 90deg, label: (
-      content: align(center)[#title],
-    ))
-    note(
-      name + ".south-west",
-      left,
-      side: "south-west",
-      distance: 0.10,
-      align: center,
-    )
-    note(
-      name + ".south-east",
-      right,
-      side: "south-east",
-      distance: 0.10,
-      align: center,
-    )
+  cetz.draw.set-style(cetz-power: (
+    bus: (length: 1.2, label: (align: center)),
+    note: (label: (align: center, distance: 0.1)),
+  ))
+  let vbus = bus.with(angle: 90deg)
+  // Power flowing into a bus on its left and out on its right.
+  let flows(name, left, right) = {
+    note(name, left, side: "south-west")
+    note(name, right, side: "south-east")
   }
 
-  // ── Left feed (main axis) — each bus a gap right of the last ────
-  machine("M1", (0, 0), "V")
-  flow-bus(
-    "b1",
-    (rel: (d-net, 0), to: "M1"),
-    [Externe net \ 22,000 kV],
-    [2,885 MW \ -0,287 Mvar],
-    [-2,885 MW \ -0,287 Mvar],
-  )
-  wire("M1.east", "b1.mid")
-
-  flow-bus(
-    "b2",
-    (rel: (d-mv, 0), to: "b1.mid"),
-    [Trafo MS \ 22,044 kV],
-    [2,890 MW \ 0,258 Mvar],
-    [-2,890 MW \ -0,258 Mvar],
-  )
-  wire("b1.mid", "b2.mid")
-
-  // Three-winding transformer: HV ← Trafo MS, LV → stator, TV → rotor.
-  // Aim the secondaries straight up / down so the branch wires leave the
-  // LV / TV circles perpendicular (the elbows rise vertically first, then
-  // turn into the cable boxes).
+  // ── Feed ────────────────────────────────────────────────────────
+  machine("V", (0, 0), "V")
+  vbus("net", right-of("V", 1.2), label: [Externe net \ 22,000 kV])
+  vbus("ms", right-of("net", 2.6), label: [Trafo MS \ 22,044 kV])
+  // Secondaries straight up and down, towards the two paths.
   transformer3(
     "t",
-    (rel: (d-tx, 0), to: "b2.mid"),
+    right-of("ms", 1.6),
     lv-angle: 90deg,
     tv-angle: -90deg,
     label: (content: [23 / 0,96 / 0,69 kV], side: "east", distance: 0.3),
   )
-  wire("b2.mid", "t.hv")
+  link("V", "net")
+  link("net", "ms")
+  link("ms", "t.hv")
+  flows("net", [2,885 MW \ -0,287 Mvar], [-2,885 MW \ -0,287 Mvar])
+  flows("ms", [2,890 MW \ 0,258 Mvar], [-2,890 MW \ -0,258 Mvar])
 
-  // ── Upper branch: stator ───────────────────────────────────────
-  bus(
-    "b3",
-    (rel: (d-mast, by), to: "t.center"),
-    length: blen,
-    angle: 90deg,
-    label: (content: align(center)[Mastvoet \ 0,947 kV]),
-  )
-  elbow("t.lv", "b3.mid", corner: "v")
-  bus(
-    "b5",
-    (rel: (d-gond, 0), to: "b3.mid"),
-    length: blen,
-    angle: 90deg,
-    label: (content: align(center)[Gondel \ 0,954 kV]),
-  )
-  multi-wire("b3", "b5", count: 3, from: (0, 1), to: (0, 1))
-  note(
-    (rel: (-d-mast / 2, 0), to: "b3.mid"),
-    [2,463 MW \ 0,458 Mvar],
-    side: "north",
-    align: center,
-  )
+  // ── Stator path (above) and rotor path (below): a cable box each ─
+  for (path, winding, dy, cables, side, foot, nacelle, flow) in (
+    (
+      "stator",
+      "t.lv",
+      1,
+      3,
+      "north",
+      [Mastvoet \ 0,947 kV],
+      [Gondel \ 0,954 kV],
+      [2,463 MW \ 0,458 Mvar],
+    ),
+    (
+      "rotor",
+      "t.tv",
+      -1,
+      2,
+      "south",
+      [Mastvoet \ 0,717 kV],
+      [Gondel \ 0,718 kV],
+      [0,500 MW \ 0,000 Mvar],
+    ),
+  ) {
+    let (a, b) = (path + "-foot", path + "-nacelle")
+    vbus(a, right-of("t.hv", 2.4, offset: dy), length: 0.6, label: (
+      content: foot,
+      side: side,
+    ))
+    vbus(b, right-of(a, 2.5), length: 0.6, label: (
+      content: nacelle,
+      side: "north",
+    ))
+    multi-wire(a, b, count: cables)
+    elbow(winding, a, corner: "v")
+    note(cross(winding, a), a, flow, side: side, at: 45%)
+  }
 
-  // ── Lower branch: rotor (Mastvoet → Gondel cable box) ──────────
-  bus(
-    "b4",
-    (rel: (d-mast, -by), to: "t.center"),
-    length: blen,
-    angle: 90deg,
-    label: (content: align(center)[Mastvoet \ 0,717 kV], side: "south"),
-  )
-  elbow("t.tv", "b4.mid", corner: "v")
-  bus(
-    "b6",
-    (rel: (d-gond, 0), to: "b4.mid"),
-    length: blen,
-    angle: 90deg,
-    label: (content: align(center)[Gondel \ 0,718 kV], side: "north"),
-  )
-  multi-wire("b4", "b6", count: 2, from: (0, 1), to: (0, 1))
-  note(
-    (rel: (-d-mast / 2, 0), to: "b4.mid"),
-    [0,500 MW \ 0,000 Mvar],
-    side: "south",
-    align: center,
-  )
-
-  // ── Converter (rotor path) ─────────────────────────────────────
-  // Box placed `d-conv` right of the Gondel bus; wedge tip 0.5 left of
-  // the box, its base on the box's left edge (lines into NW / SW corners).
-  area(
+  // ── Converter and generator ─────────────────────────────────────
+  let dashed = (dash: "dashed", thickness: 0.6pt)
+  block(
     "conv",
-    (rel: (d-conv, -ch / 2), to: "b6.mid"),
-    (rel: (d-conv + cw, ch / 2), to: "b6.mid"),
-    label: (content: [Converter], side: "north", distance: 0.1),
+    right-of("rotor-nacelle", 1.6),
+    width: 1.9,
+    height: 1.3,
     stroke: dashed,
   )
-
-  let apex = (rel: (-0.5, 0), to: "conv.west")
-  wire("b6.mid", apex)
-  cetz.draw.line(
-    apex,
-    (rel: (0, -0.32), to: "conv.north-west"),
-    stroke: 0.7pt + black,
-  )
-  cetz.draw.line(
-    apex,
-    (rel: (0, 0.32), to: "conv.south-west"),
-    stroke: 0.7pt + black,
-  )
-  note(
-    (rel: (0.6, -0.1), to: "b6.mid"),
-    [-0,500 MW \ 0,000 Mvar],
-    side: "south",
-    align: center,
-  )
-
-  // ── Generator (stator path) ────────────────────────────────────
-  // Horizontally over the converter centre, vertically on the stator bus.
-  machine("G2", ("conv.center", "|-", "b5.mid"), "G", label: (
-    content: align(center)[2,500 MW \ 0,467 Mvar],
+  note("conv.north", [Converter], side: "south")
+  machine("G", cross("conv", "stator-nacelle"), "G", label: (
+    content: [2,500 MW \ 0,467 Mvar],
     side: "north",
-    distance: 0.2,
+    align: center,
   ))
-  wire("b5.mid", "G2.west")
-  wire("conv.north", "G2.south", stroke: dashed)
+  link("stator-nacelle", "G")
+  link("conv", "G", stroke: dashed)
+  // The rotor cable splits into the two sides of the converter.
+  let split = shift("conv.west", x: -0.5)
+  wire("rotor-nacelle", split)
+  for at in (25%, 75%) { wire(split, port("conv", "west", at)) }
+  note("rotor-nacelle", split, side: "south", at: 60%)[-0,500 MW \ 0,000 Mvar]
 
-  // ── Turbine envelope (dashed boundary) ─────────────────────────
   area(
     "turbine",
-    (rel: (-0.6, -1.0), to: "b6.mid"),
-    (rel: (0.2, 1.2), to: ("conv.east", "|-", "b5.mid")),
-    stroke: dashed,
+    fit: ("stator-nacelle", "rotor-nacelle", "conv", "G"),
+    pad: (left: 0.6, right: 0.2, top: 0.9, bottom: 0.35),
   )
 })

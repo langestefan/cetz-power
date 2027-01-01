@@ -71,7 +71,8 @@ The wildcard form (`: *`) puts every symbol — `diagram`, `bus`, `transformer`,
 | Protection | `switch`, `breaker`, `fuse`, `arrester`, `relay` |
 | Control | `adder`, `mixer` |
 | Windings | `delta`, `wye`, `zigzag` |
-| Connecting | `link` (bus to bus), `series` (devices in a run), `multi-wire` (bundles) |
+| Placing | `right-of`, `left-of`, `above`, `below` (beside an element), `port` (a point on its side) |
+| Connecting | `link` (any two elements), `signal` (dashed arrow), `series` (devices in a run), `multi-wire` (bundles) |
 | Coordinates | `bus-frac`, `bus-at`, `bus-taps`, `shift`, `cross`, `spread`, `mirror`, `pixel-map` |
 | Feeders | `feeder`, `bus-run`, `dali` |
 | Annotation | `note`, `flow-arrow`, `phase-ticks`, `area` |
@@ -84,7 +85,7 @@ To add a symbol, see [Creating your own symbol](https://langestefan.github.io/ce
 - **One- or two-node placement.** One position + `angle:` drops a symbol in place; two positions orient it in→out with its own leads.
 - **Cascading styles.** A global `set-style(cetz-power: (...))` changes defaults; per-family overrides live under e.g. `cetz-power.transformer`; per-call arguments override both.
 - **One label form.** Symbols, wires and areas all take `label: [text]` or `label: (content:, side:, distance:, size:, …)`, and find a free side by themselves.
-- **Positions follow from each other.** Connect buses by name with `link`, tap them with `bus-at`, and the layout stays aligned when you move something.
+- **Positions follow from each other.** Place symbols `right-of` or `below` each other, connect them by name with `link`, and the layout stays aligned when you move something.
 
 ## Running the tests
 

@@ -26,13 +26,12 @@ direction arrows — Q₁ (solid →) flows TSO→DSO, Q₂ (dashed ⇠) DSO→T
   is the middle HV/MV transformer; the TSO/DSO area shading runs straight
   through the bank there, and the callout arrow points at it.
 - Each bank is three [`transformer`](/symbols/grid/transformer/)s placed
-  two-node between a busbar and the next column. A small `qpair(cx, y)`
-  closure draws the solid-→ / dashed-⇠ flow arrows on the middle row with
-  `cetz.draw.line(..., mark: (end: ">"))`.
+  two-node between a busbar and the next column. On the
+  middle row, two [`flow-arrow`](/helpers/flow-arrow/)s go with each transformer.
 - The LV feeder is a `wire` carrying three [`load`](/symbols/loads/load/)
   arrows; the **DALI** unit is the [`dali`](/helpers/dali/) helper — a CT
   clamp around the line plus a voltage transformer feeding the box. The
-  **TSO/DSO** area shading is two background `rect`s split at the T-D
+  **TSO/DSO** area shading is two [`area`](/helpers/area/)s with `fit:`, which meet at the T-D
   interface, and the legend reuses the same arrow styles as the flow markers.
 
 :::note[Credit]

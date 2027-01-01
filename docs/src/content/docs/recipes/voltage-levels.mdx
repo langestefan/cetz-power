@@ -16,14 +16,12 @@ and distribution.
 
 ## How it's built
 
-- The figure is digitised with [`pixel-map`](/getting-started/auto-placement/#replicating-figures-pixel-map): every box
-  centre, corner and transformer end is a pixel coordinate from the source
-  image.
-- Each voltage level is a square [`block`](/symbols/generation/block/) with
-  the voltage as its `body:` and a thick stroke.
-- Every [`transformer`](/symbols/grid/transformer/) is placed with two
-  positions, so it centres itself on its run and draws its own leads.
-  Everything is black except the 0,4 kV level: `secondary-stroke` greys the
+- Each voltage level is a square [`block`](/symbols/generation/block/) on a grid: the
+  `levels` dictionary gives the height of each row, and the columns are equally spaced.
+- The connections are a list of names. Each is a [`series`](/helpers/series/) with one
+  [`transformer`](/symbols/grid/transformer/), which finds its own way from box to box
+  and puts the transformer on the last leg.
+- Everything is black except the 0,4 kV level: `secondary-stroke` greys the
   low-voltage winding (and its lead) of each MV/LV transformer.
 - The transmission/distribution arrows are thick
   [`flow-arrow`](/helpers/flow-arrow/)s leaving plain `block` frames.

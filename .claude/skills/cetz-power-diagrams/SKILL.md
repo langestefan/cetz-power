@@ -12,9 +12,10 @@ description: >-
 
 # Drawing single-line diagrams with cetz-power
 
-**Place the buses. Derive everything else from them by name.** A diagram that
-computes connection coordinates by hand drifts out of alignment at the first
-edit. One that taps buses with `link`, `bus-at` and `on:` stays correct.
+**Give a coordinate to the first element, or to the buses. Derive everything else
+by name:** `right-of`, `below` and `bus-taps` for positions, `link` and `signal` for
+connections. A diagram with coordinates computed by hand drifts out of alignment at
+the first edit.
 
 ## Setup
 
@@ -57,7 +58,12 @@ Which import to use:
 
 | You want to… | Use |
 |---|---|
-| connect bus to bus, or bus to a point | `link("a", "b")` |
+| put a symbol beside another, edge to edge | `block("b", right-of("a", 0.6))`, `left-of`, `above`, `below` |
+| connect any two elements, or an element and a point | `link("a", "b")` |
+| a control signal or trip command between elements | `signal("a", "b")` |
+| choose the side, or a place along it | `port("a", "west", 25%)`, as an end of `link`, `signal`, `wire` |
+| put a symbol between two elements | `transformer("t", "a", "b")` |
+| draw a component across a box | `inductor("l", port("box", "west"), port("box", "east"))` |
 | put switches, breakers, transformers in one run | `series(a, b, switch.with("q"), transformer.with("t"))` |
 | tap a bar exactly opposite something | `bus-at("b", "t1.out")` |
 | tap a bar at evenly spaced points | `bus-taps("b", n)` |
@@ -75,8 +81,8 @@ Which import to use:
 | text on a conductor | `label:` on the `wire` / `link` |
 | text anywhere else | `note(pos, [text], side: "east")` |
 | phase marks (`///`) | `ticks: 3` on the `wire` / `link` |
-| power-flow arrow, control signal, trip command | `flow-arrow(a, b, dashed: true)` |
-| a dashed box around part of the network | `area("x", a, b, label: [Station])` |
+| power-flow arrow | `flow-arrow(a, b)` |
+| a box around part of the network | `area("x", fit: ("a", "b"), label: [Station])` |
 
 ## Labels
 
@@ -91,11 +97,11 @@ arrives, so give those `side: "west"` or `"east"`.
 1. List the buses with orientation and rough position, then what connects them.
 2. Set family styles once (`cetz.draw.set-style(cetz-power: (load: (size: 0.2)))`)
    and bind repeated distances to names.
-3. Draw in this order: `area` → buses (one table, one loop) → infeed and
-   transformers → `link` / `wire` → loads → `note`. Anchors only exist after
+3. Draw in this order: buses or blocks (one table, one loop) → infeed and
+   transformers → `link` / `signal` → loads → `note` → `area(fit:)`. Anchors only exist after
    their symbol is drawn.
-4. Wire to a rotated symbol with the anchor table in `symbol-catalog.md`: in a
-   downward bay, a breaker's left side is `"cb.south"`.
+4. Wire to a rotated symbol with `port("cb", "west")`, whose side is a direction on
+   the page. Anchors turn with the symbol: in a downward bay that is `"cb.south"`.
 5. Compile, **open the image**, and zoom the dense parts at `--ppi 300`.
    Compiling proves nothing about the layout.
 6. Check against `references/design-rules.md`, one kind of problem at a time.
@@ -106,6 +112,7 @@ arrives, so give those `side: "west"` or `"east"`.
 |---|---|
 | `unknown argument "…". Accepted: …` | misspelled argument or label key |
 | `bus-at(): … misses bus` | the point is not opposite the bar: lengthen or move the bar, or use `link` |
+| `no element named … is drawn yet` | `right-of`, `port` or `link` refers to something drawn later, or misspelled |
 | `Unknown element 'x' in elements …` | the symbol is drawn later, or its name is misspelled |
 | `expected function, found …`, pointing into CeTZ or `coords.typ` | a closure draws **and** returns a coordinate; split it in two |
 

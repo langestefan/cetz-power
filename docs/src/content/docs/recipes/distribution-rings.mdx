@@ -24,17 +24,13 @@ transformer bays, the rail coupling and every feeder head.
 
 ## How it's built
 
-- The layout is digitised from the figure through one pixel map,
-  `P(x, y) = (x*s, (H - y)*s)` — every coordinate in the source is an
-  image pixel.
-- Rails are [`bus`](/symbols/grid/bus/)es (the 150 kV one just overrides
-  `stroke: 1.8pt + red`); the HV winding of each transformer is coloured
-  with `primary-stroke: 0.8pt + red`.
-- All connection points are `junction`s placed **after** the conductors:
-  a closed one is a filled dot on the line, and an open one paints its
-  interior white, masking the wire so the network visibly splits there —
-  that is exactly how the substation's spare rail connections and the
-  ring's open points read.
+- The heights of the bays, the ring and the rail coupling are named once, in `row`.
+  Everything on a row finds its rail with [`cross`](/getting-started/coordinates/).
+- Each transformer bay is a [`series`](/helpers/series/) of two breakers and a
+  transformer. The HV winding is coloured with `primary-stroke`.
+- The stations along a run are `junction`s at percentages between its ends. All
+  junctions come **after** the conductors: an open one is filled white and so
+  interrupts the line.
 - The × marks are one-node `breaker(kind: "cross")` calls dropped
   straight onto the runs — no need to split a wire into two segments per
   mark.

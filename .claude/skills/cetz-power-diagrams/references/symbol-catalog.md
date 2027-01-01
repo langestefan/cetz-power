@@ -58,6 +58,22 @@ results. What they refer to must already be drawn.
 `start` is the left end of a horizontal bar and the **bottom** of a vertical one,
 unless the bar was drawn with two points in another order.
 
+## Placement
+
+`name` is an element that is already drawn. Sides are directions on the page, also for
+rotated symbols.
+
+| Export | Result |
+|---|---|
+| `right-of(name, gap, offset: 0)` | position with `gap` (default 0.5) between the edges, aligned for a straight conductor |
+| `left-of(…)`, `above(…)`, `below(…)` | the same, on the other sides |
+| `port(name, side, at)` | point on a side; `at` is a ratio from the left or the top, default where a conductor connects |
+
+The reference of `right-of` may be a point: `below(bus-frac("b", 0.3), 0.5)`. `offset`
+moves along the side, to the right or up. They work wherever a coordinate does.
+
+A symbol with two positions takes names for both: it spans between the facing sides.
+
 ## Buses and conductors
 
 - **`bus(name, p, length:, angle:, taps:)`**, **`bus(name, a, b)`**, or
@@ -71,14 +87,16 @@ unless the bar was drawn with two points in another order.
 - **`elbow(a, b, corner: "h", stub: 0)`**: one corner, leaving `a` horizontally
   (`"h"`) or vertically (`"v"`). With `stub: d` a stub, a diagonal and a stub.
   Also takes the arguments of `wire`.
-- **`link(a, b, from:, to:, jog:, side:, clearance: 0.5)`**: connects two buses, or
-  a bus and a point. A name without a dot is a bus. Also takes the arguments of
-  `wire`.
+- **`link(a, b, from:, to:, jog:, side:, clearance: 0.5)`**: connects two elements with
+  the fewest corners. An end is a name, a `port`, or a point. `from`/`to` are taps of a
+  bus. It does not avoid symbols in between. Also takes the arguments of `wire`.
 - **`multi-wire(source, target, count: 3, inset:, from:, to:)`**: a bundle to
   another bar, or free stubs when `target` is `(dx, dy)`. `inset` is the distance
   from the bar's ends; `from`/`to` are bands `(0.2, 0.8)` instead. Also takes the
   arguments of `wire`.
-- **`series(a, b, ..devices, spans: auto)`**: devices between two points. A device
+- **`series(a, b, ..devices, spans: auto, leg: auto)`**: devices between two ends. Names
+  and ports are routed like `link`, with the devices on the longest leg or on `leg`
+  (0 first, -1 last); points give a straight run. A device
   is a two-point symbol with its name filled in (`switch.with("q1")`), or `wire`.
   `spans: (1, 2, 1)` divides the length.
 - **`junction(name, p, open: false)`**: dot, or open point (netopening) with
@@ -130,8 +148,8 @@ One point only.
 
 ## Electrical
 
-One point; `in` at the bottom and `out` at the top, so `angle: 180deg` hangs them
-from a bar. `lead: x` sets both leads, `lead-out: 0` removes the far one.
+With two points the leads fill the distance. With one point, `in` is at the bottom and
+`out` at the top, so `angle: 180deg` hangs them from a bar. `lead: x` sets both leads, `lead-out: 0` removes the far one.
 
 - **`capacitor`**, **`resistor`**, **`inductor`**, **`diode`** (conducts from `in`
   to `out`), **`battery`** (`cells: 2`; `in` is the negative pole).
@@ -142,7 +160,8 @@ Two points or one:
 - **`voltagesource(name, a, b, kind:)`**: `"dc"`, `"ac"`, `"sin"`, `"tri"`, `"saw"`,
   `"rect"`. With one point and `kind: "sin"`: a generator circle.
 - **`currentsource(name, a, b, kind:)`**: `"dc"` or `"ac"`; arrow from `a` to `b`.
-- **`converter(name, a, b, kind: "ac-dc")`**: either side `ac` or `dc`.
+- **`converter(name, a, b, kind: "ac-dc")`**: either side `ac` or `dc`;
+  or two contents, `kind: ([dq0], [abc])`.
 - **`bolt(name, a, b)`**: lightning, two points only. Marks a fault.
 
 ## Protection and switching
@@ -157,8 +176,7 @@ Two points, or one point on an existing wire:
 - **`arrester(name, a, b)`**: surge arrester, `b` is the earthed end; put a
   `ground` there.
 - **`relay(name, p, [50/51])`**: function box, `kind: "circle"` for a circle. One
-  point. Trip command: `flow-arrow("r.south", "cb.north", dashed: true)`; mind the
-  anchor table above.
+  point. Trip command: `signal("r", "cb")`.
 
 ## Control blocks
 
@@ -187,14 +205,18 @@ their captions. For small marks inside a transformer use its `vector:`.
 
 ## Annotation
 
+- **`signal(a, b, …)`**: dashed arrow between two elements, routed like `link` with its
+  arguments, plus those of `flow-arrow`.
 - **`note(p, body)`**: text beside a point. **`note(a, b, body)`**: along the
   segment between two. Named arguments are the label keys.
 - **`flow-arrow(p, …, label:, stroke:, dashed: false, scale: 1)`**: arrow with its
   head at the last point.
 - **`phase-ticks(a, b, at: 50%)`** or **`phase-ticks(p, angle:)`**: marks on a
   conductor. On a `wire` use `ticks:`.
-- **`area(name, a, b, label:, inside: true, stroke:, fill:, radius:)`**: box
-  between two opposite corners. Draw it first.
+- **`area(name, a, b, label:, inside: true, stroke:, fill:, radius:)`**: box between two
+  opposite corners; draw it first. **`area(name, fit: ("a", "b"), pad: 0.3)`**: box around
+  and behind drawn elements. `pad` may be `(x:, top:, bottom:, …)`. Labels are not
+  measured.
 
 ## Defaults
 

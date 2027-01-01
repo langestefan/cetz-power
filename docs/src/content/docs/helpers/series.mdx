@@ -5,7 +5,7 @@ description: Put switches, breakers and transformers in one run between two poin
 
 import Snippet from '../../../components/Snippet.astro';
 
-`series(a, b, ..devices)` divides the distance between two points over a number of
+`series(a, b, ..devices)` divides the distance between two ends over a number of
 devices, and draws them from `a` to `b`.
 
 <Snippet name="series-example" />
@@ -20,10 +20,22 @@ stretch of conductor:
 
 <Snippet name="series-spans" />
 
+## Around corners
+
+Given the names of two elements, or a [`port`](/getting-started/relative-placement/), the
+run takes the same route as [`link`](/helpers/link/). The devices go on its longest leg,
+or on the one you choose with `leg:`:
+
+<Snippet name="series-route" />
+
+Between two points the run is straight.
+
 ## Parameters
 
-| Name        | Default | Description                                                |
-| ----------- | ------- | ---------------------------------------------------------- |
-| `a`, `b`    | —       | Ends of the run.                                           |
-| `..devices` | —       | Functions that take the two ends of their part.            |
-| `spans`     | `auto`  | Relative lengths, one per device. `auto` makes them equal. |
+| Name                                     | Default | Description                                                                    |
+| ---------------------------------------- | ------- | ------------------------------------------------------------------------------ |
+| `a`, `b`                                 | —       | Ends of the run: elements, ports or points.                                    |
+| `..devices`                              | —       | Functions that take the two ends of their part.                                |
+| `spans`                                  | `auto`  | Relative lengths, one per device. `auto` makes them equal.                     |
+| `leg`                                    | `auto`  | Leg that carries the devices: 0 is the first, -1 the last, `auto` the longest. |
+| `from`, `to`, `jog`, `side`, `clearance` |         | Steer the route, as on [`link`](/helpers/link/).                               |
