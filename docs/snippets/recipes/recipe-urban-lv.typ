@@ -2,188 +2,148 @@
 #set page(margin: 10pt, width: auto, height: auto)
 #set text(size: 8pt)
 
-// TU/e thesis fig. 4.9 — the urban LV benchmark grid: a 150 MVA, 10 kV
-// external grid feeds bus 1, an OLTC 10/0.4 kV transformer steps down
-// onto bus 2, and three radial 400 V feeders serve 34 buses. Five
-// normally-open switches S1–S5 tie the feeder ends together along the
-// right edge. Firm loads are black arrows, flexible loads blue, PV
-// panels chevron boxes. Buses 20 and 28 are NOT connected.
+// TU/e thesis fig. 4.9, the urban LV benchmark grid: a 10/0.4 kV OLTC
+// transformer feeds three radial 400 V feeders with 34 buses. Five normally
+// open switches S1–S5 tie the feeder ends together along the right edge. Firm
+// loads are black, flexible loads blue.
 //
-// Each feeder is one `bus-run` call over a station table (segment
-// length [m], bus nr, device) at a length-proportional pitch, so bus
-// positions follow from the cable data. Branches and ties reference
-// the runs' buses by anchor (e.g. "m-16.mid"), never by coordinate.
+// Each feeder is one `bus-run` over a table of segment lengths [m] and
+// devices, so the bus positions follow from the cable data. Branches and ties
+// refer to the buses by name.
 #diagram(length: 1cm, {
-  let flex = rgb("#29abe2") // the figure's cyan for flexible devices
+  // ── Layout constants ────────────────────────────────────────────
+  // y of each feeder and sub-feeder
+  let row = (t: 12, a: 10, b: 8.05, m: 6.4, s: 4.65, c: 3, d: 1.35)
+  let x2 = 4.6 // bus 2
+  let turn = 0.45 // branches run this far sideways before they turn
+  let off = 0.29 // and join a bus this far off its centre
+  let tail = 1.0 // end of a feeder → its tie switch
 
-  // ── layout constants ────────────────────────────────────────────
-  let k = 0.048 // cm of feeder per metre of cable
-  let lead = 0.45 // riser corner → first bus of a run
-  let dbr = 0.45 // branch jogs step this far aside before turning
-  let dj = 0.29 // jogs/ties leave or enter a tick this far off its row
-  let eL = 0.38 // device elbows exit this far below the row
-  let tail = 1.0 // run end → its tie-switch column
-  let g = 0.55 // row → tie-switch pin
-  let sw = 0.54 // tie-switch span
-  // feeder rows, top to bottom
-  let (ytop, ya, yb, ym, ys, yc, yd) = (12.0, 10.0, 8.05, 6.4, 4.65, 3.0, 1.35)
-  let x2 = 4.6 // bus 2 (the LV rail of the substation)
-  let (yja, yjc) = (7.9, 5.15) // bus-2 exit jogs of feeders A and C
+  cetz.draw.set-style(cetz-power: (
+    bus: (label: (distance: 0.03)),
+    wire: (label: (size: 5.5pt, distance: 0.05)),
+    note: (label: (size: 8pt, align: center)),
+    transformer: (radius: 0.18, distance: 0.2),
+    switch: (label: (side: "east", distance: 0.02)),
+    pv-panel: (size: 0.2, lead: 0.1),
+  ))
 
-  // ── helpers ─────────────────────────────────────────────────────
-  let nl(p, c, sd, d: 0.08) = note(p, c, side: sd, distance: d, size: 8pt)
-  // length label — the segment form turns east/west labels upright itself
-  let dl(a, b, c, sd) = note(a, b, c, side: sd, distance: 0.05, size: 5.5pt)
-  // a point on a bus, and that bus' position carried to another row
-  let X(b, dx: 0) = (rel: (dx, 0), to: b + ".mid")
-  let atY(b, y, dx: 0) = (X(b, dx: dx), "|-", (0, y))
-  // station devices: firm load, flexible load, PV panel
-  let dev(kind) = info => {
-    let p = (rel: (0, -eL), to: info.at)
-    if kind == "pv" {
-      pv-panel(info.name, p, elbow: 0.38, size: 0.2, aspect: 1.6, lead: 0.1)
-    } else if kind == "f" {
-      load(
-        info.name,
-        p,
-        elbow: 0.26,
-        size: 0.18,
-        lead: 0.16,
-        fill: flex,
-        stroke: flex,
-      )
-    } else {
-      load(info.name, p, elbow: 0.26)
+  // ── Devices: an L-bend off the lower body of a bus ──────────────
+  let tap(info) = shift(info.at, y: -0.38)
+  let firm(info) = load(info.name, tap(info), elbow: 0.26)
+  let flex(info) = load(
+    info.name,
+    tap(info),
+    elbow: 0.26,
+    stroke: rgb("#29abe2"),
+  )
+  let pv(info) = pv-panel(info.name, tap(info), elbow: 0.38)
+
+  // ── Building blocks ─────────────────────────────────────────────
+  // A row of buses, each `(number, device)` with the cable length into it.
+  let run(name, start, ..stations) = bus-run(name, start, pitch: 0.048, {
+    for (n, device, ..length) in stations.pos() {
+      let st = (name: str(n), device: device)
+      if length != () { st.length = length.first() }
+      (st,)
     }
+  })
+  // A cable from `bus` that turns once and starts the sub-feeder on `y`.
+  let branch(bus, y, length, at: off) = {
+    let corner = shift(bus, x: turn, y: at)
+    wire(shift(bus, y: at), corner, cross(corner, y), label: (
+      content: [#length m],
+      side: "west",
+    ))
   }
-  let (L, F, PV) = (dev("l"), dev("f"), dev("pv"))
-  let rn(name, start, st, ..o) = bus-run(
-    name,
-    start,
-    st,
-    pitch: k,
-    lead: lead,
-    ..o,
-  )
-  // branch riser: leave a bus' body sideways at dy off its row, turn,
-  // and climb to the sub-feeder's row (rotated length label)
-  let riser(b, y, dy, yto, len) = {
-    wire(atY(b, y + dy), atY(b, y + dy, dx: dbr), atY(b, yto, dx: dbr))
-    dl(atY(b, y + dy, dx: dbr), atY(b, yto, dx: dbr), [#len m], "west")
-  }
-  // normally-open tie: run end → down column `col` through the switch
-  // → into the destination bus' body (label on the destination side)
-  let tie(i, bfrom, yfrom, col, ydest, bdest, len) = {
-    let c(y) = (col, "|-", (0, y))
-    wire(atY(bfrom, yfrom), c(yfrom), c(yfrom - g))
-    wire(c(yfrom - g - sw), c(ydest), atY(bdest, ydest))
-    if len != none { dl(c(ydest), atY(bdest, ydest), [#len m], "north") }
-    switch("s" + str(i), c(yfrom - g), c(yfrom - g - sw))
-    nl(c(yfrom - g - sw / 2), [S#i], "east", d: 0.24)
+  // A normally open tie: out of `from`, down the column `x` through the
+  // switch, and into `to`.
+  let tie(name, from, x, to, length) = {
+    let corner = cross(x, from)
+    let pin = shift(corner, y: -0.55)
+    let pin2 = shift(pin, y: -0.54)
+    wire(from, corner, pin)
+    switch(name, pin, pin2, label: name)
+    wire(pin2, cross(x, to))
+    wire(cross(x, to), to, label: [#length m])
   }
 
-  // ── substation: external grid → bus 1 → OLTC transformer → bus 2 ─
-  external-grid("grid", (2.56, ym), angle: 90deg, size: 0.62)
-  cetz.draw.content((2.15, ym + 0.8), align(center)[150 MVA,\ 10 kV])
-  cetz.draw.content((2.15, ym - 0.85), align(center)[External\ Grid])
-  wire((2.56, ym), (3.38, ym))
-  wire((3.38, ym), (3.65, ym))
-  transformer(
-    "t12",
-    (3.65, ym),
-    (4.39, ym),
-    radius: 0.18,
-    distance: 0.2,
-    oltc: true,
-  )
-  cetz.draw.content((4.02, ym - 0.66), [10/0.4 kV])
-  wire((4.39, ym), (x2, ym))
-  bus("1", (3.38, ym - 0.5), (3.38, ym + 0.5))
-  nl((3.38, ym + 0.5), [1], "north")
-  bus("2", (x2, yjc - 0.19), (x2, yja + 0.19))
-  nl((x2, yja + 0.19), [2], "north")
-  cetz.draw.content((2.4, 3.7), align(
-    center,
-  )[R = 0.641 Ω/km \ X = 0.085 Ω/km \ Cable capacity = 105 kVA])
+  // ── Substation ──────────────────────────────────────────────────
+  external-grid("grid", (2.56, row.m), angle: 90deg, size: 0.62)
+  note("grid.east", [150 MVA,\ 10 kV], distance: 0.25)
+  note("grid.west", [External\ Grid], side: "south", distance: 0.25)
+  bus("1", (3.38, row.m), length: 1, angle: 90deg, label: [1])
+  bus("2", (x2, 4.96), (x2, 8.09), label: [2])
+  wire("grid", "1")
+  transformer("t12", "1", bus-at("2", "1"), oltc: true, label: (
+    content: [10/0.4 kV],
+    side: "south",
+  ))
+  note((2.4, 4.4), side: "south")[
+    R = 0.641 Ω/km \ X = 0.085 Ω/km \ Cable capacity = 105 kVA
+  ]
 
-  // ── the three feeders off bus 2 ──────────────────────────────────
-  wire((x2, yja), (x2 + 0.4, yja), (x2 + 0.4, ya)) // 2 → feeder A
-  dl((x2 + 0.4, yja), (x2 + 0.4, ya), [50 m], "west")
-  wire((x2, yjc), (x2 + 0.4, yjc), (x2 + 0.4, yc)) // 2 → feeder C
-  dl((x2 + 0.4, yjc), (x2 + 0.4, yc), [50 m], "west")
-  rn(
-    "a",
-    (x2 + 0.4, ya),
-    (
-      (name: "3", device: L),
-      (name: "4", length: 20, device: F),
-      (name: "5", length: 30, device: PV),
-      (name: "10", length: 25, device: F),
-      (name: "11", length: 30, device: L),
-      (name: "12", length: 25, device: PV),
-    ),
-  )
-  rn(
-    "m",
-    (x2, ym),
-    (
-      (name: "13", length: 40, device: PV),
-      (name: "14", length: 30, device: L),
-      (name: "15", length: 25, device: F),
-      (name: "16", length: 20, device: L),
-      (name: "20", length: 25, device: PV, label: (side: "south")), // 17-riser above
-      (name: "21", length: 25, device: F),
-      (name: "22", length: 20, device: L),
-    ),
-  )
-  rn(
-    "c",
-    (x2 + 0.4, yc),
-    (
-      (name: "23", device: L),
-      (name: "24", length: 25, device: F),
-      (name: "25", length: 20, device: PV),
-      (name: "26", length: 30, device: F),
-      (name: "27", length: 20, device: L),
-      (name: "30", length: 25, device: L),
-      (name: "31", length: 30, device: L),
-    ),
-  )
-
-  // ── the four sub-feeders, branching off by anchor ────────────────
-  riser("a-5", ya, dj, ytop, 35)
-  rn("t", atY("a-5", ytop, dx: dbr), (
-    (name: "6", device: L),
-    (name: "7", length: 20, device: F),
-    (name: "8", length: 30, device: PV),
-    (name: "9", length: 25, device: L),
+  // ── Feeders A, M and C ──────────────────────────────────────────
+  let (start-a, start-c) = ((x2 + turn, row.a), (x2 + turn, row.c))
+  for (start, tap) in ((start-a, 0.94), (start-c, 0.06)) {
+    link("2", start, from: tap, label: (content: [50 m], side: "west"))
+  }
+  run("a", start-a, ..(
+    (3, firm),
+    (4, flex, 20),
+    (5, pv, 30),
+    (10, flex, 25),
+    (11, firm, 30),
+    (12, pv, 25),
   ))
-  riser("m-16", ym, dj, yb, 30)
-  rn("b", atY("m-16", yb, dx: dbr), (
-    (name: "17", device: PV),
-    (name: "18", length: 25, device: L),
-    (name: "19", length: 30, device: F),
+  run("m", bus-at("2", "1"), ..(
+    (13, pv, 40),
+    (14, firm, 30),
+    (15, flex, 25),
+    (16, firm, 20),
+    (20, pv, 25),
+    (21, flex, 25),
+    (22, firm, 20),
   ))
-  riser("c-27", yc, dj, ys, 30)
-  rn("s", atY("c-27", ys, dx: dbr), (
-    (name: "28", device: F),
-    (name: "29", length: 20, device: L),
-  ))
-  riser("c-30", yc, -0.15, yd, 25) // above 30's load elbow
-  rn("d", atY("c-30", yd, dx: dbr), (
-    (name: "32", device: PV),
-    (name: "33", length: 30, device: L),
-    (name: "34", length: 20, device: F),
+  run("c", start-c, ..(
+    (23, firm),
+    (24, flex, 25),
+    (25, pv, 20),
+    (26, flex, 30),
+    (27, firm, 20),
+    (30, firm, 25),
+    (31, firm, 30),
   ))
 
-  // ── normally-open ties S1..S5 along the right edge ───────────────
-  let xtie = X("m-22", dx: tail) // shared S2/S3/S4 column
-  tie(1, "t-9", ytop, X("t-9", dx: tail), ya + dj, "a-12", 30)
-  tie(2, "a-12", ya, xtie, yb + dj, "b-19", 20)
-  tie(3, "b-19", yb, xtie, ym + dj, "m-22", 10)
-  tie(4, "m-22", ym, xtie, ys + dj, "s-29", 5)
-  let xs5 = X("c-31", dx: tail)
-  tie(5, "s-29", ys, xs5, yc, "c-31", none) // lands on feeder C's end
-  wire(X("c-31"), (xs5, "|-", (0, yc)))
-  dl(X("c-31"), (xs5, "|-", (0, yc)), [5 m], "north")
+  // ── Sub-feeders ─────────────────────────────────────────────────
+  for (name, bus, y, length, at, stations) in (
+    (
+      "t",
+      "a-5",
+      row.t,
+      35,
+      off,
+      (
+        (6, firm),
+        (7, flex, 20),
+        (8, pv, 30),
+        (9, firm, 25),
+      ),
+    ),
+    ("b", "m-16", row.b, 30, off, ((17, pv), (18, firm, 25), (19, flex, 30))),
+    ("s", "c-27", row.s, 30, off, ((28, flex), (29, firm, 20))),
+    // leaves bus 30 above its load
+    ("d", "c-30", row.d, 25, -0.15, ((32, pv), (33, firm, 30), (34, flex, 20))),
+  ) {
+    branch(bus, y, length, at: at)
+    run(name, cross(shift(bus, x: turn), y), ..stations)
+  }
+
+  // ── Ties S1–S5 ──────────────────────────────────────────────────
+  let column = shift("m-22", x: tail) // shared by S2, S3 and S4
+  tie("S1", "t-9", shift("t-9", x: tail), shift("a-12", y: off), 30)
+  tie("S2", "a-12", column, shift("b-19", y: off), 20)
+  tie("S3", "b-19", column, shift("m-22", y: off), 10)
+  tie("S4", "m-22", column, shift("s-29", y: off), 5)
+  tie("S5", "s-29", shift("c-31", x: tail), "c-31", 5)
 })

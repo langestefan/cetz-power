@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Compare how every diagram renders at a base git ref and in the working tree.
 #
-#   tests/visual-diff.sh [base-ref]     # default: main
+#   tests/visual-diff.sh [base-ref]                     # default: main
+#   tests/visual-diff.sh main docs/snippets/recipes    # only this directory
 #
 # Renders all test suites, docs snippets and examples to PNG on both sides and
 # compares them pixel by pixel (ImageMagick). Lists added, removed, changed and
@@ -14,6 +15,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 BASE="${1:-main}"
+ONLY="${2:-}"
 OUT="${OUT:-$(mktemp -d)}"
 export PPI="${PPI:-100}"
 cores="$(nproc)"
@@ -31,8 +33,8 @@ render() {
 }
 export -f render
 
-render_tree() { # <tree> <output dir>
-  (cd "$1" && find tests docs/snippets examples -name '*.typ' ! -path 'tests/harness.typ' ! -path '*/out/*' | sort) |
+render_tree() { # <tree> <output dir> [only this directory]
+  (cd "$1" && find ${3:-tests docs/snippets examples} -name '*.typ' ! -path 'tests/harness.typ' ! -path '*/out/*' | sort) |
     xargs -P "$JOBS" -I{} bash -c 'render "$@"' _ "$1" {} "$2"
 }
 
@@ -46,33 +48,36 @@ if [ "$(cat "$OUT/base.key" 2>/dev/null)" != "$key" ]; then
 fi
 rm -rf "$OUT/new" "$OUT/diff"
 mkdir -p "$OUT/new" "$OUT/diff"
-render_tree "$ROOT" "$OUT/new"
+render_tree "$ROOT" "$OUT/new" "$ONLY"
 
-changed=0
-report() { printf '%-9s %s\n' "$1" "$2"; changed=$((changed + 1)); }
-
-if [ -f "$OUT/new/FAILED" ]; then
-  while read -r f; do report BROKEN "$f"; done < <(sort "$OUT/new/FAILED")
-fi
-total=0
-for new in "$OUT"/new/*.png; do
-  name="$(basename "$new")"
-  old="$OUT/old/$name"
-  total=$((total + 1))
-  if [ ! -f "$old" ]; then
-    report ADDED "$name"
-  elif ! cmp -s "$old" "$new"; then
-    # AE = number of differing pixels; `compare` exits 1 on any difference.
-    ae="$(compare -metric AE "$old" "$new" "$OUT/diff/$name" 2>&1 || true)"
+# check <png>: one line if it is new or differs from the base render.
+check() {
+  local name ae
+  name="$(basename "$1")"
+  if [ ! -f "$OUT/old/$name" ]; then
+    echo "ADDED     $name"
+  elif ! cmp -s "$OUT/old/$name" "$1"; then
+    # AE = differing pixels; `compare` exits 1 on any difference.
+    ae="$(compare -metric AE "$OUT/old/$name" "$1" "$OUT/diff/$name" 2>&1 || true)"
     case "$ae" in
       0 | "0 (0)") rm -f "$OUT/diff/$name" ;;
-      *) report CHANGED "$name ($ae px)" ;;
+      *) echo "CHANGED   $name ($ae px)" ;;
     esac
   fi
-done
-for old in "$OUT"/old/*.png; do
-  [ -f "$OUT/new/$(basename "$old")" ] || report REMOVED "$(basename "$old")"
-done
+}
+export OUT
+export -f check
+
+total="$(find "$OUT/new" -name '*.png' | wc -l)"
+report="$(
+  [ ! -f "$OUT/new/FAILED" ] || sed 's/^/BROKEN    /' "$OUT/new/FAILED"
+  find "$OUT/new" -name '*.png' -print0 | xargs -0 -r -P "$JOBS" -I{} bash -c 'check "$1"' _ {}
+  for old in "$OUT"/old/${ONLY//\//__}*.png; do
+    [ -f "$OUT/new/$(basename "$old")" ] || echo "REMOVED   $(basename "$old")"
+  done
+)"
+changed="$(grep -c . <<<"$report" || true)"
+sort <<<"$report"
 
 echo
 echo "$total images compared with $BASE, $changed differences. Images: $OUT"

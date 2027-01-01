@@ -74,11 +74,16 @@
   }
 
   let gap = dot(sub(b.at, p), a.n)
-  if calc.abs(gap) < 1e-6 {
-    // Collinear bars: U around them.
+  if side != auto or calc.abs(gap) < 1e-6 {
+    // U around both bars, `clearance` past the outer one.
     let n = _side-normal(a, side)
-    let out = scale(n, clearance)
-    return (p, add(p, out), add(q, out), q)
+    let out = calc.max(0, dot(sub(q, p), n)) + clearance
+    return (
+      p,
+      add(p, scale(n, out)),
+      add(q, scale(n, out - dot(sub(q, p), n))),
+      q,
+    )
   }
 
   // Facing bars: straight across, moving whichever tap is free.
@@ -120,7 +125,7 @@
 /// - facing each other: straight;
 /// - perpendicular to each other: an L;
 /// - parallel but offset: a Z, turning halfway or `jog` away from `a`;
-/// - on one line: a U around them on `side`, `clearance` away.
+/// - on one line, or whenever `side:` is given: a U around them on that side.
 ///
 /// From a bus to a point: straight when the point is opposite the bar's
 /// interior, otherwise an L, or a Z that also arrives perpendicularly with
@@ -133,7 +138,7 @@
 ///   neighbouring links different values to keep their runs apart.
 /// - side (str | auto): side of the U; by default south of horizontal and east
 ///   of vertical bars.
-/// - clearance (float): distance of the U from the bars.
+/// - clearance (float): distance of the U from the outer bar.
 /// - ..style: `kind`, `stroke`, `label`, `ticks`, as on `wire()`.
 /// -> content
 #let link(

@@ -12,21 +12,7 @@
 #diagram(length: 1.1cm, {
   let grey = luma(150)
   let boxfill = luma(238)
-  let dashed = (paint: black, thickness: 0.7pt, dash: "dashed")
-  // Dashed signal route: polyline with a clean (solid) arrowhead on
-  // the last segment.
-  let sig(..pts) = {
-    let pts = pts.pos()
-    if pts.len() > 2 {
-      cetz.draw.line(..pts.slice(0, -1), stroke: dashed)
-    }
-    flow-arrow(
-      pts.at(pts.len() - 2),
-      pts.at(pts.len() - 1),
-      stroke: dashed,
-      scale: 0.9,
-    )
-  }
+  let sig = flow-arrow.with(dashed: true, stroke: 0.7pt, scale: 0.9)
 
   // ── Power sources on the DC bus ─────────────────────────────────
   bus("dcbus", (0.55, 5.35), (7.5, 5.35))
