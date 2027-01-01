@@ -16,16 +16,39 @@ const typstGrammar = JSON.parse(
   ),
 );
 
+// The site lives at https://langestefan.github.io/cetz-power/. A pull request
+// preview is the same site one level deeper; .github/workflows/preview.yml sets
+// DOCS_BASE to that path.
+const live = '/cetz-power';
+const base = process.env.DOCS_BASE ?? live;
+
+// Pages link to each other as `/symbols/grid/bus/`. Astro leaves such links
+// alone, so put the base path in front.
+function rehypeBase() {
+  const visit = (node) => {
+    const href = node.tagName === 'a' && node.properties?.href;
+    if (typeof href === 'string' && /^\/(?!\/)/.test(href)) {
+      node.properties.href = base + href;
+    }
+    node.children?.forEach(visit);
+  };
+  return visit;
+}
+
 // https://astro.build/config
 export default defineConfig({
-  // GitHub Pages project page at https://langestefan.github.io/cetz-power/
-  // (drop `base` if you ever rehome to a user/org root page).
   site: 'https://langestefan.github.io',
-  base: '/cetz-power',
+  base,
+  markdown: { rehypePlugins: [rehypeBase] },
 
   integrations: [
     starlight({
       title: 'cetz-power',
+      // Keep previews out of search engines.
+      head:
+        base === live
+          ? []
+          : [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex' } }],
       description:
         'Power-system single-line diagrams in Typst, on top of CeTZ.',
       // Starlight uses Expressive Code, which keeps its own Shiki
