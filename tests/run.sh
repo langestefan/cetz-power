@@ -1,79 +1,42 @@
 #!/usr/bin/env bash
 # Compile every `tests/*/test.typ` to SVG under `tests/*/out/`.
 #
-# Usage:
-#   ./tests/run.sh             # compile all tests
-#   ./tests/run.sh bus wire    # compile only specified suites
+#   ./tests/run.sh             # all suites
+#   ./tests/run.sh bus wire    # only these suites
 #
-# Exits non-zero if any test fails to compile. Prints a summary at the end.
+# Exits non-zero if any suite fails to compile (or names no test file).
 set -u
 
-SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-COMPILER="${COMPILER:-$ROOT/../tsc.js}"  # override with COMPILER=... to use another wrapper
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+command -v typst >/dev/null || { echo "error: typst CLI not found" >&2; exit 1; }
 
-if [ ! -x "$(command -v node)" ]; then
-  echo "error: node is required" >&2
-  exit 1
-fi
-
-if [ ! -f "$COMPILER" ]; then
-  # Fall back to `typst` CLI if the node wrapper isn't present.
-  if command -v typst >/dev/null 2>&1; then
-    use_typst_cli=1
-  else
-    echo "error: neither $COMPILER nor typst CLI is available" >&2
-    exit 1
-  fi
-else
-  use_typst_cli=0
-fi
-
-# Collect suites to run.
-suites=()
 if [ $# -gt 0 ]; then
-  for s in "$@"; do suites+=("$s"); done
+  suites=("$@")
 else
-  for d in "$SCRIPT_DIR"/*/; do
-    name="$(basename "$d")"
-    if [ -f "$d/test.typ" ]; then suites+=("$name"); fi
-  done
+  suites=()
+  for t in "$ROOT"/tests/*/test.typ; do suites+=("$(basename "$(dirname "$t")")"); done
 fi
 
-fail=0
-pass=0
-for s in "${suites[@]}"; do
-  in="$SCRIPT_DIR/$s/test.typ"
-  out_dir="$SCRIPT_DIR/$s/out"
-  mkdir -p "$out_dir"
-  # Per-page output: typst writes one SVG per page. The `{n}` template
-  # expands to 1-based page numbers; required for multi-page test files.
-  out="$out_dir/test-{n}.svg"
-  if [ ! -f "$in" ]; then
-    echo "SKIP  $s  (no test.typ)"
-    continue
-  fi
-  if [ "$use_typst_cli" = "1" ]; then
-    if typst compile --root "$ROOT" "$in" "$out" 2>/tmp/tsc-err.log; then
-      echo "PASS  $s"
-      pass=$((pass + 1))
-    else
-      echo "FAIL  $s"
-      sed 's/^/      /' /tmp/tsc-err.log
-      fail=$((fail + 1))
-    fi
+# compile <suite>: typst writes one SVG per page; `{n}` expands to the page number.
+compile() {
+  local out="$ROOT/tests/$1/out" err
+  mkdir -p "$out"
+  if err="$(typst compile --root "$ROOT" "$ROOT/tests/$1/test.typ" "$out/test-{n}.svg" 2>&1)"; then
+    echo "PASS  $1"
   else
-    if NODE_PATH="${NODE_PATH:-}" node "$COMPILER" "$in" "$out" --workspace="$ROOT" 2>/tmp/tsc-err.log >/dev/null; then
-      echo "PASS  $s"
-      pass=$((pass + 1))
-    else
-      echo "FAIL  $s"
-      sed 's/^/      /' /tmp/tsc-err.log
-      fail=$((fail + 1))
-    fi
+    printf 'FAIL  %s\n%s\n' "$1" "$(sed 's/^/      /' <<<"$err")"
   fi
-done
+}
+export ROOT
+export -f compile
 
-echo ""
+cores="$(nproc)"
+log="$(printf '%s\0' "${suites[@]}" |
+  xargs -0 -P "${JOBS:-$((cores > 3 ? cores - 2 : 1))}" -I{} bash -c 'compile "$1"' _ {})"
+echo "$log"
+
+pass="$(grep -c '^PASS ' <<<"$log")"
+fail="$(grep -c '^FAIL ' <<<"$log")"
+echo
 echo "$pass passed, $fail failed"
-[ "$fail" -eq 0 ]
+[ "$fail" -eq 0 ] && [ "$pass" -eq "${#suites[@]}" ]
