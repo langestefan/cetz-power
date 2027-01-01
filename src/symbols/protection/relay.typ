@@ -6,6 +6,7 @@
 
 #import "/src/deps.typ": cetz
 #import "/src/core.typ": symbol
+#import "/src/shapes.typ": circle-anchors, compass-anchors
 
 /// Protection relay (function box).
 ///
@@ -32,70 +33,35 @@
 /// - label: external label (standard label dict).
 /// - angle (angle): rotation.
 /// -> content
-#let relay(name, ..args) = {
-  let raw = args.pos()
-  let overrides = args.named()
-
+#let relay(name, pos, ..args) = {
+  let (positional, named) = (args.pos(), args.named())
   assert(
-    raw.len() in (1, 2),
-    message: "relay() takes 1 position and an optional code, got "
-      + str(raw.len())
-      + " positional args",
+    positional.len() <= 1,
+    message: "relay() takes a position and an optional code",
   )
-  let positions = (raw.at(0),)
-  let code = if raw.len() == 2 { raw.at(1) } else { none }
-  if "code" in overrides {
-    code = overrides.at("code")
-    let _ = overrides.remove("code")
-  }
+  let code = named.at("code", default: positional.at(0, default: none))
+  if "code" in named { let _ = named.remove("code") }
 
   let draw(ctx, positions, style) = {
-    let s = style.at("stroke", default: 0.8pt + black)
-    let f = style.at("fill", default: none)
-    let kind = style.at("kind", default: "box")
-    assert(
-      kind in ("box", "circle"),
-      message: "relay kind must be \"box\" or \"circle\", got " + repr(kind),
-    )
-
-    if kind == "circle" {
-      let r = style.at("radius", default: 0.24)
-      cetz.draw.circle((0, 0), radius: r, stroke: s, fill: f)
-      cetz.draw.anchor("north", (0, r))
-      cetz.draw.anchor("south", (0, -r))
-      cetz.draw.anchor("east", (r, 0))
-      cetz.draw.anchor("west", (-r, 0))
-      let corner = r / calc.sqrt(2)
-      cetz.draw.anchor("north-east", (corner, corner))
-      cetz.draw.anchor("south-east", (corner, -corner))
-      cetz.draw.anchor("south-west", (-corner, -corner))
-      cetz.draw.anchor("north-west", (-corner, corner))
+    let s = (stroke: style.stroke, fill: style.fill)
+    if style.kind == "circle" {
+      cetz.draw.circle((0, 0), radius: style.radius, ..s)
+      circle-anchors(style.radius)
+    } else if style.kind == "box" {
+      let (hw, hh) = (style.width / 2, style.height / 2)
+      cetz.draw.rect((-hw, -hh), (hw, hh), ..s)
+      compass-anchors(hw, hh, corners: true)
     } else {
-      let hw = style.at("width", default: 0.52) / 2
-      let hh = style.at("height", default: 0.36) / 2
-      cetz.draw.rect((-hw, -hh), (hw, hh), stroke: s, fill: f)
-      cetz.draw.anchor("north", (0, hh))
-      cetz.draw.anchor("south", (0, -hh))
-      cetz.draw.anchor("east", (hw, 0))
-      cetz.draw.anchor("west", (-hw, 0))
-      cetz.draw.anchor("north-east", (hw, hh))
-      cetz.draw.anchor("north-west", (-hw, hh))
-      cetz.draw.anchor("south-east", (hw, -hh))
-      cetz.draw.anchor("south-west", (-hw, -hh))
-    }
-
-    // cetz `content` text does not inherit the group rotation, so the
-    // code stays upright under any orientation without help.
-    if code != none {
-      cetz.draw.content(
-        (0, 0),
-        text(size: style.at("code-size", default: 7pt), code),
+      assert(
+        false,
+        message: "relay kind must be \"box\" or \"circle\", got "
+          + repr(style.kind),
       )
     }
-
-    cetz.draw.anchor("default", (0, 0))
-    cetz.draw.anchor("center", (0, 0))
+    if code != none {
+      cetz.draw.content((0, 0), text(size: style.code-size, code))
+    }
   }
 
-  symbol("relay", name, ..positions, ..overrides, draw: draw)
+  symbol("relay", name, pos, ..named, draw: draw)
 }

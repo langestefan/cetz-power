@@ -97,7 +97,9 @@
       let (_ctx, ra, rb) = cetz.coordinate.resolve(ctx, a, b)
       let s = if side == auto {
         compass-of-angle(perp-of(cetz.vector.angle2(ra, rb)))
-      } else { side }
+      } else {
+        side
+      }
       let up = if upright == auto { s in ("east", "west") } else { upright }
       _place((a, t, b), body, s, up, distance, text-align, size)
     })

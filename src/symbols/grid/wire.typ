@@ -23,7 +23,9 @@
     .style
     .at("cetz-power", default: (:))
     .at("wire", default: (:))
-  let base = if override != auto { override } else {
+  let base = if override != auto {
+    override
+  } else {
     wire-style.at("stroke", default: 0.8pt + black)
   }
   if kind == "line" { return base }
@@ -162,13 +164,17 @@
         // The wire's perpendicular: north above a horizontal wire,
         // east beside a vertical one.
         compass-of-angle(perp-of(cetz.vector.angle2(a, b)))
-      } else { label-side }
+      } else {
+        label-side
+      }
       assert(
         side in _opposite-side,
         message: "wire label-side must be a compass direction, got "
           + repr(side),
       )
-      let up = if label-upright == auto { label-side == auto } else {
+      let up = if label-upright == auto {
+        label-side == auto
+      } else {
         label-upright
       }
       let body = if up { upright(label, side) } else { label }

@@ -28,49 +28,23 @@
 /// - stroke: stroke for the bolt path (style override).
 /// - label: standard label dict.
 /// -> content
-#let bolt(name, ..args) = {
-  let positions = args.pos()
-  let overrides = args.named()
-
-  let draw(ctx, positions, style) = {
-    let s = style.at("stroke", default: 1.2pt + black)
-    let n = style.at("segments", default: 4)
-    let amp = style.at("amplitude", default: 0.12)
-    let arrow = style.at("arrow", default: true)
-    let arrow-color = style.at("arrow-color", default: black)
-
-    if positions.len() != 2 {
-      assert(false, message: "bolt() requires two positions (in, out)")
-    }
-
-    let span = cetz.vector.dist(positions.at(0), positions.at(1))
-    let half = span / 2
-
-    // Local frame: zigzag from (-half, 0) to (half, 0) along +x.
-    // Endpoints stay on the centerline; intermediate kinks alternate
-    // between +amp and -amp, giving the characteristic zigzag.
-    let pts = ()
-    for i in range(n + 1) {
-      let t = i / n
-      let x = -half + t * span
-      let y = if i == 0 or i == n {
-        0
-      } else if calc.rem(i, 2) == 1 {
-        amp
-      } else {
-        -amp
-      }
-      pts.push((x, y))
-    }
-
-    if arrow {
-      cetz.draw.line(..pts, stroke: s, mark: (end: ">", fill: arrow-color))
-    } else {
-      cetz.draw.line(..pts, stroke: s)
-    }
-
+#let bolt(name, ..args) = symbol(
+  "bolt",
+  name,
+  ..args,
+  nodes: 2,
+  draw: (ctx, positions, style) => {
+    let (n, span) = (style.segments, cetz.vector.dist(..positions))
+    // The endpoints stay on the centreline, the kinks alternate around it.
+    let pts = range(n + 1).map(i => {
+      let y = if i in (0, n) { 0 } else if calc.odd(i) { 1 } else { -1 }
+      (span * (i / n - 0.5), y * style.amplitude)
+    })
+    cetz.draw.line(
+      ..pts,
+      stroke: style.stroke,
+      mark: if style.arrow { (end: ">", fill: style.arrow-color) },
+    )
     cetz.draw.anchor("center", (0, 0))
-  }
-
-  symbol("bolt", name, ..positions, ..overrides, draw: draw)
-}
+  },
+)

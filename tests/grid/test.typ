@@ -22,7 +22,7 @@
     (6, 0),
     width: 1.8,
     height: 0.7,
-    distance: 0,
+    lead: 0,
     line-count: 4,
   )
   wire("dense.east", (8, 0.35))

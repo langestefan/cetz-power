@@ -70,7 +70,7 @@
   // ── source + main feeder ────────────────────────────────────────
   // the grid supply is the stock external-grid symbol, drawn as a wide
   // rectangle (width ≠ height) sitting on its bottom edge, no lead stub.
-  external-grid("grid", P(130.5, 346), width: 1.35, height: 0.84, distance: 0)
+  external-grid("grid", P(130.5, 346), width: 1.35, height: 0.84, lead: 0)
   wire("grid.east", P(1386, ym)) // taps every node at its centre
 
   // ── main nodes: bus + label + load (v1 none; v4 dual, handled below) ──

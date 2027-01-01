@@ -16,7 +16,7 @@
   plant("wb", (0, -1.2), kind: "wind-bess")
   plant("pb", (0, -2.4), kind: "pv-bess")
   plant("wpb", (0, -3.8), kind: "wind-pv-bess")
-  plant("wpb2", (2.6, -3.8), kind: "windpvbess", variant: 2)
+  plant("wpb2", (2.6, -3.8), kind: "wind-pv-bess", variant: 2)
 })
 
 // Numbered icon styles: wind park, filled PV, PV park, charged battery.
@@ -27,7 +27,7 @@
   plant("p3", (3.6, 0), kind: "pv3")
   plant("b2", (4.8, 0), kind: "bess2")
   plant("mix", (0.7, -1.3), kind: "wind2-pv2-bess2")
-  plant("mix2", (3.1, -1.3), kind: "wind2pv3", variant: 3)
+  plant("mix2", (3.1, -1.3), kind: "wind2-pv3", variant: 3)
 })
 
 // Single-square composites (variants 4 and 5), pairs and singles.

@@ -6,14 +6,13 @@
 #import "/src/symbols/grid/wire.typ": wire
 #import "note.typ": note
 
-#let _sub(a, b) = (a.at(0) - b.at(0), a.at(1) - b.at(1))
-#let _add(a, b) = (a.at(0) + b.at(0), a.at(1) + b.at(1))
-#let _mul(a, s) = (a.at(0) * s, a.at(1) * s)
-#let _dot(a, b) = a.at(0) * b.at(0) + a.at(1) * b.at(1)
-#let _len(a) = calc.sqrt(_dot(a, a))
-#let _lerp(a, b, t) = (
-  a.at(0) + t * (b.at(0) - a.at(0)),
-  a.at(1) + t * (b.at(1) - a.at(1)),
+#let (add, sub, scale, dot, lerp, dist) = (
+  cetz.vector.add,
+  cetz.vector.sub,
+  cetz.vector.scale,
+  cetz.vector.dot,
+  cetz.vector.lerp,
+  cetz.vector.dist,
 )
 
 /// Connect two buses the way the design rules demand: each end taps
@@ -78,29 +77,29 @@
       b + ".start",
       b + ".end",
     )
-    let va = _sub(a1, a0)
-    let vb = _sub(b1, b0)
-    let (la, lb) = (_len(va), _len(vb))
-    let u1 = _mul(va, 1 / la)
-    let u2 = _mul(vb, 1 / lb)
+    let va = sub(a1, a0)
+    let vb = sub(b1, b0)
+    let (la, lb) = (dist(a0, a1), dist(b0, b1))
+    let u1 = scale(va, 1 / la)
+    let u2 = scale(vb, 1 / lb)
     let cross = u1.at(0) * u2.at(1) - u1.at(1) * u2.at(0)
-    let t1 = _lerp(a0, a1, from)
-    let p1 = (-u1.at(1), u1.at(0))
+    let t1 = lerp(a0, a1, from)
+    let p1 = (-u1.at(1), u1.at(0), 0)
 
     let pts = if calc.abs(cross) > 0.02 {
       // Non-parallel bars: leave each along its own perpendicular; the
       // corner is where the two perpendicular lines meet.
-      let t2 = _lerp(b0, b1, if to == auto { 0.5 } else { to })
-      let p2 = (-u2.at(1), u2.at(0))
-      let d = _sub(t2, t1)
+      let t2 = lerp(b0, b1, if to == auto { 0.5 } else { to })
+      let p2 = (-u2.at(1), u2.at(0), 0)
+      let d = sub(t2, t1)
       let det = -p1.at(0) * p2.at(1) + p2.at(0) * p1.at(1)
       let s = (-d.at(0) * p2.at(1) + p2.at(0) * d.at(1)) / det
-      (t1, _add(t1, _mul(p1, s)), t2)
+      (t1, add(t1, scale(p1, s)), t2)
     } else {
       // Parallel bars: `d` is the perpendicular offset between them.
-      let d = _dot(_sub(b0, t1), p1)
-      let foot = _add(t1, _mul(p1, d))
-      let foot-frac = _dot(_sub(foot, b0), u2) / lb
+      let d = dot(sub(b0, t1), p1)
+      let foot = add(t1, scale(p1, d))
+      let foot-frac = dot(sub(foot, b0), u2) / lb
       if (
         to == auto
           and calc.abs(d) > 1e-6
@@ -113,37 +112,43 @@
         // on b's interior opposite the `from` tap.
         (t1, foot)
       } else {
-        let t2 = _lerp(b0, b1, if to == auto { 0.5 } else { to })
+        let t2 = lerp(b0, b1, if to == auto { 0.5 } else { to })
         if calc.abs(d) > 1e-6 {
           // Offset bars: Z — perpendicular out to the halfway plane,
           // along it, perpendicular into the other bar.
-          let m1 = _add(t1, _mul(p1, d / 2))
-          let m2 = _add(t2, _mul(p1, -d / 2))
+          let m1 = add(t1, scale(p1, d / 2))
+          let m2 = add(t2, scale(p1, -d / 2))
           (t1, m1, m2, t2)
         } else {
           // Collinear bars: U around them on the chosen side.
           let q = if side == auto {
             // below horizontal bars; east of vertical ones
-            if p1.at(1) < -1e-6 { p1 } else if p1.at(1) > 1e-6 {
-              _mul(p1, -1)
-            } else if p1.at(0) > 0 { p1 } else { _mul(p1, -1) }
+            if p1.at(1) < -1e-6 {
+              p1
+            } else if p1.at(1) > 1e-6 {
+              scale(p1, -1)
+            } else if p1.at(0) > 0 {
+              p1
+            } else {
+              scale(p1, -1)
+            }
           } else {
             let dir = (
-              north: (0, 1),
-              south: (0, -1),
-              east: (1, 0),
-              west: (-1, 0),
+              north: (0, 1, 0),
+              south: (0, -1, 0),
+              east: (1, 0, 0),
+              west: (-1, 0, 0),
             ).at(side)
-            let along = _dot(p1, dir)
+            let along = dot(p1, dir)
             assert(
               calc.abs(along) > 1e-6,
               message: "link() side " + repr(side) + " is parallel to the bars",
             )
-            if along > 0 { p1 } else { _mul(p1, -1) }
+            if along > 0 { p1 } else { scale(p1, -1) }
           }
-          let run = calc.max(_dot(t1, q), _dot(t2, q)) + clearance
-          let m1 = _add(t1, _mul(q, run - _dot(t1, q)))
-          let m2 = _add(t2, _mul(q, run - _dot(t2, q)))
+          let run = calc.max(dot(t1, q), dot(t2, q)) + clearance
+          let m1 = add(t1, scale(q, run - dot(t1, q)))
+          let m2 = add(t2, scale(q, run - dot(t2, q)))
           (t1, m1, m2, t2)
         }
       }
@@ -156,7 +161,7 @@
       // free side and upright rotation.
       let best = (0, none)
       for i in range(pts.len() - 1) {
-        let l = _len(_sub(pts.at(i + 1), pts.at(i)))
+        let l = dist(pts.at(i), pts.at(i + 1))
         if l > best.at(0) { best = (l, i) }
       }
       let i = best.at(1)

@@ -4,6 +4,7 @@
 
 #import "/src/deps.typ": cetz
 #import "/src/core.typ": symbol
+#import "/src/shapes.typ": circle-anchors
 
 /// Mixer (circle with an inscribed ×).
 ///
@@ -20,31 +21,16 @@
 /// - label: external label (standard label dict).
 /// - angle (angle): rotation.
 /// -> content
-#let mixer(name, ..args) = {
-  let positions = args.pos()
-  let overrides = args.named()
-
-  let draw(ctx, positions, style) = {
-    let r = style.at("radius", default: 0.16)
-    let s = style.at("stroke", default: 0.8pt + black)
-    let f = style.at("fill", default: none)
+#let mixer(name, ..args) = symbol(
+  "mixer",
+  name,
+  ..args,
+  draw: (ctx, positions, style) => {
+    let (r, s) = (style.radius, style.stroke)
+    cetz.draw.circle((0, 0), radius: r, stroke: s, fill: style.fill)
     let d = r / calc.sqrt(2)
-
-    cetz.draw.circle((0, 0), radius: r, stroke: s, fill: f)
     cetz.draw.line((-d, -d), (d, d), stroke: s)
     cetz.draw.line((-d, d), (d, -d), stroke: s)
-
-    cetz.draw.anchor("default", (0, 0))
-    cetz.draw.anchor("center", (0, 0))
-    cetz.draw.anchor("north", (0, r))
-    cetz.draw.anchor("south", (0, -r))
-    cetz.draw.anchor("east", (r, 0))
-    cetz.draw.anchor("west", (-r, 0))
-    cetz.draw.anchor("north-east", (d, d))
-    cetz.draw.anchor("south-east", (d, -d))
-    cetz.draw.anchor("south-west", (-d, -d))
-    cetz.draw.anchor("north-west", (-d, d))
-  }
-
-  symbol("mixer", name, ..positions, ..overrides, draw: draw)
-}
+    circle-anchors(r)
+  },
+)

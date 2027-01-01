@@ -175,6 +175,7 @@
     "window-fill": auto, // auto => stroke paint
     smoke: false, // two wisps drifting off the pipe
     lead: 0.15,
+    elbow: 0.25, // L-bend length used when `on:` taps a vertical bus
     label: (distance: 0.1),
   ),
 
@@ -192,6 +193,7 @@
     stroke: 0.8pt + black,
     fill: none, // car body / pedestal fill
     lead: 0.15,
+    elbow: 0.25, // L-bend length used when `on:` taps a vertical bus
     label: (distance: 0.1),
   ),
 
@@ -204,6 +206,7 @@
     "triangle-fill": none, // inner triangle fill (set to `black` for filled arrow)
     "triangle-height": 0.45, // triangle height as fraction of panel height
     lead: 0.15,
+    elbow: 0.25, // L-bend length used when `on:` taps a vertical bus
     label: (distance: 0.1),
   ),
 
@@ -471,7 +474,7 @@
   ),
 
   // ── External grid / infinite bus ────────────────────────────────
-  grid: (
+  "external-grid": (
     size: 0.9,
     // width/height override `size` per-axis to draw a rectangular grid;
     // `none` means "fall back to size" (a square).
@@ -524,14 +527,5 @@
     // placement scaffold and overlay their own components without
     // visual collisions.
     body: true,
-  ),
-
-  // ── Debug (show anchors, like cetz) ────────────────────────────
-  debug: (
-    enabled: false,
-    radius: 0.05,
-    stroke: red,
-    fill: red,
-    font-size: 5pt,
   ),
 )

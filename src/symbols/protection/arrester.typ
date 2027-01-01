@@ -5,6 +5,7 @@
 
 #import "/src/deps.typ": cetz
 #import "/src/core.typ": symbol
+#import "/src/shapes.typ": compass-anchors, inline-leads, solid-paint
 
 /// Surge arrester. Two-node: pass `in` (the protected conductor side)
 /// and `out` (the earthed side); the body sits at the midpoint with
@@ -27,74 +28,35 @@
 /// - fill: body fill (default `none`).
 /// - label: standard label dict.
 /// -> content
-#let arrester(name, ..args) = {
-  let positions = args.pos()
-  let overrides = args.named()
+#let arrester(name, ..args) = symbol(
+  "arrester",
+  name,
+  ..args,
+  nodes: 2,
+  label-dir: 90deg,
+  draw: (ctx, positions, style) => {
+    let (hl, hw, s) = (style.length / 2, style.width / 2, style.stroke)
+    inline-leads(ctx, positions, hl)
+    cetz.draw.rect((-hl, -hw), (hl, hw), stroke: s, fill: style.fill)
 
-  let draw(ctx, positions, style) = {
-    let s = style.at("stroke", default: 0.8pt + black)
-    let f = style.at("fill", default: none)
-    let len = style.at("length", default: 0.6)
-    let w = style.at("width", default: 0.26)
-    let hl = style.at("head-length", default: 0.2)
-    let hw = style.at("head-width", default: 0.15)
-    let hf = style.at("head-fill", default: auto)
-    if hf == auto {
-      let p = std.stroke(s).paint
-      hf = if p == auto { black } else { p }
-    }
-
-    if positions.len() != 2 {
-      assert(false, message: "arrester() requires two positions (in, out)")
-    }
-
-    let span = cetz.vector.dist(positions.at(0), positions.at(1))
-    let half = span / 2
-    let half-len = len / 2
-
-    let wire-stroke = ctx
-      .style
-      .at("cetz-power", default: (:))
-      .at("wire", default: (:))
-      .at("stroke", default: s)
-    if half > half-len {
-      cetz.draw.line((-half, 0), (-half-len, 0), stroke: wire-stroke)
-      cetz.draw.line((half-len, 0), (half, 0), stroke: wire-stroke)
-    }
-
-    // Body rectangle.
-    cetz.draw.rect(
-      (-half-len, -w / 2),
-      (half-len, w / 2),
-      stroke: s,
-      fill: f,
-    )
-    // Arrow inside, pointing toward `out`: shaft from the in-side
-    // edge, solid head with its tip on the out-side inner edge.
-    let tip = half-len - 0.04
-    cetz.draw.line((-half-len, 0), (tip - hl, 0), stroke: s)
+    // Filled arrow toward the earthed side; the small gap before the box
+    // edge keeps the tip's miter inside.
+    let tip = hl - 0.04
+    let base = tip - style.head-length
+    let hh = style.head-width / 2
+    cetz.draw.line((-hl, 0), (base, 0), stroke: s)
     cetz.draw.line(
-      (tip - hl, hw / 2),
+      (base, hh),
       (tip, 0),
-      (tip - hl, -hw / 2),
+      (base, -hh),
       close: true,
       stroke: s,
-      fill: hf,
+      fill: if style.head-fill == auto {
+        solid-paint(s)
+      } else {
+        style.head-fill
+      },
     )
-
-    cetz.draw.anchor("center", (0, 0))
-    cetz.draw.anchor("north", (0, w / 2))
-    cetz.draw.anchor("south", (0, -w / 2))
-    cetz.draw.anchor("east", (half-len, 0))
-    cetz.draw.anchor("west", (-half-len, 0))
-  }
-
-  symbol(
-    "arrester",
-    name,
-    ..positions,
-    ..overrides,
-    label-dir: 90deg,
-    draw: draw,
-  )
-}
+    compass-anchors(hl, hw)
+  },
+)

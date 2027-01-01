@@ -8,7 +8,7 @@
 // defaults to `size` when omitted.
 #diagram(length: 1cm, {
   // wide source feeding a bus from its east edge (no lead stub)
-  external-grid("g", (0, 0), width: 2.2, height: 1.1, distance: 0)
+  external-grid("g", (0, 0), width: 2.2, height: 1.1, lead: 0)
   bus("b", (3.2, 0.2), (3.2, 0.9))
   wire("g.east", "b.mid")
 

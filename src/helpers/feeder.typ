@@ -203,7 +203,9 @@
     }
     let drawer = st.at("draw", default: if drop-draw == auto {
       default-drop
-    } else { drop-draw })
+    } else {
+      drop-draw
+    })
     drawer((
       name: name + "-" + str(i),
       at: tap,
@@ -225,13 +227,17 @@
         .at("cetz-power", default: (:))
         .at("wire", default: (:))
         .at("stroke", default: 0.8pt + black)
-    } else { line-stroke }
+    } else {
+      line-stroke
+    }
     cetz.draw.line(start, along(total), stroke: run-stroke)
     if extend > 0 {
       let tail-stroke = if extend-stroke == auto {
         let s = stroke(run-stroke)
         (paint: s.paint, thickness: s.thickness, dash: "dashed")
-      } else { extend-stroke }
+      } else {
+        extend-stroke
+      }
       cetz.draw.line(along(total), along(total + extend), stroke: tail-stroke)
     }
   })
