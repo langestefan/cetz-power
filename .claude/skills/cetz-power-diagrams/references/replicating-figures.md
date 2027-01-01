@@ -60,7 +60,10 @@ typst compile --root . figure.typ new.png --ppi 200
 magick original.png new.png -resize x900 +append compare.png
 ```
 
-Count first, then judge the layout. Buses, lines, transformers, loads and open
+Compare the proportions first: a box relative to the text in it. If everything is larger
+than in the original, lower `diagram(length: …)` by that factor.
+
+Then count, and judge the layout last. Buses, lines, transformers, loads and open
 switches must match the original in number and in what they connect. A missing
 line is a worse mistake than a crooked one. Then go through the check at the end
 of `design-rules.md`.
