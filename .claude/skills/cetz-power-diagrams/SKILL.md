@@ -49,7 +49,7 @@ Which import to use:
 
   ```bash
   mkdir -p ~/.local/share/typst/packages/local/cetz-power   # Linux
-  ln -s /path/to/cetz-power ~/.local/share/typst/packages/local/cetz-power/0.1.1
+  ln -s /path/to/cetz-power ~/.local/share/typst/packages/local/cetz-power/0.2.0
   ```
 
   macOS: `~/Library/Application Support/typst/packages/local/…`.

@@ -7,6 +7,7 @@ tests/*/out/
 *.svg
 *.png
 !assets/*.svg
+!docs/public/favicon.svg
 
 # ── Astro / Starlight docs site (docs/) ──────────────────────────────
 docs/node_modules/
