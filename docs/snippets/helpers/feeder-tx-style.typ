@@ -2,21 +2,21 @@
 #set page(margin: 4pt, width: auto, height: auto)
 #set text(size: 7pt)
 
-// Per-station `tx-stroke` / `tx-fill` colour the transformers, the same way
-// `stroke` / `fill` colour the load arrows — here each drop is colour-coded.
+// `tx` and `load` take style dictionaries, here to colour-code each drop.
 #diagram(length: 1.1cm, {
   feeder(
     "f",
     (0, 0),
     (
-      (label: [feeder A], load: [10 A], tx-stroke: red, stroke: red, fill: red),
+      (
+        label: [feeder A],
+        load: (content: [10 A], stroke: red),
+        tx: (stroke: red),
+      ),
       (
         label: [feeder B],
-        load: [8 A],
-        tx-stroke: blue,
-        tx-fill: blue.lighten(75%),
-        stroke: blue,
-        fill: blue.lighten(40%),
+        load: (content: [8 A], stroke: blue, fill: blue.lighten(40%)),
+        tx: (stroke: blue, fill: blue.lighten(75%)),
       ),
     ),
     spacing: 2.6,

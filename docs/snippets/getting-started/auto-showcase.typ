@@ -8,7 +8,7 @@
   external-grid("net", (0, 3.4))
   bus("hv", (-1.3, 2.2), (1.3, 2.2), label: (
     content: [150 kV],
-    anchor: "west",
+    side: "west",
   ))
   wire("net.in", "hv.mid")
   transformer(
@@ -20,11 +20,11 @@
   )
   bus("mv", (-2.4, 0.4), (2.4, 0.4), label: (
     content: [21 kV],
-    anchor: "west",
+    side: "west",
   ))
   load("l1", bus-frac("mv", 0.14), on: "mv", label: [4 MW])
   load("l2", bus-frac("mv", 0.32), on: "mv", label: [6 MW])
-  bus("aux", (3.6, 0.4), (5.6, 0.4), label: (content: [aux], anchor: "east"))
+  bus("aux", (3.6, 0.4), (5.6, 0.4), label: (content: [aux], side: "east"))
   pv-panel("pv", bus-frac("aux", 0.5), on: "aux", side: "north")
   link("mv", "aux", from: 0.9, kind: "cable", label: [reserve])
 })

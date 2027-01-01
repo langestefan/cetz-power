@@ -20,11 +20,9 @@
             lead: 0.9,
             spacing: 1.1,
             drop: 0.7,
-            tx-radius: 0.13,
-            tx-distance: 0.14,
-            load-size: 0.18,
-            load-lead: 0.08,
             extend: 0.4,
+            tx: (radius: 0.13, distance: 0.14),
+            load: (size: 0.18, lead: 0.08),
           )
         },
       ),

@@ -10,8 +10,7 @@
     (0, 0),
     ((label: [big], load: [10 A]), (label: [drop], load: [10 A])),
     drop: 1.3,
-    tx-radius: 0.3,
-    tx-distance: 0.34,
-    load-size: 0.34,
+    tx: (radius: 0.3, distance: 0.34),
+    load: (size: 0.34),
   )
 })

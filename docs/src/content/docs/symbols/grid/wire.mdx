@@ -118,17 +118,15 @@ label sits at the fraction `at:` along it (midpoint by default),
 `upright: auto` turns the text to read along a vertical segment.
 
 ```typst
-note(
-  ..args,                      // pos, body — or a, b, body (segment form)
-  side: auto,                  // compass side; auto = "north" (point form)
+note(..args, // pos, body — or a, b, body (segment form)
+side: auto, // compass side; auto = "north" (point form)
                                // or the segment's perpendicular (segment form)
-  distance: 0.15,              // gap from the anchor point
-  text-align: auto,            // left / center / right; auto keeps cetz's default
-  size: 7pt,                   // font size
-  upright: auto,               // turn -90° beside a vertical segment;
+distance: 0.15, // gap from the anchor point
+align: auto, // left / center / right; auto keeps cetz's default
+size: 7pt, // font size
+upright: auto, // turn -90° beside a vertical segment;
                                // auto = segment form only
-  at: 50%,                     // segment form: fraction along a → b
-)
+at: 50%, // segment form: fraction along a → b)
 
 note("b1.mid", "b2.mid", [500 m])          // caption on the free side
 note("a.in", "b.in", [Kabel], at: 0.3)     // 30 % of the way along

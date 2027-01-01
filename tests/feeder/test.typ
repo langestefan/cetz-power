@@ -81,25 +81,25 @@
     "f",
     (0, 0),
     (
-      (label: [thin], load: [2 A], stroke: 0.4pt + black, fill: none),
-      (label: [thick], load: [5 A], stroke: 1.5pt + black, tx: false),
-      (label: [red], load: [3 A], stroke: red, fill: red),
+      (label: [thin], load: (content: [2 A], stroke: 0.4pt, fill: none)),
+      (label: [thick], load: (content: [5 A], stroke: 1.5pt), tx: false),
+      (label: [red], load: (content: [3 A], stroke: red)),
     ),
     spacing: 2,
   )
 })
 
-// Transformer styling: feeder-wide tx-fill + per-station tx-stroke / tx-fill.
+// Transformer styling: feeder-wide and per station.
 #test({
   feeder(
     "f",
     (0, 0),
     (
-      (label: [A], load: [6 A], tx-stroke: red, stroke: red, fill: red),
-      (label: [B], load: [6 A], tx-stroke: blue, tx-fill: blue.lighten(70%)),
+      (label: [A], load: (content: [6 A], stroke: red), tx: (stroke: red)),
+      (label: [B], load: [6 A], tx: (stroke: blue, fill: blue.lighten(70%))),
     ),
-    tx-fill: yellow.lighten(60%),
     spacing: 2.4,
+    tx: (fill: yellow.lighten(60%)),
   )
 })
 
@@ -110,7 +110,7 @@
     (0, 0),
     ((label: [N1], load: [6 A]), (label: [N2], load: [6 A])),
     currents: ([12 A], [6 A], none),
-    line-stroke: 1.6pt + blue,
+    stroke: 1.6pt + blue,
     extend-stroke: (paint: blue, thickness: 1.6pt, dash: "dashed"),
   )
 })
@@ -177,10 +177,9 @@
             angle: -90deg,
             lead: 0.8,
             drop: 0.7,
-            tx-radius: 0.13,
-            tx-distance: 0.14,
-            load-size: 0.18,
             extend: 0.3,
+            tx: (radius: 0.13, distance: 0.14),
+            load: (size: 0.18),
           )
         },
       ),

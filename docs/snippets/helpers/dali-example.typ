@@ -36,9 +36,9 @@
     lead: 0.3,
     tail: 0.5,
     clamp-radius: cr,
-    tx-stroke: blue,
-    label: [Meter],
+    body: [Meter],
     fill: blue.lighten(92%),
+    tx: (stroke: blue),
   )
   caps("m2", 6.8, 1.0, [$I_2$], [$U_2$])
 

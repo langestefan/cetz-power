@@ -202,16 +202,14 @@
     "f1",
     (-3.3, 0.9),
     (3.3, 7.6),
-    title: [Feeder 1],
-    distance: 0.1,
+    label: (content: [Feeder 1], distance: 0.1),
     stroke: dash,
   )
   area(
     "f2",
     (3.5, 0.9),
     (6.6, 7.6),
-    title: [Feeder 2],
-    distance: 0.1,
+    label: (content: [Feeder 2], distance: 0.1),
     stroke: dash,
   )
 })

@@ -1,55 +1,59 @@
-// Phase-conductor ticks — the small slanted slashes drawn across a
-// conductor to mark its phase/conductor count (three slashes = the
-// usual three-phase marking on single-line diagrams).
+// The slanted slashes across a conductor that state its number of phases.
 
 #import "/src/deps.typ": cetz
+#import "/src/utils.typ": resolve-style
 
-/// Draw `count` slanted tick marks across a conductor at `pos`.
+/// Draw `count` tick marks across a conductor.
 ///
-/// `angle` is the direction of the conductor the ticks sit on
-/// (`0deg` horizontal, `-90deg`/`90deg` vertical) — the ticks are
-/// spaced along it and slanted across it.
+/// - `phase-ticks(a, b)` marks the conductor from `a` to `b`, halfway or at
+///   `at:`, and takes its direction from the two points.
+/// - `phase-ticks(pos, angle: 90deg)` marks a point on a conductor running in
+///   the direction `angle`.
 ///
-/// ```typst
-/// wire((0, 0), (3, 0))
-/// phase-ticks((0.8, 0))                            // three-phase mark
-/// wire((4, 1), (4, -1))
-/// phase-ticks((4, 0.4), angle: -90deg)             // on a vertical run
-/// phase-ticks(("a.mid", 35%, "b.mid"), count: 4)   // lerp coords work
-/// ```
+/// For a mark on a `wire()`, pass `ticks: 3` to the wire instead.
 ///
-/// - pos (coordinate): where on the conductor the tick group sits —
-///   any CeTZ coord (anchor, tuple, lerp).
-/// - angle (angle): conductor direction. Default `0deg` (horizontal).
-/// - count (int): number of ticks. Default `3` (three-phase).
-/// - spacing (float): distance between tick centres along the
-///   conductor.
-/// - length (float): length of each tick stroke.
-/// - slant (angle): angle of each tick relative to the conductor.
-///   Default `55deg`.
-/// - stroke: tick stroke. Default `0.7pt + black`.
+/// - at (ratio): position along `a`→`b`. Default `50%`.
+/// - angle (angle): conductor direction in the one-point form.
+/// - count (int): number of ticks.
+/// - spacing (float): distance between ticks.
+/// - length (float): length of a tick.
+/// - slant (angle): angle between tick and conductor.
+/// - stroke (stroke): folds over the wire stroke.
 /// -> content
 #let phase-ticks(
-  pos,
+  ..pts,
+  at: 50%,
   angle: 0deg,
   count: 3,
   spacing: 0.07,
   length: 0.21,
   slant: 55deg,
-  stroke: 0.7pt + black,
+  stroke: 0.7pt,
 ) = {
+  assert(
+    pts.pos().len() in (1, 2) and pts.named() == (:),
+    message: "phase-ticks() takes one position or the two ends of a conductor",
+  )
   assert(
     type(count) == int and count >= 1,
     message: "phase-ticks count must be an integer >= 1, got " + repr(count),
   )
-  let dx = length / 2 * calc.cos(slant)
-  let dy = length / 2 * calc.sin(slant)
-  cetz.draw.group({
-    cetz.draw.set-origin(pos)
-    cetz.draw.rotate(angle)
-    for i in range(count) {
-      let o = (i - (count - 1) / 2) * spacing
-      cetz.draw.line((o - dx, -dy), (o + dx, dy), stroke: stroke)
+  cetz.draw.get-ctx(ctx => {
+    let s = resolve-style(ctx, "wire", (stroke: stroke)).stroke
+    let (_, ..pts) = cetz.coordinate.resolve(ctx, ..pts.pos())
+    let (pos, angle) = if pts.len() == 1 {
+      (pts.first(), angle)
+    } else {
+      (cetz.vector.lerp(..pts, float(at)), cetz.vector.angle2(..pts))
     }
+    let (dx, dy) = (length / 2 * calc.cos(slant), length / 2 * calc.sin(slant))
+    cetz.draw.group({
+      cetz.draw.set-origin(pos)
+      cetz.draw.rotate(angle)
+      for i in range(count) {
+        let x = (i - (count - 1) / 2) * spacing
+        cetz.draw.line((x - dx, -dy), (x + dx, dy), stroke: s)
+      }
+    })
   })
 }

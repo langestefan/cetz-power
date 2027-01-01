@@ -5,7 +5,8 @@
 
 #import "/src/deps.typ": cetz
 #import "/src/core.typ": symbol
-#import "/src/shapes.typ": compass-anchors, inline-leads, solid-paint
+#import "/src/shapes.typ": compass-anchors, inline-leads
+#import "/src/utils.typ": or-auto, solid-paint
 
 /// Surge arrester. Two-node: pass `in` (the protected conductor side)
 /// and `out` (the earthed side); the body sits at the midpoint with
@@ -51,11 +52,7 @@
       (base, -hh),
       close: true,
       stroke: s,
-      fill: if style.head-fill == auto {
-        solid-paint(s)
-      } else {
-        style.head-fill
-      },
+      fill: or-auto(style.head-fill, solid-paint(s)),
     )
     compass-anchors(hl, hw)
   },

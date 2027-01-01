@@ -10,7 +10,8 @@
 
 #import "/src/deps.typ": cetz
 #import "/src/drop.typ": drop-symbol
-#import "/src/shapes.typ": compass-anchors, solid-paint
+#import "/src/shapes.typ": compass-anchors
+#import "/src/utils.typ": or-auto, solid-paint
 
 /// Factory / industrial load.
 ///
@@ -106,11 +107,7 @@
         (x + win-w / 2, win-y + win-h / 2),
         radius: win-h * 0.4,
         stroke: none,
-        fill: if style.window-fill == auto {
-          solid-paint(s)
-        } else {
-          style.window-fill
-        },
+        fill: or-auto(style.window-fill, solid-paint(s)),
       )
     }
 

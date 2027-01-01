@@ -10,7 +10,8 @@
 
 #import "/src/deps.typ": cetz
 #import "/src/drop.typ": drop-symbol
-#import "/src/shapes.typ": compass-anchors, solid-paint
+#import "/src/shapes.typ": compass-anchors
+#import "/src/utils.typ": solid-paint
 
 /// Side view of a car, nose left: `length` long, standing on `(x, y)` (its
 /// front-bottom corner at ground level). Digitised from the reference

@@ -7,7 +7,7 @@
   bus("b", (0, 0), length: 1.4, angle: 90deg)
   transformer3("t", (2.2, 0), label: (
     content: [23 / 0,96 / 0,69 kV],
-    anchor: "south",
+    side: "south",
   ))
   wire("b.mid", "t.hv")
 

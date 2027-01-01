@@ -8,6 +8,7 @@
 
 #import "/src/deps.typ": cetz
 #import "/src/core.typ": symbol
+#import "/src/utils.typ": solid-paint
 #import "/src/shapes.typ": inline-leads, sine-points
 
 /// Current source. Two-node: pass `in` and `out` and the arrow
@@ -38,7 +39,7 @@
       (-r * 0.5, y),
       (r * 0.5, y),
       stroke: s,
-      mark: (end: ">", fill: black, scale: 0.7),
+      mark: (end: ">", fill: solid-paint(s), scale: 0.7),
     )
     if ac {
       cetz.draw.line(

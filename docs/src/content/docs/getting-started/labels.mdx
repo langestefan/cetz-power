@@ -16,7 +16,7 @@ transformer("t1", (0, 0), (2, 0), label: [132/11 kV])
 // Dict form overrides any of: content, anchor, align, distance, size, upright.
 transformer("t2", (0, -1), (2, -1), label: (
   content: [T₁],
-  anchor: "south",    // world-space position relative to the symbol
+  side: "south",    // world-space position relative to the symbol
   align: auto,        // text-box anchor; `auto` = opposite of `anchor`
   distance: 0.2,      // gap between symbol edge and text
   size: 9pt,          // font size
@@ -78,12 +78,12 @@ is the fallback. Here's the cascade for the `bus` family:
 // 1. Per-call dict — the usual way.
 bus("b1", (0, 0), length: 4, label: (
   content: [HV bus],
-  anchor: "south", distance: 0.4,
+  side: "south", distance: 0.4,
 ))
 
 // 2. Set a family default for every bus in this canvas.
 cetz.draw.set-style(cetz-power: (bus: (
-  label: (anchor: "south", distance: 0.3),
+  label: (side: "south", distance: 0.3),
 )))
 bus("b1", (0, 0), label: [HV bus])
 bus("b2", (0, -2), label: [LV bus])

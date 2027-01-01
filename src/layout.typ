@@ -32,11 +32,6 @@
   "south-east": "north-west",
 )
 
-/// Opposite of a compass anchor. Non-compass names fall back to
-/// "center" — they're assumed to be symbol-specific anchors and the
-/// caller should set an alignment explicitly.
-#let opposite(anchor) = compass-opposites.at(anchor, default: "center")
-
 /// Snap an angle to the nearest compass direction.
 ///
 /// Each direction owns the sector centred on its angle: 45° sectors for

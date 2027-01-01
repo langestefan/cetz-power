@@ -12,6 +12,6 @@
   junction("j4", (2, -1.2))
   junction("no", (3, -0.6), open: true, label: (
     content: [netopening],
-    anchor: "east",
+    side: "east",
   ))
 })

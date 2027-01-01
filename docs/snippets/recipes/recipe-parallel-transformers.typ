@@ -23,21 +23,21 @@
   // horizontal line. Sits just to the left of HS1 (close in x).
   machine("M1", (1.3, upper-y), "V", label: (
     content: align(center)[Voedende net \ 80027 kW \ 75376 kvar],
-    anchor: "south",
+    side: "south",
     distance: 0.15,
   ))
 
   // HS1 — 150 kV high-voltage substation bus.
   bus("hs1", (hs1-x, 0), length: bus-len, angle: 90deg, label: (
     content: align(center)[Onderstation HS1 \ 150,000 kV \ 0,000 °],
-    anchor: "north",
+    side: "north",
     distance: 0.15,
   ))
 
   // MS1 — 10 kV medium-voltage substation bus.
   bus("ms1", (ms1-x, 0), length: bus-len, angle: 90deg, label: (
     content: align(center)[Onderstation MS1 \ 10,430 kV \ -8,396 °],
-    anchor: "north",
+    side: "north",
     distance: 0.15,
   ))
 
@@ -50,14 +50,14 @@
   // which now sits below the upper lead.
   transformer("t1", (hs1-x, upper-y), (ms1-x, upper-y), radius: 0.25, label: (
     content: align(center)[T1 \ trap: -8 \ 132 / 10 kV \ 87 %],
-    anchor: "north",
+    side: "north",
     distance: 0.15,
   ))
 
   // Lower parallel transformer T2 — different tap setting.
   transformer("t2", (hs1-x, lower-y), (ms1-x, lower-y), radius: 0.25, label: (
     content: align(center)[T2 \ trap: -9 \ 129,75 / 10 kV \ 98 %],
-    anchor: "south",
+    side: "south",
     distance: 0.15,
   ))
 
@@ -99,7 +99,7 @@
   wire("ms1.mid", (ms1-x + 2.0, 0))
   load("ld", (ms1-x + 2.0, 0), angle: 90deg, label: (
     content: align(center)[60000 kW \ 60000 kvar],
-    anchor: "south",
+    side: "south",
     distance: 0.15,
   ))
 })

@@ -6,7 +6,7 @@
   transformer("t1", (0, 1), (0, -1), label: [auto])
 
   // … and the global opt-out — every later label pinned north again.
-  cetz.draw.set-style(cetz-power: (label: (anchor: "north")))
+  cetz.draw.set-style(cetz-power: (label: (side: "north")))
   transformer("t2", (2.5, 1), (2.5, -1), label: [pinned])
   load("l1", (4.5, 0.4), label: [north too])
 })

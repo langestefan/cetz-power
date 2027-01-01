@@ -4,14 +4,7 @@
 // local +x along in→out for a two-node symbol.
 
 #import "deps.typ": cetz
-#import "utils.typ": resolve-style
-
-/// The paint of a stroke, for filling glyph parts in the outline colour.
-/// -> color | gradient | tiling
-#let solid-paint(s) = {
-  let paint = std.stroke(s).paint
-  if paint == auto { black } else { paint }
-}
+#import "utils.typ": or-auto, resolve-style, solid-paint
 
 /// Register `center` plus the four compass anchors of a body with
 /// half-width `hw` and half-height `hh`, and optionally its corners.
@@ -61,7 +54,7 @@
 ) = {
   if positions.len() == 2 {
     let half = cetz.vector.dist(..positions) / 2
-    let after = if after == auto { before } else { after }
+    let after = or-auto(after, before)
     let s = if stroke == auto {
       resolve-style(ctx, "wire", (:)).stroke
     } else {

@@ -23,7 +23,7 @@ JOBS="${JOBS:-$((cores > 3 ? cores - 2 : 1))}"
 render() {
   local stem="${2%.typ}"
   stem="${stem//\//__}"
-  if ! typst compile --root "$1" --ppi "$PPI" "$1/$2" "$3/$stem-{0p}.png" 2>"$3/$stem.err"; then
+  if ! typst compile --root "$1" --ppi "$PPI" "$1/$2" "$3/$stem-{p}.png" 2>"$3/$stem.err"; then
     echo "$2" >>"$3/FAILED"
   else
     rm -f "$3/$stem.err"

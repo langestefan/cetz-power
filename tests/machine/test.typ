@@ -42,7 +42,7 @@
   import "/src/lib.typ": *
   machine("gen", (0, 0), letter: "A", label: (
     content: align(center)[Asynchronous \ generator],
-    anchor: "south",
+    side: "south",
     distance: 0.35,
   ))
 })

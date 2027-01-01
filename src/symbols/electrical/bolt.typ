@@ -9,6 +9,7 @@
 
 #import "/src/deps.typ": cetz
 #import "/src/core.typ": symbol
+#import "/src/utils.typ": or-auto, solid-paint
 
 /// Lightning bolt symbol — zigzag between `in` and `out`.
 ///
@@ -23,7 +24,7 @@
 /// - amplitude (float): how far each kink deviates from the centerline.
 /// - arrow (bool): whether to draw an arrowhead at the `out` end.
 ///   Default `true` — useful for indicating fault-current direction.
-/// - arrow-color: fill colour for the arrowhead. Defaults to `black`;
+/// - arrow-color: fill colour for the arrowhead. Defaults to the stroke colour;
 ///   pass the same colour as `stroke` for a colour-matched arrow.
 /// - stroke: stroke for the bolt path (style override).
 /// - label: standard label dict.
@@ -43,7 +44,9 @@
     cetz.draw.line(
       ..pts,
       stroke: style.stroke,
-      mark: if style.arrow { (end: ">", fill: style.arrow-color) },
+      mark: if style.arrow {
+        (end: ">", fill: or-auto(style.arrow-color, solid-paint(style.stroke)))
+      },
     )
     cetz.draw.anchor("center", (0, 0))
   },

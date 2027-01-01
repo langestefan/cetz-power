@@ -1,56 +1,60 @@
-// Default styles for all cetz-power symbols.
+// Default styles for all cetz-power symbols: the single source of defaults,
+// and the list of arguments each symbol accepts.
 //
-// Everything is keyed under `ctx.style.cetz-power`. To override globally:
+// Three levels, lowest precedence first:
 //
-//     cetz.draw.set-style(cetz-power: (stroke: 1.2pt))
+//     cetz.draw.set-style(cetz-power: (stroke: 1.2pt + blue))          // all
+//     cetz.draw.set-style(cetz-power: (transformer: (radius: 0.4)))    // family
+//     transformer("t", a, b, radius: 0.5, stroke: red)                 // call
 //
-// Or per-symbol family:
-//
-//     cetz.draw.set-style(cetz-power: (transformer: (radius: 0.4)))
-//
-// Individual calls can override with named arguments, e.g. `stroke: red`.
+// Strokes fold: `stroke: red` changes the colour and keeps the thickness of
+// the level below. `label` merges per key. See `resolve-style` in `utils.typ`.
 
 #let default = (
-  // Base defaults that cascade down to each symbol unless overridden.
+  // Base values every family inherits.
   stroke: 0.8pt + black,
   fill: none,
   scale: 1.0,
-  // Default label style. Each symbol can override its label sub-dict.
+  // Label defaults, see `label.typ` for the keys. `side: auto` is the
+  // symbol's free side: the perpendicular of the in→out axis of a two-node
+  // symbol; a one-node symbol's own hint (beside a load's tip), else north.
   label: (
     content: none,
-    // Where to attach the label on the symbol (world-space compass).
-    // `auto` picks the symbol's free side: the perpendicular of the
-    // in→out axis on a two-node symbol, the symbol's own hint (e.g.
-    // beside a load's arrow) on a one-node symbol, else "north".
-    anchor: auto,
-    align: auto, // text alignment; auto => opposite of anchor
+    side: auto,
     distance: 0.15,
     size: 8pt,
-    // Rotate the label -90° when it lands east/west (beside a vertical
-    // run) so it reads along the conductor.
+    align: auto,
     upright: false,
+    at: 50%,
   ),
 
   // ── Wire style (plain connections between symbols) ───────────────
   wire: (
-    stroke: 0.8pt + black,
     // Dash pattern applied when a wire is drawn with `kind: "cable"`
     // (any Typst dash spec: "dashed", "dotted", an array pattern, …).
     "cable-dash": "dashed",
+    // Also the defaults of `note`, `link` and `flow-arrow` captions.
+    label: (size: 7pt, upright: auto),
+  ),
+
+  // ── Area (boundary box) ─────────────────────────────────────────
+  area: (
+    stroke: (thickness: 0.6pt, dash: "dashed"),
+    label: (side: "north-west", distance: 0.12, size: 7pt),
   ),
 
   // ── Bus (busbar) ────────────────────────────────────────────────
   // Buses are length-defined, not symbol-sized.
   bus: (
-    stroke: 1.8pt + black, // thicker than wires
+    stroke: 1.8pt, // thicker than wires
     length: 3, // default length in cetz units
     taps: 1, // default tap count
-    // Buses pin their label anchor: unlike other two-node symbols, a
+    // Buses pin their label side: unlike other two-node symbols, a
     // bus's conductors leave PERPENDICULAR to its axis, so the
     // "perpendicular is free" auto rule would drop the label right
     // onto them. North (above the bar / above a vertical bar's top)
     // is the conventional, safe spot.
-    label: (anchor: "north", distance: 0.22),
+    label: (side: "north", distance: 0.22),
   ),
 
   // ── Junction (connection point) ─────────────────────────────────
@@ -61,8 +65,7 @@
     radius: 0.09,
     open: false,
     fill: auto,
-    stroke: 0.8pt + black,
-    label: (anchor: "north", distance: 0.15),
+    label: (side: "north", distance: 0.15),
   ),
 
   // ── Transformer ─────────────────────────────────────────────────
@@ -72,18 +75,21 @@
   transformer: (
     radius: 0.45,
     distance: 0.35,
-    stroke: 0.8pt + black,
-    fill: none,
     // In-circle vector-group marks: `vector: ("delta", "wye")` draws
     // the winding glyphs inside the circles (in-side, out-side); they
     // stay upright under rotation.
     vector: none,
     "vector-size": 0.5, // glyph reach as a fraction of the radius
     "vector-stroke": auto, // auto => follow each winding's stroke
+    // Per winding, in-side and out-side; auto => `stroke` / `fill`.
+    "primary-stroke": auto,
+    "secondary-stroke": auto,
+    "primary-fill": auto,
+    "secondary-fill": auto,
     // On-load tap changer: `oltc: true` draws the thin diagonal arrow
     // through both circles (lower-left → upper-right).
     oltc: false,
-    "oltc-stroke": 0.7pt + black,
+    "oltc-stroke": 0.7pt,
     label: (distance: 0.2),
   ),
 
@@ -92,11 +98,9 @@
   // through-conductor looping around it (series winding).
   autotransformer: (
     radius: 0.32,
-    stroke: 0.8pt + black,
-    fill: none,
     oltc: false,
-    "oltc-stroke": 0.7pt + black,
-    label: (anchor: "south", distance: 0.15),
+    "oltc-stroke": 0.7pt,
+    label: (side: "south", distance: 0.15),
   ),
 
   // ── Three-winding transformer ───────────────────────────────────
@@ -107,12 +111,17 @@
   transformer3: (
     radius: 0.32,
     distance: 0.42,
-    stroke: 0.8pt + black,
-    fill: none,
     // In-circle vector-group marks: three entries (hv, lv, tv).
     vector: none,
     "vector-size": 0.5,
     "vector-stroke": auto,
+    // Per winding (hv, lv, tv); auto => `stroke` / `fill`.
+    "primary-stroke": auto,
+    "secondary-stroke": auto,
+    "tertiary-stroke": auto,
+    "primary-fill": auto,
+    "secondary-fill": auto,
+    "tertiary-fill": auto,
     // Connection points: each terminal exits its circle at the given
     // angle (CCW from +x); `lead` draws a stub of that length out to the
     // anchor (0 = flush on the circle edge).
@@ -120,7 +129,7 @@
     "hv-angle": 180deg,
     "lv-angle": 60deg,
     "tv-angle": -60deg,
-    label: (anchor: "north", distance: 0.2),
+    label: (side: "north", distance: 0.2),
   ),
 
   // ── Current transformer (instrument) ────────────────────────────
@@ -128,8 +137,6 @@
   // a compass anchor (they sit on the circle).
   ct: (
     radius: 0.16,
-    stroke: 0.8pt + black,
-    fill: none,
     label: (distance: 0.2),
   ),
 
@@ -139,9 +146,7 @@
     radius: 0.14,
     distance: 0.14,
     lead: 0.15,
-    stroke: 0.8pt + black,
-    fill: none,
-    label: (anchor: "east", distance: 0.15),
+    label: (side: "east", distance: 0.15),
   ),
 
   // ── Load (arrow) ────────────────────────────────────────────────
@@ -149,8 +154,7 @@
   // small arrows, short visible leads) so plain calls need no tuning.
   load: (
     size: 0.18,
-    stroke: 0.8pt + black,
-    fill: black, // solid filled triangle — the conventional form
+    fill: auto, // solid triangle in the stroke colour
     lead: 0.15, // gap between bus / connection point and arrow base
     elbow: 0.25, // L-bend length used when `on:` taps a vertical bus
     // Labels follow the arrow tip (the symbol's free side) by default.
@@ -169,8 +173,6 @@
     teeth: 3, // sawtooth roof teeth
     box: true, // enclose the building in a rectangular box
     "box-fill": none, // box interior paint
-    stroke: 0.8pt + black,
-    fill: none, // building body fill
     windows: 3, // number of window dashes
     "window-fill": auto, // auto => stroke paint
     smoke: false, // two wisps drifting off the pipe
@@ -190,8 +192,6 @@
     height: 0.7, // pedestal height; the rest scales with it
     box: true, // enclose the pictogram in a square box
     "box-fill": none, // box interior paint
-    stroke: 0.8pt + black,
-    fill: none, // car body / pedestal fill
     lead: 0.15,
     elbow: 0.25, // L-bend length used when `on:` taps a vertical bus
     label: (distance: 0.1),
@@ -201,8 +201,6 @@
   "pv-panel": (
     size: 0.35, // panel width
     aspect: 1.6, // height / width ratio
-    stroke: 0.8pt + black,
-    fill: none, // panel body fill
     "triangle-fill": none, // inner triangle fill (set to `black` for filled arrow)
     "triangle-height": 0.45, // triangle height as fraction of panel height
     lead: 0.15,
@@ -215,10 +213,8 @@
   // (voltage source), A (asynchronous machine), G (generator), etc.
   machine: (
     radius: 0.3,
-    stroke: 0.8pt + black,
-    fill: none,
     "letter-size": 10pt,
-    label: (anchor: "north", distance: 0.3),
+    label: (side: "north", distance: 0.3),
   ),
 
   // ── Device block ────────────────────────────────────────────────
@@ -226,13 +222,11 @@
   // controllers). `body` is the content centred inside the box; the
   // regular `label` dict captions it on the outside.
   block: (
-    stroke: 0.8pt + black,
-    fill: none,
     width: 1.15,
     height: 0.55,
     body: none,
     "body-size": 8pt,
-    label: (anchor: "south", distance: 0.15),
+    label: (side: "south", distance: 0.15),
   ),
 
   // ── Generation plant (wind / PV / BESS combinations) ────────────
@@ -244,8 +238,6 @@
   // 2 = plain box, 3 = bare icons, 4/5 = single-square composites
   // (all technologies overlapping in one square).
   plant: (
-    stroke: 0.8pt + black,
-    fill: none,
     kind: "wind",
     variant: 1,
     cell: 0.7, // width of one technology cell
@@ -253,7 +245,7 @@
     "icon-scale": 0.85, // icon size as a fraction of the cell
     "icon-stroke": auto, // auto => follow `stroke`
     "icon-fill": auto, // hub dot paint; auto => stroke paint
-    label: (anchor: "south", distance: 0.15),
+    label: (side: "south", distance: 0.15),
   ),
 
   // ── Battery ─────────────────────────────────────────────────────
@@ -261,7 +253,6 @@
   // repeated `cells` times. Two-pole by default; override
   // `lead-out: 0` for the single-pole form.
   battery: (
-    stroke: 0.8pt + black,
     cells: 1,
     "long-width": 0.5,
     "short-width": 0.22,
@@ -277,9 +268,9 @@
   // pole textbook form). For a single-line shunt with no ground return,
   // override `lead-out: 0` per call.
   capacitor: (
-    stroke: 0.8pt + black,
     "plate-width": 0.5,
     "plate-gap": 0.12,
+    "plate-stroke": auto, // auto => `stroke`
     "lead-in": 0.3,
     "lead-out": 0.3,
     label: (distance: 0.15),
@@ -289,8 +280,6 @@
   // IEC rectangular form. Symmetric two-pole by default; override
   // `lead-out: 0` for the single-pole / shunt form.
   resistor: (
-    stroke: 0.8pt + black,
-    fill: none,
     width: 0.3,
     length: 0.7,
     "lead-in": 0.2,
@@ -302,7 +291,6 @@
   // IEEE looped form: a chain of semicircular bumps. Symmetric two-
   // pole by default; override `lead-out: 0` for the single-pole form.
   inductor: (
-    stroke: 0.8pt + black,
     bumps: 4,
     "bump-radius": 0.1,
     "lead-in": 0.2,
@@ -316,10 +304,9 @@
   // `none` for the hollow form (pass `fill: black` for the filled
   // textbook version).
   diode: (
-    stroke: 0.8pt + black,
-    fill: none,
     width: 0.4,
     height: 0.4,
+    "bar-width": auto, // cathode bar; auto => `width`
     "lead-in": 0.15,
     "lead-out": 0.15,
     label: (distance: 0.15),
@@ -330,12 +317,12 @@
   // default. Used to mark phase-to-ground faults / surge events in
   // single-line diagrams.
   bolt: (
-    stroke: 1.2pt + black,
+    stroke: 1.2pt,
     segments: 4,
     amplitude: 0.12,
     arrow: true,
-    "arrow-color": black,
-    label: (anchor: "east", distance: 0.15),
+    "arrow-color": auto, // auto => stroke paint
+    label: (side: "east", distance: 0.15),
   ),
 
   // ── Ground ───────────────────────────────────────────────────────
@@ -343,7 +330,6 @@
   // horizontal lines decreasing in width). `kind: "chassis"` uses a
   // hatched bar; `kind: "signal"` uses a filled downward triangle.
   ground: (
-    stroke: 0.8pt + black,
     lead: 0.18,
     width: 0.4,
     kind: "earth",
@@ -354,7 +340,6 @@
   // Two-pin switch with a movable bar between them. Default is OPEN
   // (bar tilted up); `closed: true` shows the bar horizontal.
   switch: (
-    stroke: 0.8pt + black,
     "switch-length": 0.45,
     "pivot-radius": 0.045,
     "open-angle": 30deg,
@@ -371,8 +356,6 @@
   // Square box on a wire (kind: "square"), or the compact "×" marker
   // used in network-overview diagrams (kind: "cross").
   breaker: (
-    stroke: 0.8pt + black,
-    fill: none,
     size: 0.3,
     kind: "square",
     // Content centred in the square — `[R]` marks a recloser, `[S]` a
@@ -387,8 +370,6 @@
   // toward the earthed side (IEC convention). `head-fill: auto`
   // resolves to the stroke paint.
   arrester: (
-    stroke: 0.8pt + black,
-    fill: none,
     length: 0.6,
     width: 0.26,
     "head-length": 0.2,
@@ -403,21 +384,17 @@
   // `"circle"` (ANSI device circle). Wire the trip command to a
   // breaker with a dashed flow-arrow.
   relay: (
-    stroke: 0.8pt + black,
-    fill: none,
     kind: "box",
     width: 0.52,
     height: 0.36,
     radius: 0.24,
     "code-size": 7pt,
-    label: (anchor: "north", distance: 0.15),
+    label: (side: "north", distance: 0.15),
   ),
 
   // ── Fuse ────────────────────────────────────────────────────────
   // Rectangle with a wire through it (IEC convention).
   fuse: (
-    stroke: 0.8pt + black,
-    fill: none,
     length: 0.6,
     width: 0.22,
     label: (distance: 0.15),
@@ -427,8 +404,6 @@
   // Two-node circle with internal markings. `kind: "dc"` draws +/−;
   // "ac" / "sin" / "tri" / "saw" / "rect" draw the matching waveform.
   voltagesource: (
-    stroke: 0.8pt + black,
-    fill: none,
     radius: 0.3,
     kind: "dc",
     label: (distance: 0.2),
@@ -438,8 +413,6 @@
   // Two-node circle with an internal arrow showing the in→out
   // reference direction. `kind: "ac"` overlays a small sine wave.
   currentsource: (
-    stroke: 0.8pt + black,
-    fill: none,
     radius: 0.3,
     kind: "dc",
     label: (distance: 0.2),
@@ -450,27 +423,21 @@
   // each triangle: "ac-dc" (rectifier), "dc-ac" (inverter), "ac-ac",
   // "dc-dc". The `in` glyph sits in the upper-left triangle.
   converter: (
-    stroke: 0.8pt + black,
-    fill: none,
     size: 0.7,
     kind: "ac-dc",
-    label: (anchor: "south", distance: 0.15),
+    label: (side: "south", distance: 0.15),
   ),
 
   // ── Control junctions (block-diagram notation) ──────────────────
   // Summing point: circle with an inscribed "+" spanning the circle.
   adder: (
     radius: 0.16,
-    stroke: 0.8pt + black,
-    fill: none,
-    label: (anchor: "north", distance: 0.15),
+    label: (side: "north", distance: 0.15),
   ),
   // Mixer / multiplier: circle with an inscribed "×".
   mixer: (
     radius: 0.16,
-    stroke: 0.8pt + black,
-    fill: none,
-    label: (anchor: "north", distance: 0.15),
+    label: (side: "north", distance: 0.15),
   ),
 
   // ── External grid / infinite bus ────────────────────────────────
@@ -480,8 +447,6 @@
     // `none` means "fall back to size" (a square).
     width: none,
     height: none,
-    stroke: 0.8pt + black,
-    fill: none,
     lead: 0.2, // lead from connection point to symbol
     "line-count": 2, // hatching density
     // Optional fill colour for the inside of the cross-hatched square
@@ -490,7 +455,7 @@
     // more naturally when the intent is "tint the area behind the
     // hatching" rather than "fill a shape".
     background: none,
-    label: (anchor: "north", distance: 0.2),
+    label: (side: "north", distance: 0.2),
   ),
 
   // ── Winding configurations (transformer vector groups) ─────────
@@ -502,8 +467,6 @@
   // at the top, "U" bottom-left, "W" bottom-right). Rotate with the
   // standard `angle:` arg — e.g. `angle: -150deg` for clock 5.
   winding: (
-    stroke: 0.8pt + black,
-    fill: none,
     size: 0.6,
     "label-size": 8pt,
     "label-distance": 0.18,
@@ -513,7 +476,7 @@
     terminals: ("U", "V", "W"),
     // Per-symbol label dict (the OUTSIDE caption — not the per-terminal
     // labels). Default sits north of the symbol.
-    label: (anchor: "north", distance: 0.28),
+    label: (side: "north", distance: 0.28),
     // Zigzag-specific: how far along the arm the kink sits, as a
     // fraction of `size`. 0.5 = halfway. Smaller values → kink closer
     // to the centre.

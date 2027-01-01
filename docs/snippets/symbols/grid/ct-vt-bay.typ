@@ -8,6 +8,6 @@
   wire("b.mid", (0.6, 0))
   breaker("q", (0.6, 0), (1.5, 0))
   wire((1.5, 0), (3.8, 0))
-  ct("i", (2.2, 0), label: (content: [I], anchor: "north", distance: 0.25))
+  ct("i", (2.2, 0), label: (content: [I], side: "north", distance: 0.25))
   vt("u", (3.1, 0), label: [U])
 })

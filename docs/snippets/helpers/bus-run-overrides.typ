@@ -10,7 +10,7 @@
     (
       (name: "a"),
       (name: "b", length: 30, label: [0.4 km], caption: [B#sub[1]]),
-      (name: "c", length: 20, side: "south"),
+      (name: "c", length: 20, label: (side: "south")),
       (name: "d", length: 25, caption: none),
     ),
     tail: 0.5,

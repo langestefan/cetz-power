@@ -4,7 +4,7 @@
 #diagram(length: 1.6cm, {
   machine("m", (0, 0), "A", label: (
     content: [NE tag],
-    anchor: "north-east",
+    side: "north-east",
     distance: 0.05,
   ))
   // Add more corner labels with extra cetz.draw.content calls if you

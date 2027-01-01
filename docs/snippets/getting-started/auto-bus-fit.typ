@@ -20,6 +20,6 @@
     "b",
     fit: ((7, -0.15), (7, -0.95)),
     over: (ref: 1.4, gap: 0.8),
-    label: (content: [aligned], anchor: "east"),
+    label: (content: [aligned], side: "east"),
   )
 })

@@ -2,6 +2,7 @@
 // a transformer's circles to show its vector group.
 
 #import "/src/deps.typ": cetz
+#import "/src/utils.typ": or-auto
 
 /// One glyph centred at `c`, reaching `g` from its centre, turned by `rot`.
 #let winding-mark(c, kind, g, stroke, rot) = {
@@ -54,7 +55,7 @@
         c,
         kind,
         style.radius * style.vector-size,
-        if style.vector-stroke == auto { stroke } else { style.vector-stroke },
+        or-auto(style.vector-stroke, stroke),
         -ctx.rotation,
       )
     }

@@ -8,7 +8,8 @@
 
 #import "/src/deps.typ": cetz
 #import "/src/core.typ": symbol
-#import "/src/shapes.typ": compass-anchors, solid-paint
+#import "/src/shapes.typ": compass-anchors
+#import "/src/utils.typ": solid-paint
 
 /// Connection point on a conductor. One-node: place it on a wire,
 /// bus or line corner.
