@@ -62,6 +62,8 @@ Pages are MDX in `docs/src/content/docs/`. Each diagram is its own file under `d
 
 Examples import `/src/lib.typ` with `: *`, and show `@preview/cetz-power:0.1.1` only in text for users.
 
+Link between pages without the base path (`/symbols/grid/bus/`); `astro.config.mjs` adds it. `docs.yml` publishes `main` to the root of the `gh-pages` branch, and `preview.yml` publishes each pull request to `preview/pr-<number>/` on the same branch.
+
 ## Skills
 
 - `cetz-power-diagrams`: in its Markdown, a ```` ```typst ```` block is a complete example that the tests compile; a ```` ```typc ```` block is a fragment whose function names are checked.
