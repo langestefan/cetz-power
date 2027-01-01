@@ -23,6 +23,7 @@
 ///   name, e.g. `[wind]`). Default `none` — an empty box.
 /// - body-size (length): font size for `body`. Default `8pt`.
 /// - width, height (float): box dimensions.
+/// - radius (float): radius of the corners.
 /// - stroke: box outline.
 /// - fill: box fill — the conventional way to colour-code devices.
 /// - label: standard label dict (default side `"south"`) for a
@@ -40,6 +41,7 @@
       (hw, hh),
       stroke: style.stroke,
       fill: style.fill,
+      radius: style.radius,
     )
     if style.body != none {
       cetz.draw.content((0, 0), text(size: style.body-size, style.body))

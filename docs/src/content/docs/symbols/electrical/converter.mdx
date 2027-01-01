@@ -42,19 +42,21 @@ reference frame:
 
 ## Parameters
 
-| Name     | Default         | Description                                                                   |
-| -------- | --------------- | ----------------------------------------------------------------------------- |
-| `kind`   | `"ac-dc"`       | Conversion mode: `"ac-dc"`, `"dc-ac"`, `"ac-ac"`, `"dc-dc"`, or two contents. |
-| `size`   | `0.7`           | Side length of the square box.                                                |
-| `stroke` | `0.8pt + black` | Stroke for the box, the diagonal and both port glyphs.                        |
-| `fill`   | `none`          | Box fill.                                                                     |
-| `label`  | `none`          | Standard label dict (default `side: "south"`, `distance: 0.15`).              |
-| `angle`  | `0deg`          | Rotation (one-node placement only).                                           |
+| Name              | Default         | Description                                                                   |
+| ----------------- | --------------- | ----------------------------------------------------------------------------- |
+| `kind`            | `"ac-dc"`       | Conversion mode: `"ac-dc"`, `"dc-ac"`, `"ac-ac"`, `"dc-dc"`, or two contents. |
+| `size`            | `0.7`           | Side length of the square box.                                                |
+| `width`, `height` | `none`          | For a box that is not square; `none` follows `size`.                          |
+| `stroke`          | `0.8pt + black` | Stroke for the box, the diagonal and both port glyphs.                        |
+| `fill`            | `none`          | Box fill.                                                                     |
+| `label`           | `none`          | Standard label dict (default `side: "south"`, `distance: 0.15`).              |
+| `angle`           | `0deg`          | Rotation (one-node placement only).                                           |
 
 ## Anchors
 
-| Anchor                           | Position                                             |
-| -------------------------------- | ---------------------------------------------------- |
-| `in`, `out`                      | The two endpoints (two-node); the origin (one-node). |
-| `center`                         | Centre of the box.                                   |
-| `north`, `south`, `east`, `west` | Edge midpoints of the box.                           |
+| Anchor                                                 | Position                                             |
+| ------------------------------------------------------ | ---------------------------------------------------- |
+| `in`, `out`                                            | The two endpoints (two-node); the origin (one-node). |
+| `center`                                               | Centre of the box.                                   |
+| `north`, `south`, `east`, `west`                       | Edge midpoints of the box.                           |
+| `north-west`, `north-east`, `south-west`, `south-east` | The four corners.                                    |

@@ -33,3 +33,8 @@
   wire("c.north-east", (rel: (0.4, 0.4)))
   wire("c.south-east", (rel: (0.4, -0.4)))
 })
+
+// Rounded corners.
+#test({
+  block("a", (0, 0), body: [PWM], radius: 0.12, fill: luma(230))
+})

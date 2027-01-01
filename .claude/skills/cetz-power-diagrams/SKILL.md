@@ -60,7 +60,7 @@ Which import to use:
 |---|---|
 | put a symbol beside another, edge to edge | `block("b", right-of("a", 0.6))`, `left-of`, `above`, `below` |
 | connect any two elements, or an element and a point | `link("a", "b")` |
-| a control signal or trip command between elements | `signal("a", "b")` |
+| a control signal or trip command between elements | `signal("a", "b")`; `dashed: false` for a solid arrow |
 | choose the side, or a place along it | `port("a", "west", 25%)`, as an end of `link`, `signal`, `wire` |
 | put a symbol between two elements | `transformer("t", "a", "b")` |
 | draw a component across a box | `inductor("l", port("box", "west"), port("box", "east"))` |
@@ -112,7 +112,7 @@ arrives, so give those `side: "west"` or `"east"`.
 |---|---|
 | `unknown argument "…". Accepted: …` | misspelled argument or label key |
 | `bus-at(): … misses bus` | the point is not opposite the bar: lengthen or move the bar, or use `link` |
-| `the last corner is … from the arrow head` | the line turns right before the head: branch off earlier, or use a smaller `jog:` |
+| `the last corner is … from the arrow head` | the line turns right before the head: branch off earlier, move the elements apart, or use a smaller `jog:` |
 | `no element named … is drawn yet` | `right-of`, `port` or `link` refers to something drawn later, or misspelled |
 | `Unknown element 'x' in elements …` | the symbol is drawn later, or its name is misspelled |
 | `expected function, found …`, pointing into CeTZ or `coords.typ` | a closure draws **and** returns a coordinate; split it in two |

@@ -229,6 +229,7 @@
   block: (
     width: 1.15,
     height: 0.55,
+    radius: 0, // of the corners
     body: none,
     "body-size": 8pt,
     label: (side: "south", distance: 0.15),
@@ -429,8 +430,20 @@
   // "dc-dc". The `in` glyph sits in the upper-left triangle.
   converter: (
     size: 0.7,
+    // `none` follows `size`, for a square.
+    width: none,
+    height: none,
     kind: "ac-dc",
     label: (side: "south", distance: 0.15),
+  ),
+
+  // ── IGBT ─────────────────────────────────────────────────────────
+  // With its anti-parallel diode, as the mark of a VSC.
+  igbt: (
+    size: 1.0,
+    diode: true,
+    fill: white,
+    label: (distance: 0.1),
   ),
 
   // ── Control junctions (block-diagram notation) ──────────────────

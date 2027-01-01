@@ -49,3 +49,11 @@
     label: [GFM 1],
   )
 })
+
+// Not square; conductors slide along its sides.
+#test({
+  converter("c", (0, 0), width: 1.4, height: 0.8, kind: ([abc], [dq]))
+  signal((-0.5, 1.5), "c")
+  signal((0.5, 1.5), "c")
+  converter("d", (2.5, 0), width: 1.2, height: 0.6)
+})

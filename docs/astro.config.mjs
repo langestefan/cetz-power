@@ -172,6 +172,7 @@ export default defineConfig({
                 { label: 'Ground', slug: 'symbols/electrical/ground' },
                 { label: 'Battery', slug: 'symbols/electrical/battery' },
                 { label: 'Converter', slug: 'symbols/electrical/converter' },
+                { label: 'IGBT', slug: 'symbols/electrical/igbt' },
               ],
             },
             {
@@ -268,6 +269,10 @@ export default defineConfig({
                 {
                   label: 'Grid-side converter control',
                   slug: 'recipes/gsc-control',
+                },
+                {
+                  label: 'Converter with excitation',
+                  slug: 'recipes/converter-excitation',
                 },
                 {
                   label: 'Hybrid renewable park',

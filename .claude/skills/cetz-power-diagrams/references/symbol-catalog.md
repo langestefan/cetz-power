@@ -121,8 +121,8 @@ A symbol with two positions takes names for both: it spans between the facing si
 - **`machine(name, p, "G")`**: circle with a letter or any content. One point;
   wire it from `east`, `north`, ….
 - **`pv-panel(name, p)`**: hangs from `p`, see *Loads*.
-- **`block(name, p, body: [wind])`** or two points: labelled box. Also has corner
-  anchors.
+- **`block(name, p, body: [wind])`** or two points: labelled box. `radius:` rounds the
+  corners. Also has corner anchors.
 - **`plant(name, p, kind: "wind-pv")`** or two points: pictogram box. `kind` joins
   one to three of `wind`, `wind2`, `wind3`, `pv`, `pv2`, `pv3`, `bess`, `bess2`
   with hyphens. `variant`: 1 compartments, 2 plain box, 3 no box, 4 and 5 icons
@@ -161,7 +161,10 @@ Two points or one:
   `"rect"`. With one point and `kind: "sin"`: a generator circle.
 - **`currentsource(name, a, b, kind:)`**: `"dc"` or `"ac"`; arrow from `a` to `b`.
 - **`converter(name, a, b, kind: "ac-dc")`**: either side `ac` or `dc`;
-  or two contents, `kind: ([dq0], [abc])`.
+  or two contents, `kind: ([dq0], [abc])`. `width`, `height` for a box that is not
+  square.
+- **`igbt(name, p)`**: IGBT with diode, one point. Anchors `gate`, `collector`,
+  `emitter`. `diode: false`. A VSC is a `block` with `igbt("q", "vsc.center")` in it.
 - **`bolt(name, a, b)`**: lightning, two points only. Marks a fault.
 
 ## Protection and switching
@@ -243,7 +246,7 @@ stroke.
 | `ev-charger` | `kind: "ev-charger"`, `height: 0.7`, `box: true`, `box-fill: none`, `lead: 0.15`, `elbow: 0.25`, `label: (distance: 0.1)` |
 | `pv-panel` | `size: 0.35`, `aspect: 1.6`, `triangle-fill: none`, `triangle-height: 0.45`, `lead: 0.15`, `elbow: 0.25`, `label: (distance: 0.1)` |
 | `machine` | `radius: 0.3`, `letter-size: 10pt`, `label: (side: "north", distance: 0.3)` |
-| `block` | `width: 1.15`, `height: 0.55`, `body: none`, `body-size: 8pt`, `label: (side: "south", distance: 0.15)` |
+| `block` | `width: 1.15`, `height: 0.55`, `radius: 0`, `body: none`, `body-size: 8pt`, `label: (side: "south", distance: 0.15)` |
 | `plant` | `kind: "wind"`, `variant: 1`, `cell: 0.7`, `height: 0.7`, `icon-scale: 0.85`, `icon-stroke: auto`, `icon-fill: auto`, `label: (side: "south", distance: 0.15)` |
 | `battery` | `cells: 1`, `long-width: 0.5`, `short-width: 0.22`, `gap: 0.12`, `cell-gap: 0.18`, `lead-in: 0.3`, `lead-out: 0.3`, `label: (distance: 0.15)` |
 | `capacitor` | `plate-width: 0.5`, `plate-gap: 0.12`, `plate-stroke: auto`, `lead-in: 0.3`, `lead-out: 0.3`, `label: (distance: 0.15)` |
@@ -259,7 +262,8 @@ stroke.
 | `fuse` | `length: 0.6`, `width: 0.22`, `label: (distance: 0.15)` |
 | `voltagesource` | `radius: 0.3`, `kind: "dc"`, `label: (distance: 0.2)` |
 | `currentsource` | `radius: 0.3`, `kind: "dc"`, `label: (distance: 0.2)` |
-| `converter` | `size: 0.7`, `kind: "ac-dc"`, `label: (side: "south", distance: 0.15)` |
+| `converter` | `size: 0.7`, `width: none`, `height: none`, `kind: "ac-dc"`, `label: (side: "south", distance: 0.15)` |
+| `igbt` | `size: 1.0`, `diode: true`, `fill: luma(100%)`, `label: (distance: 0.1)` |
 | `adder` | `radius: 0.16`, `label: (side: "north", distance: 0.15)` |
 | `mixer` | `radius: 0.16`, `label: (side: "north", distance: 0.15)` |
 | `external-grid` | `size: 0.9`, `width: none`, `height: none`, `lead: 0.2`, `line-count: 2`, `background: none`, `label: (side: "north", distance: 0.2)` |

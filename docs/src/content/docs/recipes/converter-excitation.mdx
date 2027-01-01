@@ -1,0 +1,30 @@
+---
+title: Converter with excitation
+description: A grid-connected converter with an LCL filter, DQ current control and an excitation signal to measure the grid impedance.
+---
+
+import Snippet from '../../../components/Snippet.astro';
+
+A voltage source converter feeds the grid through an LCL filter. An excitation signal
+(red) is added to the voltage references of its current control. The response measured at
+the PCC (blue) gives the grid impedance Z<sub>g</sub> (green).
+
+<Snippet name="recipe-converter-excitation" />
+
+## How it's built
+
+- Only the converter has a coordinate. The power path continues to the right of it and
+  the control chain [`below`](/getting-started/relative-placement/) it.
+- The converter is a [`block`](/symbols/generation/block/) with an
+  [`igbt`](/symbols/electrical/igbt/) in the centre. The coordinate transformations are
+  [`converter`](/symbols/electrical/converter/)s with a `width`, a `height` and two
+  contents as their `kind:`.
+- Every arrow is a [`signal`](/helpers/link/#signals) with `dashed: false`. It finds the
+  straight line or the corner by itself.
+- The D and Q paths differ only in their place along the blocks, so one loop draws both.
+- The thick arrow is plain CeTZ, drawn with `on-layer(-1, …)` behind the conductor.
+
+:::note[Credit]
+This diagram reproduces _Fig. 1 — Grid-connected converter system with excitation in the
+control loop_ from [arXiv:2510.12338](https://arxiv.org/abs/2510.12338).
+:::

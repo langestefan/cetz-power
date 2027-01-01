@@ -56,7 +56,10 @@
       p.at(l) = c
       ((p, u, cost),)
     }
-    let inside(c) = c > lo + 0.1 * (hi - lo) and c < hi - 0.1 * (hi - lo)
+    // Clear of the corners; a bus is not tapped near its tips.
+    let margin = 0.1 * (hi - lo)
+    if not e.bar { margin = calc.min(margin, 0.1) }
+    let inside(c) = c > lo + margin and c < hi - margin
     let (olo, ohi) = (o.low.at(l), o.high.at(l))
     let target = o.at("tap", default: none)
     let target = if target != none { target.at(l) } else { (olo + ohi) / 2 }
@@ -146,9 +149,9 @@
       let cost = 10 * pts.len() + cp + cq
       if u == v { cost += if u in ((0, -1), (1, 0)) { 4 } else { 4.5 } }
       if u.at(0) == 0 { cost += 1 }
-      // No room for an arrow head: worth one more corner.
+      // No room for an arrow head: prefer another route with as many corners.
       if pts.len() > 2 and cetz.vector.dist(..pts.slice(-2)) < run - 1e-6 {
-        cost += 15
+        cost += 8
       }
       if best == none or cost < best.cost { best = (cost: cost, pts: pts) }
     }

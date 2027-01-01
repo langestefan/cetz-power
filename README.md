@@ -67,7 +67,7 @@ The wildcard form (`: *`) puts every symbol — `diagram`, `bus`, `transformer`,
 | Grid | `bus`, `wire`, `elbow`, `junction`, `external-grid`, `transformer`, `transformer3`, `autotransformer`, `ct`, `vt` |
 | Generation | `machine`, `pv-panel`, `block`, `plant` (wind, PV, battery) |
 | Loads | `load`, `factory`, `ev-charger` |
-| Electrical | `capacitor`, `resistor`, `inductor`, `diode`, `battery`, `voltagesource`, `currentsource`, `converter`, `ground`, `bolt` |
+| Electrical | `capacitor`, `resistor`, `inductor`, `diode`, `battery`, `voltagesource`, `currentsource`, `converter`, `igbt`, `ground`, `bolt` |
 | Protection | `switch`, `breaker`, `fuse`, `arrester`, `relay` |
 | Control | `adder`, `mixer` |
 | Windings | `delta`, `wye`, `zigzag` |

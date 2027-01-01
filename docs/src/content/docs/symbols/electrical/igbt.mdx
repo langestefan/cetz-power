@@ -1,0 +1,42 @@
+---
+title: IGBT
+description: Insulated-gate bipolar transistor with its anti-parallel diode, the usual mark of a voltage source converter.
+---
+
+import Snippet from '../../../../components/Snippet.astro';
+
+An IGBT with the gate on the left, the collector on top and the emitter below. The
+anti-parallel diode can be left out:
+
+<Snippet name="igbt-example" />
+
+## As the mark of a converter
+
+Single-line diagrams of a voltage source converter (VSC) often show one IGBT in a box.
+Draw it in the centre of a [`block`](/symbols/generation/block/):
+
+<Snippet name="igbt-vsc" />
+
+For a box that names the conversion instead, see
+[`converter`](/symbols/electrical/converter/).
+
+## Parameters
+
+| Name     | Default         | Description                                                          |
+| -------- | --------------- | -------------------------------------------------------------------- |
+| `size`   | `1.0`           | Height, from collector to emitter.                                   |
+| `diode`  | `true`          | Draw the anti-parallel diode.                                        |
+| `stroke` | `0.8pt + black` | Line stroke.                                                         |
+| `fill`   | `white`         | Fill of the diode.                                                   |
+| `label`  | `none`          | Standard [label](/getting-started/labels/), on the right by default. |
+| `angle`  | `0deg`          | Rotation.                                                            |
+
+## Anchors
+
+| Anchor               | Position                        |
+| -------------------- | ------------------------------- |
+| `gate`, `west`       | End of the gate lead.           |
+| `collector`, `north` | Top end.                        |
+| `emitter`, `south`   | Bottom end.                     |
+| `east`               | Right side, at half the height. |
+| `in`, `center`       | The position of the symbol.     |
