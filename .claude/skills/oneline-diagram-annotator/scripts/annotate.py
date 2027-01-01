@@ -126,7 +126,7 @@ def main(argv=None):
     c.add_argument("--json", action="store_true")
     c = command("cetz", run_cetz, "write a cetz-power diagram", image=False, output="required")
     c.add_argument("--scale", type=float, help="cm per pixel")
-    c.add_argument("--package", default="/src/lib.typ", help='import, e.g. "@local/cetz-power:0.1.1"')
+    c.add_argument("--package", default="/src/lib.typ", help='import, e.g. "@local/cetz-power:0.2.0"')
     args = parser.parse_args(argv)
     args.run(args)
 

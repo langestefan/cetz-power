@@ -3,7 +3,7 @@
 // A thin wrapper around CeTZ: symbols with named anchors, buses, wires that
 // route themselves, and helpers for the coordinates in between.
 //
-//     #import "@preview/cetz-power:0.1.1": *
+//     #import "@preview/cetz-power:0.2.0": *
 //     #diagram({
 //       bus("b1", (0, 0), length: 2, label: [10 kV])
 //       external-grid("g", shift("b1.mid", y: 1))

@@ -62,7 +62,7 @@ Lint, all checked in CI: `typstyle -i src tests docs/snippets`, `npm run format`
 
 Pages are MDX in `docs/src/content/docs/`. Each diagram is its own file under `docs/snippets/`, compiled to `docs/public/diagrams/<name>.svg` and shown with `<Snippet name="<name>" />`. The name is the file name without its folder, so it must be unique across folders.
 
-Examples import `/src/lib.typ` with `: *`, and show `@preview/cetz-power:0.1.1` only in text for users.
+Examples import `/src/lib.typ` with `: *`, and show `@preview/cetz-power:0.2.0` only in text for users.
 
 Link between pages without the base path (`/symbols/grid/bus/`); `astro.config.mjs` adds it. `docs.yml` publishes `main` to the root of the `gh-pages` branch, and `preview.yml` publishes each pull request to `preview/pr-<number>/` on the same branch.
 

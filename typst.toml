@@ -1,6 +1,6 @@
 [package]
 name = "cetz-power"
-version = "0.1.1"
+version = "0.2.0"
 compiler = "0.13.1"
 entrypoint = "src/lib.typ"
 authors = ["Stefan de Lange <@langestefan>"]
