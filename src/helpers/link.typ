@@ -2,13 +2,13 @@
 // (`signal`).
 
 #import "/src/deps.typ": cetz
-#import "/src/helpers/flow-arrow.typ": flow-arrow
+#import "/src/helpers/flow-arrow.typ": flow-arrow, head-run
 #import "/src/place.typ": extent, is-name
 #import "/src/route.typ": route
 #import "/src/symbols/grid/wire.typ": wire
 
 /// Draw the route from `a` to `b` with `draw(..points, ..style)`.
-#let _connect(what, draw, a, b, args) = {
+#let _connect(what, draw, a, b, args, run: ctx => 0) = {
   let (from, to) = (args.from, args.to)
   let style = args.remove("style")
   cetz.draw.get-ctx(ctx => {
@@ -26,7 +26,7 @@
           + " is not a bus. For a point on another side, use port()",
       )
     }
-    draw(..route(ctx, a, b, ..args), ..style)
+    draw(..route(ctx, a, b, ..args, run: run(ctx)), ..style)
   })
 }
 
@@ -75,7 +75,7 @@
 ))
 
 /// A control signal or measurement from `a` to `b`: a dashed arrow that finds
-/// its way like `link`.
+/// its way like `link`, and keeps a straight run before the head.
 ///
 /// ```typst
 /// signal("pi", "conv", label: $u$)
@@ -93,11 +93,18 @@
   clearance: 0.5,
   jog: auto,
   ..style,
-) = _connect("signal", flow-arrow.with(dashed: true), a, b, (
-  from: from,
-  to: to,
-  side: side,
-  clearance: clearance,
-  jog: jog,
-  style: style,
-))
+) = _connect(
+  "signal",
+  flow-arrow.with(dashed: true),
+  a,
+  b,
+  (
+    from: from,
+    to: to,
+    side: side,
+    clearance: clearance,
+    jog: jog,
+    style: style,
+  ),
+  run: ctx => head-run(ctx, style.named().at("scale", default: 1)),
+)

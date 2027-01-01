@@ -112,6 +112,7 @@ arrives, so give those `side: "west"` or `"east"`.
 |---|---|
 | `unknown argument "…". Accepted: …` | misspelled argument or label key |
 | `bus-at(): … misses bus` | the point is not opposite the bar: lengthen or move the bar, or use `link` |
+| `the last corner is … from the arrow head` | the line turns right before the head: branch off earlier, or use a smaller `jog:` |
 | `no element named … is drawn yet` | `right-of`, `port` or `link` refers to something drawn later, or misspelled |
 | `Unknown element 'x' in elements …` | the symbol is drawn later, or its name is misspelled |
 | `expected function, found …`, pointing into CeTZ or `coords.typ` | a closure draws **and** returns a coordinate; split it in two |
