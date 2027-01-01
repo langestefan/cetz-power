@@ -254,6 +254,21 @@
     label: (side: "south", distance: 0.15),
   ),
 
+  // ── Wind farm (with optional solar rows and battery) ────────────
+  // Solid pictogram in a square box.
+  "wind-farm": (
+    turbines: 1, // 1 to 3
+    solar: 0, // rows of solar panels, 0 to 3
+    panels: 1, // panels up the slope of each row, 1 or 2
+    battery: false,
+    size: 0.9, // side of the square
+    box: true, // enclose the pictogram in a square box
+    "wind-fill": auto, // turbines; auto => stroke paint
+    "solar-fill": auto, // solar panels; auto => stroke paint
+    "battery-fill": auto, // battery; auto => stroke paint
+    label: (side: "south", distance: 0.15),
+  ),
+
   // ── Battery ─────────────────────────────────────────────────────
   // IEC cell(s): long (positive) plate over a short (negative) one,
   // repeated `cells` times. Two-pole by default; override
