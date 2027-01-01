@@ -40,9 +40,10 @@
 ///
 /// - name (str): CeTZ group name.
 /// - pos-in, pos-out (coordinates): the two endpoints (or one point).
-/// - kind (str): `"<in>-<out>"` with each token `"ac"` or `"dc"` —
+/// - kind (str | array): `"<in>-<out>"` with each token `"ac"` or `"dc"` —
 ///   `"ac-dc"` (default), `"dc-ac"`, `"ac-ac"`, `"dc-dc"`. The first
-///   token is drawn in the upper-left triangle (the `in` side).
+///   token is drawn in the upper-left triangle (the `in` side). Or two
+///   contents for another transformation: `([dq0], [abc])`.
 /// - size (float): side length of the square box.
 /// - stroke: box, diagonal and glyph stroke.
 /// - fill: box fill (default `none`).
@@ -55,18 +56,29 @@
   draw: (ctx, positions, style) => {
     let (sz, s) = (style.size, style.stroke)
     let h = sz / 2
-    let ports = style.kind.split("-")
+    let ports = if type(style.kind) == str {
+      style.kind.split("-")
+    } else {
+      style.kind
+    }
     assert(
-      ports.len() == 2 and ports.all(p => p in ("ac", "dc")),
+      type(ports) == array
+        and ports.len() == 2
+        and ports.all(p => p in ("ac", "dc") or type(p) == content),
       message: "converter kind must be \"<in>-<out>\" with tokens "
-        + "\"ac\" or \"dc\" (e.g. \"ac-dc\", \"dc-ac\"), got "
+        + "\"ac\" or \"dc\" (e.g. \"ac-dc\"), or two contents such as "
+        + "([dq0], [abc]), got "
         + repr(style.kind),
     )
     inline-leads(ctx, positions, h)
     cetz.draw.rect((-h, -h), (h, h), stroke: s, fill: style.fill)
     cetz.draw.line((-h, -h), (h, h), stroke: s)
     // The marks stay upright when the symbol is turned.
-    let mark(port, c) = _port-glyph(port, c, sz, s, -ctx.rotation)
+    let mark(port, c) = if type(port) == content {
+      cetz.draw.content(c, text(size: 8pt, port))
+    } else {
+      _port-glyph(port, c, sz, s, -ctx.rotation)
+    }
     mark(ports.at(0), (-sz * 0.22, sz * 0.22))
     mark(ports.at(1), (sz * 0.22, -sz * 0.22))
     compass-anchors(h, h)

@@ -44,8 +44,10 @@
     )
     if style.oltc { oltc-arrow(1.2 * r, 1.45 * r, style.oltc-stroke) }
 
-    cetz.draw.anchor("in", (-start, 0))
-    cetz.draw.anchor("out", (r, 0))
+    if positions.len() == 1 {
+      cetz.draw.anchor("in", (-start, 0))
+      cetz.draw.anchor("out", (r, 0))
+    }
     cetz.draw.anchor("north", (0, 1.08 * r + 0.05))
     cetz.draw.anchor("south", (0, -r - 0.05))
     cetz.draw.anchor("east", (r, 0))

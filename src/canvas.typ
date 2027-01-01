@@ -1,4 +1,5 @@
 #import "deps.typ": cetz
+#import "place.typ": resolve-place
 #import "styles.typ": default
 
 /// User-facing canvas wrapper.
@@ -22,6 +23,7 @@
       ctx.style.insert("cetz-power", default)
       ctx
     })
+    cetz.draw.register-coordinate-resolver(resolve-place)
     body
   })
   // When compiling docs to HTML (`typst compile --features html --input html=true`),
