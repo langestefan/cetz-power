@@ -43,6 +43,7 @@
 #import "symbols/generation/machine.typ": machine
 #import "symbols/generation/plant.typ": plant
 #import "symbols/generation/pv-panel.typ": pv-panel
+#import "symbols/generation/wind-farm.typ": wind-farm
 
 // Loads
 #import "symbols/loads/load.typ": load

@@ -142,6 +142,7 @@ export default defineConfig({
                 { label: 'PV panel', slug: 'symbols/generation/pv-panel' },
                 { label: 'Device block', slug: 'symbols/generation/block' },
                 { label: 'Generation plant', slug: 'symbols/generation/plant' },
+                { label: 'Wind farm', slug: 'symbols/generation/wind-farm' },
               ],
             },
             {

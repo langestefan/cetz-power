@@ -31,6 +31,7 @@
   plant("p1", (3.6, 0), kind: "wind-pv-bess")
   plant("p2", (5.6, 0), kind: "wind2", variant: 3)
   pv-panel("pv", (6.8, 0.4))
+  wind-farm("wf", (8, 0), turbines: 2, solar: 1, battery: true)
 })
 
 = Loads

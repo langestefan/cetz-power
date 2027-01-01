@@ -1,0 +1,71 @@
+---
+title: Wind farm
+description: Solid pictogram of one to three wind turbines, optionally with rows of solar panels and a battery, in a square box.
+---
+
+import Snippet from '../../../../components/Snippet.astro';
+
+A pictogram for a wind farm or hybrid park. `turbines:` sets the number of
+turbines, `solar:` the rows of solar panels, and `battery:` adds a battery:
+
+```typst
+wind-farm("hpp", (0, 0), turbines: 2, solar: 2, battery: true)
+```
+
+<Snippet name="wind-farm-example" />
+
+For thin outline pictograms, or one compartment per technology, use the
+[generation plant](/symbols/generation/plant/) instead.
+
+## Combinations
+
+Any number of turbines combines with any number of solar rows, with or without
+a battery:
+
+<Snippet name="wind-farm-variants" />
+
+`box: false` leaves out the box.
+
+## Panels
+
+Each solar row is one panel high. `panels: 2` draws two panels up the slope,
+which needs a larger `size` to stay readable:
+
+<Snippet name="wind-farm-panels" />
+
+## Colours
+
+The parts follow the stroke colour. Each technology has its own fill, per call
+or for the whole diagram:
+
+<Snippet name="wind-farm-colours" />
+
+The gaps between the parts take the colour of `fill`, or white without one. Set
+`fill` when the symbol stands on a coloured background.
+
+## Parameters
+
+| Name           | Default         | Description                                                      |
+| -------------- | --------------- | ---------------------------------------------------------------- |
+| `turbines`     | `1`             | Number of turbines, 1 to 3.                                      |
+| `solar`        | `0`             | Rows of solar panels, 0 to 3.                                    |
+| `panels`       | `1`             | Panels up the slope of each solar row, 1 or 2.                   |
+| `battery`      | `false`         | Add a battery.                                                   |
+| `size`         | `0.9`           | Side of the square.                                              |
+| `box`          | `true`          | Draw the box around the pictogram.                               |
+| `wind-fill`    | `auto`          | Colour of the turbines; `auto` follows the stroke paint.         |
+| `solar-fill`   | `auto`          | Colour of the solar panels; `auto` follows the stroke paint.     |
+| `battery-fill` | `auto`          | Colour of the battery; `auto` follows the stroke paint.          |
+| `stroke`       | `0.8pt + black` | Box outline.                                                     |
+| `fill`         | `none`          | Box fill.                                                        |
+| `label`        | `none`          | Standard label dict (default `side: "south"`, `distance: 0.15`). |
+| `angle`        | `0deg`          | Rotation (one-node placement only).                              |
+
+## Anchors
+
+| Anchor                                                 | Position                                             |
+| ------------------------------------------------------ | ---------------------------------------------------- |
+| `in`, `out`                                            | The two endpoints (two-node); the origin (one-node). |
+| `center`                                               | Centre of the square.                                |
+| `north`, `south`, `east`, `west`                       | Edge midpoints of the square, also without the box.  |
+| `north-west`, `north-east`, `south-west`, `south-east` | The four corners.                                    |
