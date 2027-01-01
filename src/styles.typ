@@ -33,7 +33,12 @@
     // Dash pattern applied when a wire is drawn with `kind: "cable"`
     // (any Typst dash spec: "dashed", "dotted", an array pattern, …).
     "cable-dash": "dashed",
-    // Also the defaults of `note`, `link` and `flow-arrow` captions.
+    // Also the defaults of `link` and `flow-arrow` captions.
+    label: (size: 7pt, upright: auto),
+  ),
+
+  // ── Note (free-standing text) ───────────────────────────────────
+  note: (
     label: (size: 7pt, upright: auto),
   ),
 

@@ -2,106 +2,86 @@
 #set page(margin: 10pt, width: auto, height: auto)
 #set text(size: 9pt)
 
-// IEEE nine-bus test system with grid-forming converters (after the
-// Monte-Carlo stability case study, Fig. 16 of IEEE 11511791): the
-// three machine buses 1–3 carry grid-forming converters GFM 1–3, two
-// grid-following converter loads (GFL load 1 at bus 5, GFL load 2 at
-// bus 8) tie in through their own transformers, a synchronous
-// generator SG shares bus 8, and bus 6 carries a constant-power load.
-// Laid out mirror-symmetrically about bus 8 / bus 4: perpendicular
-// elbow drops off the rail buses, two double-L feeders off the bottom
-// of bus 8, and equal-stub diagonal funnels from buses 5 and 6 into
-// bus 4. Every converter faces its AC (≈) triangle toward the grid
-// connection: boxes left of their connection are "dc-ac", the rest
-// keep the default "ac-dc".
+// The IEEE nine-bus system with grid-forming converters (after Fig. 16 of
+// IEEE 11511791): GFM 1–3 replace the machines at buses 1–3, two
+// grid-following loads sit at buses 5 and 8, and a synchronous generator
+// shares bus 8. The drawing is symmetric about the axis through buses 8 and 4,
+// so the right half is the left half mirrored. Converters turn their AC (≈)
+// triangle toward the grid.
 #diagram(length: 1cm, {
-  let blu = rgb("#2f5496") // GFM labels
-  let red = rgb("#c00000") // GFL / SG labels
-  let gfm-fill = rgb("#dbe5f1") // light blue converter interior
-  let gfl-fill = rgb("#d9d9d9") // grey converter interior
+  let (blue, red) = (rgb("#2f5496"), rgb("#c00000"))
+  let (gfm, gfl) = (rgb("#dbe5f1"), rgb("#d9d9d9")) // converter fills
 
-  let nl(p, c, sd) = note(p, text(size: 8pt)[#c], side: sd, distance: 0.06)
-  // Converter block: black lines, tinted interior, coloured caption.
-  let conv(name, p, lbl, fill, lbl-fill, kind: "ac-dc") = converter(
+  cetz.draw.set-style(cetz-power: (
+    bus: (length: 0.9, label: (distance: 0.02)),
+    transformer: (radius: 0.23, distance: 0.2),
+    converter: (stroke: 0.9pt, label: (distance: 0.12)),
+  ))
+
+  let y8 = -1.15 // row of the two devices at bus 8
+  let left(p) = p
+  let right(p) = mirror(p, x: 0)
+
+  // ── Buses ───────────────────────────────────────────────────────
+  for (n, x) in (
+    ("2", -5.65),
+    ("7", -4.15),
+    ("8", 0),
+    ("9", 4.15),
+    ("3", 5.65),
+  ) {
+    bus(n, (x, 0), angle: 90deg, label: n)
+  }
+  bus("5", left((-3.7, -1.6)), length: 1.2, label: (content: [5], side: "west"))
+  bus("6", right((-3.7, -1.6)), length: 1.2, label: (
+    content: [6],
+    side: "east",
+  ))
+  bus("4", (0, -3.0), length: 1.6, label: (content: [4], side: "east"))
+  bus("1", (0, -4.2), length: 0.8, label: (content: [1], side: "east"))
+
+  // ── Network ─────────────────────────────────────────────────────
+  transformer("t27", "2", "7")
+  transformer("t93", "9", "3")
+  transformer("t41", "4", "1")
+  link("7", "8")
+  link("8", "9")
+  link("7", "5", from: 0.22, to: 0.33)
+  link("9", "6", from: 0.22, to: 0.67)
+  // Funnels from buses 5 and 6 into bus 4: equal stubs, mirrored diagonals.
+  for side in (left, right) {
+    elbow(side((-3.5, -1.6)), side((-0.4, -3.0)), corner: "v", stub: 0.35)
+  }
+  // Bus 8 feeds a device on either side, each through its own transformer.
+  for (side, name) in ((left, "tl2"), (right, "tsg")) {
+    let corner = side((-0.4, y8))
+    link("8", corner, from: 0.22)
+    transformer(name, corner, side((-2.1, y8)))
+  }
+
+  // ── Converters and machine ──────────────────────────────────────
+  let conv(name, pos, body, fill, paint, kind: "ac-dc") = converter(
     name,
-    p,
+    pos,
     kind: kind,
-    stroke: 0.9pt + black,
     fill: fill,
-    label: (content: text(size: 8pt, fill: lbl-fill)[#lbl], distance: 0.12),
+    label: text(fill: paint, body),
   )
+  conv("gfm2", (-6.55, 0), [GFM 2], gfm, blue, kind: "dc-ac")
+  conv("gfm3", (6.55, 0), [GFM 3], gfm, blue)
+  conv("gfm1", (0, -4.85), [GFM 1], gfm, blue)
+  wire("gfm2.east", "2")
+  wire("gfm3.west", "3")
+  wire("gfm1.north", "1")
+  conv("gfl2", (-2.45, y8), [GFL load 2], gfl, red, kind: "dc-ac")
+  voltagesource("sg", (2.42, y8), kind: "sin", radius: 0.32, label: (
+    content: text(fill: red)[SG],
+    side: "south",
+    distance: 0.06,
+  ))
 
-  let y1 = -1.15 // GFL-load-2 / SG row
-  let y5 = -1.6 // buses 5 and 6
-  let y4 = -3.0 // bus 4
-
-  // ── transmission rail: buses 2, 7, 8, 9, 3 (vertical bars) ──────
-  bus("b2", (-5.65, -0.45), (-5.65, 0.45))
-  nl((-5.65, 0.45), [2], "north")
-  bus("b7", (-4.15, -0.45), (-4.15, 0.45))
-  nl((-4.15, 0.45), [7], "north")
-  bus("b8", (0, -0.45), (0, 0.45))
-  nl((0, 0.45), [8], "north")
-  bus("b9", (4.15, -0.45), (4.15, 0.45))
-  nl((4.15, 0.45), [9], "north")
-  bus("b3", (5.65, -0.45), (5.65, 0.45))
-  nl((5.65, 0.45), [3], "north")
-
-  // ── lower buses ─────────────────────────────────────────────────
-  bus("b5", (-4.3, y5), (-3.1, y5))
-  nl((-4.3, y5), [5], "north")
-  bus("b6", (3.1, y5), (4.3, y5))
-  nl((4.3, y5), [6], "north")
-  bus("b4", (-0.8, y4), (0.8, y4))
-  nl((0.8, y4), [4], "east")
-  bus("b1", (-0.4, -4.2), (0.4, -4.2))
-  nl((0.4, -4.2), [1], "north")
-
-  // ── transformers ────────────────────────────────────────────────
-  transformer("t27", (-5.65, 0), (-4.15, 0), radius: 0.23, distance: 0.2)
-  transformer("t93", (4.15, 0), (5.65, 0), radius: 0.23, distance: 0.2)
-  transformer("t41", (0, y4), (0, -4.2), radius: 0.23, distance: 0.2)
-  // GFL-load-2 / SG row: bodies equidistant from the bus-8 axis.
-  transformer("tl2", (-0.4, y1), (-2.1, y1), radius: 0.23, distance: 0.2)
-  transformer("tsg", (0.4, y1), (2.1, y1), radius: 0.23, distance: 0.2)
-  transformer("tl1", (-3.9, y5), (-3.9, -2.6), radius: 0.23, distance: 0.2)
-
-  // ── synchronous generator at bus 8 ──────────────────────────────
-  voltagesource("sg", (2.42, y1), kind: "sin", radius: 0.32)
-  nl((2.42, y1 - 0.32), text(fill: red)[SG], "south")
-
-  // ── conductors ──────────────────────────────────────────────────
-  wire((-4.15, 0), (0, 0)) // 7–8
-  wire((0, 0), (4.15, 0)) // 8–9
-  // bus 8 → GFL-load-2 / SG feeders: two interior exits at the bottom
-  // of the bar, each reaching its transformer through two L-bends
-  wire((0, -0.25), (-0.4, -0.25))
-  wire((-0.4, -0.25), (-0.4, y1))
-  wire((0, -0.25), (0.4, -0.25))
-  wire((0.4, -0.25), (0.4, y1))
-  // bus 7 → bus 5 and bus 9 → bus 6 (mirrored elbow drops onto taps)
-  wire((-4.15, -0.25), (-3.9, -0.25))
-  wire((-3.9, -0.25), (-3.9, y5))
-  wire((4.15, -0.25), (3.9, -0.25))
-  wire((3.9, -0.25), (3.9, y5))
-  // 5→4 / 6→4 funnels: equal perpendicular stubs + mirrored diagonals
-  wire((-3.5, y5), (-3.5, -1.95))
-  wire((-3.5, -1.95), (-0.4, -2.65))
-  wire((-0.4, -2.65), (-0.4, y4))
-  wire((3.5, y5), (3.5, -1.95))
-  wire((3.5, -1.95), (0.4, -2.65))
-  wire((0.4, -2.65), (0.4, y4))
-
-  // ── converter blocks (AC triangle toward the connection) ────────
-  conv("gfm2", (-6.55, 0), [GFM 2], gfm-fill, blu, kind: "dc-ac")
-  wire("gfm2.east", (-5.65, 0))
-  conv("gfm3", (6.55, 0), [GFM 3], gfm-fill, blu)
-  wire("gfm3.west", (5.65, 0))
-  conv("gfm1", (0, -4.85), [GFM 1], gfm-fill, blu)
-  wire("gfm1.north", (0, -4.2))
-  conv("gfl2", (-2.45, y1), [GFL load 2], gfl-fill, red, kind: "dc-ac")
-  conv("gfl1", (-3.9, -2.95), [GFL load 1], gfl-fill, red)
-
-  // ── loads ───────────────────────────────────────────────────────
-  load("l6", (3.9, y5), fill: black)
+  let tap = bus-frac("5", 0.33)
+  transformer("tl1", tap, shift(tap, y: -1))
+  conv("gfl1", shift(tap, y: -1.35), [GFL load 1], gfl, red)
+  load("l6", bus-frac("6", 0.67))
 })

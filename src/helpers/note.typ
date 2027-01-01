@@ -32,7 +32,7 @@
   cetz.draw.get-ctx(ctx => {
     let l = resolve-label(
       args.named() + (content: body),
-      resolve-style(ctx, "wire", (:)).label,
+      resolve-style(ctx, "note", (:)).label,
     )
     if l == none { return }
     if pts.len() == 2 {

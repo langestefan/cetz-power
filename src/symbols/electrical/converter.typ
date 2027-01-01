@@ -9,26 +9,25 @@
 #import "/src/core.typ": symbol
 #import "/src/shapes.typ": compass-anchors, inline-leads, sine-points
 
-/// The ≈ (ac) or ⎓ (dc) mark of one port, centred at `c`.
-#let _port-glyph(port, c, size, stroke) = {
-  let (x, y) = c
+/// The ≈ (ac) or ⎓ (dc) mark of one port, centred at `c` and turned by `turn`.
+#let _port-glyph(port, c, size, stroke, turn) = cetz.draw.group({
+  cetz.draw.set-origin(c)
+  cetz.draw.rotate(turn)
   if port == "ac" {
     cetz.draw.line(
-      ..sine-points(size * 0.38, size * 0.075, at: c, samples: 24),
+      ..sine-points(size * 0.38, size * 0.075, samples: 24),
       stroke: stroke,
     )
   } else {
     // Solid line over a three-dash line.
-    let (w, gap) = (size * 0.32, size * 0.10)
-    let dash(x0, len, y) = cetz.draw.line(
-      (x0, y),
-      (x0 + len, y),
-      stroke: stroke,
-    )
-    dash(x - w / 2, w, y + gap / 2)
-    for i in (0, 2, 4) { dash(x - w / 2 + i * w / 5, w / 5, y - gap / 2) }
+    let (w, y) = (size * 0.32, size * 0.05)
+    cetz.draw.line((-w / 2, y), (w / 2, y), stroke: stroke)
+    for i in (0, 2, 4) {
+      let x = -w / 2 + i * w / 5
+      cetz.draw.line((x, -y), (x + w / 5, -y), stroke: stroke)
+    }
   }
-}
+})
 
 /// Power-electronic converter (rectifier / inverter / AC or DC
 /// coupler). Two-node: pass `in` and `out` and the body sits at the
@@ -66,8 +65,10 @@
     inline-leads(ctx, positions, h)
     cetz.draw.rect((-h, -h), (h, h), stroke: s, fill: style.fill)
     cetz.draw.line((-h, -h), (h, h), stroke: s)
-    _port-glyph(ports.at(0), (-sz * 0.22, sz * 0.22), sz, s)
-    _port-glyph(ports.at(1), (sz * 0.22, -sz * 0.22), sz, s)
+    // The marks stay upright when the symbol is turned.
+    let mark(port, c) = _port-glyph(port, c, sz, s, -ctx.rotation)
+    mark(ports.at(0), (-sz * 0.22, sz * 0.22))
+    mark(ports.at(1), (sz * 0.22, -sz * 0.22))
     compass-anchors(h, h)
   },
 )
