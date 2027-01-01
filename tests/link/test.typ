@@ -2,32 +2,80 @@
 #import "/src/lib.typ": *
 
 // The routes themselves: taps, corners and the side taken.
-#import "/src/helpers/link.typ": _bar, _bar-to-bar
-#let route(a, b, from: auto, to: auto, side: auto, jog: auto) = {
-  _bar-to-bar(_bar(..a), _bar(..b), from, to, side, 0.5, jog).map(p => (
-    p.slice(0, 2).map(v => calc.round(v, digits: 6))
+#import "/src/route.typ": route
+#let expect(a, b, ..args, want) = cetz.draw.get-ctx(ctx => {
+  let round(p) = p.slice(0, 2).map(v => calc.round(float(v), digits: 4))
+  let got = route(ctx, a, b, ..args).map(round)
+  assert.eq(got, want.map(round), message: repr((a, b)) + ": " + repr(got))
+})
+
+// Buses.
+#test({
+  bus("long", (0, 1.5), (6, 1.5))
+  bus("short", (0.8, 0), (1.8, 0))
+  bus("v", (8, -2), (8, 0))
+  bus("far", (9, -3), (11, -3))
+  bus("next", (2.8, 0), (4.8, 0))
+  // Facing: straight, with the tap on the long bar opposite the short one.
+  expect("long", "short", ((1.3, 1.5), (1.3, 0)))
+  // Perpendicular: one corner.
+  expect("short", "v", ((1.3, 0), (1.3, -1), (8, -1)))
+  // Offset: two corners, halfway or at `jog`.
+  expect("short", "far", ((1.3, 0), (1.3, -1.5), (10, -1.5), (10, -3)))
+  expect("short", "far", from: 0.5, to: 0.25, jog: 0.4, (
+    (1.3, 0),
+    (1.3, -0.4),
+    (9.5, -0.4),
+    (9.5, -3),
   ))
-}
-#let h(x0, x1, y) = ((x0, y, 0), (x1, y, 0))
-#let v(x, y0, y1) = ((x, y0, 0), (x, y1, 0))
-#let same(got, want) = assert.eq(got.map(p => p.map(float)), want.map(
-  p => p.map(float),
-))
-// Facing: straight, with the tap on the long bar moved opposite the short one.
-#same(route(h(0, 6, 1.5), h(0.8, 1.8, 0)), ((1.3, 1.5), (1.3, 0)))
-// Perpendicular: one corner.
-#same(route(h(0, 2, 0), v(4, -2, 0)), ((1, 0), (1, -1), (4, -1)))
-// Offset: two corners, halfway or at `jog`.
-#same(route(h(0, 2, 2), h(4, 6, 0)), ((1, 2), (1, 1), (5, 1), (5, 0)))
-#same(
-  route(h(0, 2, 2), h(4, 6, 0), from: 0.5, to: 0.25, jog: 0.4),
-  ((1, 2), (1, 1.6), (4.5, 1.6), (4.5, 0)),
-)
-// On one line: around the chosen side.
-#same(
-  route(h(0, 2, 0), h(4, 6, 0), side: "north"),
-  ((1, 0), (1, 0.5), (5, 0.5), (5, 0)),
-)
+  // On one line: around the south, or the chosen side.
+  expect("short", "next", ((1.3, 0), (1.3, -0.5), (3.8, -0.5), (3.8, 0)))
+  expect("short", "next", side: "north", (
+    (1.3, 0),
+    (1.3, 0.5),
+    (3.8, 0.5),
+    (3.8, 0),
+  ))
+})
+
+// Blocks and circles: sides, ports and points.
+#test({
+  block("a", (0, 0), width: 2, height: 1, body: [a])
+  block("b", (3, 0.2), width: 1, height: 1, body: [b])
+  block("c", (4, -2), width: 1, height: 1, body: [c])
+  adder("sum", (0, -2.05), radius: 0.2)
+  // Overlapping sides: straight, from the middle of `a`.
+  expect("a", "b", ((1, 0), (2.5, 0)))
+  // One corner, leaving horizontally.
+  expect("a", "c", ((1, 0), (4, 0), (4, -1.5)))
+  // A circle is only met at its own anchors.
+  expect("sum", "a", ((0, -1.85), (0, -0.5)))
+  expect("c", "sum", ((3.5, -2.05), (0.2, -2.05)))
+  // A port fixes the side; 25% is from the top.
+  expect(port("c", "west", 25%), "a", ((3.5, -1.75), (0, -1.75), (0, -0.5)))
+  expect(port("c", "north"), "b", ((4, -1.5), (4, 0.2), (3.5, 0.2)))
+  expect(port("a", "north"), port("b", "north"), (
+    (0, 0.5),
+    (0, 1.2),
+    (3, 1.2),
+    (3, 0.7),
+  ))
+  // A point is reached from anywhere.
+  expect((6, 1), "b", ((6, 1), (3, 1), (3, 0.7)))
+  // Turning away first, when a port looks the wrong way.
+  expect(port("a", "west"), port("c", "north"), (
+    (-1, 0),
+    (-1.5, 0),
+    (-1.5, -1),
+    (4, -1),
+    (4, -1.5),
+  ))
+  link("a", "b")
+  link("a", "c", label: [link])
+  signal("sum", "a", label: $x$)
+  signal("c", "sum")
+  signal(port("c", "west", 25%), "a")
+})
 
 // Collinear bars: U around them (below by default), label on the run.
 #test({

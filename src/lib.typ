@@ -80,6 +80,7 @@
 // ── Coordinates ─────────────────────────────────────────────────────────
 
 #import "coords.typ": bus-at, bus-frac, bus-taps, cross, mirror, shift, spread
+#import "place.typ": above, below, left-of, port, right-of
 
 // ── Composition helpers ─────────────────────────────────────────────────
 
@@ -91,6 +92,6 @@
 #import "helpers/feeder.typ": feeder
 #import "helpers/bus-run.typ": bus-run
 #import "helpers/dali.typ": dali
-#import "helpers/link.typ": link
+#import "helpers/link.typ": link, signal
 #import "helpers/series.typ": series
 #import "helpers/pixel-map.typ": pixel-map

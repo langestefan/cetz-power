@@ -71,8 +71,12 @@
     vector-marks(ctx, style, windings)
     if style.oltc { oltc-arrow(edge * 1.02, r * 1.55, style.oltc-stroke) }
 
-    for a in ("in", "primary", "west") { cetz.draw.anchor(a, (-edge, 0)) }
-    for a in ("out", "secondary", "east") { cetz.draw.anchor(a, (edge, 0)) }
+    for a in ("primary", "west") { cetz.draw.anchor(a, (-edge, 0)) }
+    for a in ("secondary", "east") { cetz.draw.anchor(a, (edge, 0)) }
+    if positions.len() == 1 {
+      cetz.draw.anchor("in", (-edge, 0))
+      cetz.draw.anchor("out", (edge, 0))
+    }
     for a in ("center", "default") { cetz.draw.anchor(a, (0, 0)) }
     // Slightly outside the circles, so labels clear them.
     cetz.draw.anchor("north", (0, r + 0.05))

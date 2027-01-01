@@ -7,13 +7,17 @@
 #import "deps.typ": cetz
 #import "label.typ": put-label, resolve-label
 #import "layout.typ": compass-dirs, compass-of-angle, perp-of
+#import "place.typ": extent, is-beside, opposite-side, side-point
+#import "route.typ": straight-ends
 #import "utils.typ": normalise-scale, resolve-style
 
 /// Draw a symbol.
 ///
 /// **Placement.** One position puts the symbol's origin there, turned by
 /// `angle:`. Two positions centre it between them with local +x pointing from
-/// the first (`in`) to the second (`out`).
+/// the first (`in`) to the second (`out`). Between two elements given by name,
+/// it spans from side to side. Placed `right-of(…)` and so on, the symbol keeps
+/// that gap to its own edge.
 ///
 /// **Drawing.** `draw` is called as `(ctx, positions, style) => …` inside the
 /// placed group, so it draws in the local frame around (0, 0). `positions` are
@@ -74,15 +78,19 @@
 
   cetz.draw.get-ctx(ctx => {
     let style = resolve-style(ctx, family, overrides)
-    let (_, ..resolved) = cetz.coordinate.resolve(ctx, ..positions)
-    let (a, b) = (resolved.first(), resolved.last())
-    let (origin, rotation) = if resolved.len() == 1 {
-      (a, angle)
+    let resolved = if positions.len() == 2 {
+      straight-ends(ctx, ..positions)
     } else {
-      (cetz.vector.lerp(a, b, 0.5), cetz.vector.angle2(a, b))
+      cetz.coordinate.resolve(ctx, ..positions).slice(1)
     }
 
-    cetz.draw.group(name: name, {
+    let body(resolved) = cetz.draw.group(name: name, {
+      let (a, b) = (resolved.first(), resolved.last())
+      let (origin, rotation) = if resolved.len() == 1 {
+        (a, angle)
+      } else {
+        (cetz.vector.lerp(a, b, 0.5), cetz.vector.angle2(a, b))
+      }
       cetz.draw.anchor("in", a)
       cetz.draw.anchor("out", b)
       cetz.draw.set-origin(origin)
@@ -95,6 +103,22 @@
       )
       cetz.draw.copy-anchors("shape")
     })
+
+    if positions.len() == 1 and is-beside(positions.first()) {
+      // Draw it once at the origin to see where its facing side ends up.
+      let trial = cetz.process.many(ctx, body(((0, 0, 0),))).ctx
+      let (x, y) = side-point(
+        extent(trial, name),
+        opposite-side.at(positions.first().side),
+      )
+      resolved = (cetz.vector.sub(resolved.first(), (x, y, 0)),)
+    }
+    body(resolved)
+    let rotation = if resolved.len() == 1 {
+      angle
+    } else {
+      cetz.vector.angle2(..resolved)
+    }
 
     let l = resolve-label(label, style.label)
     if l != none {
@@ -121,9 +145,9 @@
       let local = compass-of-angle(k * 45deg - rotation)
       put-label(name + ".shape." + local, side, l)
     }
-  })
 
-  // Leave the pen at the last position, so `line((), (rel: …))` continues
-  // from the symbol.
-  cetz.draw.move-to(positions.last())
+    // Leave the pen at the last position, so `line((), (rel: …))` continues
+    // from the symbol.
+    cetz.draw.move-to(resolved.last())
+  })
 }
